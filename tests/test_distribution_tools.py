@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+original_read_text = Path.read_text
+
 
 def load_module(name: str, path: Path):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -68,11 +70,69 @@ class DistributionToolsTest(unittest.TestCase):
             expected.append(tuple(metadata[field] for field in fields))
 
         rows = re.findall(
-            r"^\|\s*(?:\[)?`([^`]+)`(?:\]\([^)]+\))?\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|",
+            r"^\|\s*(?:\[)?`([^`]+)`(?:\]\(([^)]+)\))?\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|",
             (specs / "README.md").read_text(encoding="utf-8"),
             re.M,
         )
-        self.assertCountEqual(rows, expected)
+        # 带链接的索引行：链接目标必须真实存在，且该文件的 frontmatter
+        # spec_id 与行内 ID 一致。无链接的历史行保持既有兼容规则，不强制。
+        # 注：findall 对未参与的可选组返回空串（而非 None）。
+        for spec_id, target, *_rest in rows:
+            if not target:
+                continue
+            linked = specs / target
+            self.assertTrue(linked.is_file(), f"index link target missing: {target}")
+            linked_frontmatter = re.match(
+                r"\A---\n(.*?)\n---\n", linked.read_text(encoding="utf-8"), re.S
+            )
+            self.assertIsNotNone(linked_frontmatter, target)
+            linked_metadata = dict(
+                re.findall(r"^(\w+): (.+)$", linked_frontmatter[1], re.M)
+            )
+            self.assertEqual(
+                linked_metadata.get("spec_id"),
+                spec_id,
+                f"index link target does not carry the row's spec id: {target}",
+            )
+        self.assertCountEqual(
+            [(spec_id, status, kind, authority) for spec_id, _t, status, kind, authority in rows],
+            expected,
+        )
+
+    def test_spec_index_link_target_mismatch_is_detected(self) -> None:
+        """负控：索引行链接指向另一个 Spec 时必须被检出（防再次静默漂移）。"""
+        import tempfile
+        import unittest.mock
+
+        specs = ROOT / "docs/specs"
+        readme = specs / "README.md"
+        original = readme.read_text(encoding="utf-8")
+        first_link = re.search(
+            r"^\| \[`([^`]+)`\]\(([^)]+)\)", original, re.M
+        )
+        if first_link is None:
+            self.skipTest("index has no linked rows to mutate")
+        row_id, row_target = first_link.group(1), first_link.group(2)
+        other = next(
+            name
+            for name in sorted(p.name for p in specs.glob("*.md"))
+            if name not in {row_target, "README.md"}
+        )
+        mutated = original.replace(
+            f"]({row_target})", f"]({other})", 1
+        )
+        self.assertNotEqual(mutated, original)
+        with unittest.mock.patch.object(
+            Path, "read_text",
+            autospec=True,
+            side_effect=lambda self, *a, **k: (
+                mutated if str(self) == str(readme) else original_read_text(self, *a, **k)
+            ),
+        ):
+            with self.assertRaises(AssertionError):
+                self.test_spec_index_matches_local_spec_frontmatter()
+
+
 
     def test_manifest_includes_mode_router_and_local_verifier(self) -> None:
         manifest = build_manifest.build_manifest(ROOT)
