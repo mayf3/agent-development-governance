@@ -51,13 +51,13 @@ No test result, independent review or consumer adoption is claimed before it is 
 
 ```text
 IMPLEMENTATION_STATE = COMPLETE
-DISTRIBUTION_VERIFICATION = manifest and diff checks PASS; full clean-candidate checks pending
+DISTRIBUTION_VERIFICATION = PASS on frozen candidate; receipt below
 AUTHOR_SCENARIO_REVIEW = six bounded textual decisions recorded below
 INDEPENDENT_REVIEW = PENDING
 STABLE_PUBLICATION = NO
 REAL_CONSUMER_ADOPTION = NOT_EVALUATED
 PRODUCTION_PREMISE_VERIFICATION = NOT_EVALUATED
-NEXT_REAL_ACTION = freeze clean candidate, run existing suite and exact-commit vendor round trip
+NEXT_REAL_ACTION = independent affected-Contract review of the exact final candidate
 DONE_WHEN = self-contained guidance and records updated, exact candidate checked and independently reviewed, actual scope reported
 EXPANSION_TRIGGER = concrete accepted-authority conflict or an affected verification failure
 ```
@@ -78,3 +78,32 @@ independent acceptance:
 | Signed provenance and complete metadata exist without a real worker observation | Retain origin/binding scope; initialization and original acceptance stay unestablished |
 | Required probe evidence is unavailable | Keep the reason UNKNOWN and apply the dependent action's existing failure behavior |
 | An independently authorized repair does not rely on that premise | Continue its existing route without claiming the unresolved guarantee |
+
+
+## Executed distribution verification
+
+Executed on the clean candidate `f46c51b1c9607055c035a4980637593c3fc5048d`
+on 2026-12-01 through Remote Desktop Commander:
+
+| Check | Observed result |
+|---|---|
+| `python3 -m unittest discover -s tests -v` | 153 tests, exit 0, OK |
+| `python3 tools/build_manifest.py --check` | Exit 0, distribution manifest current |
+| `git diff --check` | Exit 0 |
+| Base-to-candidate comparison of `docs/specs/` and `.agents/skills/` | No changed paths; accepted authority and Skill bytes preserved |
+| Real vendor CLI with exact source commit, default dry run | Exit 0; temporary target remained empty |
+| Proposed adoption apply and byte verification | Both exit 0 |
+| Proposed adoption with `--require-accepted` | Exit 1, rejected: adoption is not accepted |
+| Explicit synthetic accepted adoption and accepted verification | Both exit 0 |
+| Source cleanliness after verification | Clean |
+
+The vendor command used `--source-commit` set to the exact candidate above,
+`--prepared-by synthetic-assumption-binding-check`, and a disposable temporary
+target. Only the accepted-path fixture used
+`--accepted-by synthetic-test-actor-not-owner`; it is not owner acceptance or
+real consumer adoption. No verification bypass flag was used.
+
+This receipt-only follow-up changes no distributed bytes. Its manifest is
+byte-identical to the tested candidate, so the exact-commit distribution results
+remain attributed to that candidate; they are not silently reported as tests of
+a later revision. Independent review and any integration remain for the parent.

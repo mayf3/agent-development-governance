@@ -137,7 +137,7 @@ subject, actual probe inputs and object used; how runtime instance changes and
 known revocation invalidate reuse inside a TTL; and how measurement limits and
 UNKNOWN remain visible. It extends the existing conformance protocol and records
 under accepted model-guided development Contracts. The [delivery record](docs/changes/ASSUMPTION_ASSURANCE.md)
-tracks checks and remaining independent review. This guidance does not implement
+tracks checks and independent-review status. This guidance does not implement
 production probes, activate consumer gates or establish product acceptance.
 
 ## Practical references
