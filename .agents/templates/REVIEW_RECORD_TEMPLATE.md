@@ -142,6 +142,14 @@ For affected critical stateful behavior, check:
   probe, timing, validity, failure behavior, evidence and blind spots;
 - positive probe results are snapshot-scoped; stale, unavailable and UNKNOWN
   results do not satisfy a premise;
+- declared subject, actual probe input/endpoint and object used are bound;
+  source commits or self-reported context alone do not identify the final
+  artifact or prove execution against it;
+- use-time coordinates include relevant runtime generation and known
+  revocation; TTL does not prove continuous truth, and A-tested/B-used or
+  revoked-within-TTL cases exercise the affected evidence boundary;
+- missing evidence keeps its reason visible without treating the premise as
+  disproven, and blocks only actions dependent on the required premise;
 - verifier/oracle/probe changes include positive and negative controls;
 - changed model/code/verifier/environment coordinates invalidate affected
   evidence, while reused evidence has an explicit bounded impact rationale.

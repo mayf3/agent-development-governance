@@ -134,7 +134,9 @@ STRUCTURED_TRACE = <schema, trace IDs, code/model revisions, causal fields, or N
 MODEL_ORACLE_AND_PBT = <oracle, seed/replay, fault classes and exact coverage, or NOT_APPLICABLE>
 RUNTIME_INVARIANTS = <invariants and failure behavior, or NOT_APPLICABLE>
 ENVIRONMENT_ASSUMPTIONS = <ASM IDs -> probes, timing, validity, failure behavior, blind spots>
-PROBE_EVIDENCE = <actual PASS/FAIL/UNKNOWN, environment snapshot, time and provenance>
+PROBE_EVIDENCE = <actual PASS/FAIL/UNKNOWN, observed subject/input or endpoint binding, environment snapshot, time and provenance>
+EVIDENCE_USE_BOUNDARY = <dependent action, final artifact/runtime identity, use-time coordinate comparison, validity/revocation and failure behavior; or existing record>
+MEASUREMENT_LIMITS = <execution/source trust, coverage, probe soundness, observation-to-use interval and remaining unknowns>
 VERIFIER_NEGATIVE_CONTROLS = <invalid transition/stale or forged trace/UNKNOWN probe tests, or reason not applicable>
 EVIDENCE_INVALIDATION = <affected proof/test/probe evidence and recheck decision>
 ```

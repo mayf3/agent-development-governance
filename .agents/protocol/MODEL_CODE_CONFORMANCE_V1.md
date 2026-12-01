@@ -270,3 +270,69 @@ ORIGINAL_ACCEPTANCE_RECEIPT = <original ACC evidence>
 A missing or inapplicable item must be stated explicitly. Do not fabricate a PASS for unavailable tools or unexecuted stages. The graph, manifest and receipts are derived evidence; the accepted Spec and project model remain their respective semantic authorities.
 
 For a detailed tool selection and adapter implementation reference, consumers may pin an exact revision of the shared [Model Engineering Toolchain guide](https://github.com/mayf3/primitives/blob/63d9854bf35aa14522461f1725cdc357973d73a5/MODEL_ENGINEERING_TOOLCHAIN.md). The guide is supplemental engineering material, not Product Authority or a permission source.
+
+
+## 12. Bind premise evidence to the tested and used subject
+
+Use this section when an existing assurance claim depends on an artifact,
+input, process or mutable environment. It makes the preceding binding and
+invalidation guidance concrete; it does not create a new product gate.
+
+### Subject identity and observation
+
+Record the proposition, the actual object observed, and the action that intends
+to rely on the observation in the existing conformance record. For an artifact,
+use the final artifact digest or an equivalent immutable content identity;
+a source commit alone does not identify every build produced from that commit.
+For a runtime premise, include the environment scope and relevant process,
+session or generation identity. Reuse existing project identifiers.
+
+Check the connection between the declared subject and the probe's actual inputs
+or endpoint. A receipt whose context says "artifact A" while the probe reads
+artifact B does not support a premise about A, even if the command exits zero
+and B's own digest is correct. Bind input roles and observed identities to the
+intended subject, then compare that binding with the object admitted or used.
+A missing binding leaves this identity claim UNKNOWN; a demonstrated mismatch
+rejects reuse of that evidence. Neither result establishes that the premise
+itself is false for the intended subject.
+
+A mechanical binding check establishes only the declared and checked relation.
+It does not establish that the collector is honest, that an arbitrary program
+actually consumed the input, that dynamic dependencies are complete, or that
+the probe's observation implies the whole premise. State those boundaries and
+retain the real observation and its provenance. A signed build attestation can
+support origin and subject identity; it does not establish worker initialization,
+future availability or original product acceptance.
+
+### Use-time validity and dependent behavior
+
+At the point that evidence is used, compare the current subject and relevant
+environment/instance coordinates, observation time and validity conditions.
+A TTL is an upper limit on reuse, not evidence that a mutable premise remained
+true. Known revocation, restart/generation change, configuration or artifact
+change, or loss of required observation invalidates the affected claim even
+before the TTL expires. Recheck, enforce a suitable lease/immutable boundary,
+or use the owning product's declared failure behavior. Record which mechanism
+covers the interval between observation and use; an earlier PASS alone does not.
+
+When the existing Contract requires the premise for an action, missing, stale,
+unknown or mismatched evidence cannot satisfy that action's requirement. Keep
+the reason visible and apply its existing block/degrade/isolate/handoff rule.
+An authorized action that does not depend on the disputed premise may continue
+under its own Contracts, without claiming that premise established. No blanket
+release ban, automatic retry, new approval stage or cross-project rollout follows.
+
+### Targeted controls and assurance record
+
+For an affected probe or evidence adapter, include a valid positive control and
+relevant negative controls: A declared but B observed; A tested but B used;
+a new process generation using an old receipt; known revocation inside a TTL;
+and unavailable or incomplete evidence. Keep each control's executed result and
+coverage separate from the production premise. Fault injection challenges known
+failure modes and can expose omitted assumptions; it does not prove completeness.
+
+The existing Evidence relation can carry the small assurance argument: named
+claim, required premises, why these observations support it, applicable scope,
+known counterevidence and remaining uncertainty. A generated graph may index
+these relationships and compute affected evidence. Its structural success does
+not decide semantic sufficiency or authorize product acceptance.

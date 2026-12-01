@@ -1,7 +1,7 @@
 # Development Grammar V1
 
 ```text
-GRAMMAR_VERSION = 2.0.0-rc.5
+GRAMMAR_VERSION = 2.0.0-rc.6
 GOVERNING_AUTHORITY = AGENT_DEVELOPMENT_GOVERNANCE_V1
 STATUS = accepted
 ENFORCEMENT_LEVEL = manual_policy_plus_deterministic_integrity
@@ -290,7 +290,7 @@ the rules above remain usable without opening it.
 
 For critical stateful behavior, apply the supplemental [Model-Code Conformance V1](protocol/MODEL_CODE_CONFORMANCE_V1.md) guidance within existing authority and assurance rules. Establish a concrete-to-abstract relation, initial-state correspondence, step simulation and observation mapping; state I/O/runtime boundaries. For async/concurrent systems, use structured traces with exact model/code revisions and causal IDs. Combine trace replay with reproducible stateful property tests and runtime invariants when risk warrants it; finite traces/tests are not full refinement proofs.
 
-Register each load-bearing environmental assumption with its proposition, owner, probe, timing, validity, failure behavior, evidence and blind spots. A positive probe supports only its observed environment snapshot when probe soundness is justified; stale, unavailable, timed-out or unknown results are not PASS. Recheck mutable premises at use/recovery boundaries.
+Register each load-bearing environmental assumption with its proposition, owner, probe, timing, validity, failure behavior, evidence and blind spots. A positive probe supports only its observed environment snapshot when probe soundness is justified; stale, unavailable, timed-out or unknown results are not PASS. Recheck mutable premises at use/recovery boundaries. Bind the declared subject to the actual probe inputs or endpoint and to the object used: a final artifact digest, or the relevant environment and runtime instance. Metadata naming A cannot make a probe of B evidence about A. TTL bounds reuse; known revocation or a changed subject/instance invalidates affected evidence earlier. See the conformance protocol's subject-binding guidance for measurement limits and targeted controls. Required premise evidence that is UNKNOWN cannot satisfy its dependent action; unrelated authorized actions retain their existing route.
 
 Keep model proof, implementation conformance, environment evidence and original product acceptance independent. Changes to model, code, verifier, input schema or environment trigger an affected-scope evidence impact check. Validator/oracle changes require positive and negative controls. An Agent must not silently weaken both implementation and oracle to manufacture PASS. These practices are proportional and add no new approval stage or universal tool requirement.
 
