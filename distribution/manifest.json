@@ -2,12 +2,12 @@
   "$schema": "urn:mayf3:agent-development-governance:distribution-manifest:v0",
   "schema_version": 1,
   "distribution": "development-governance-v0",
-  "version": "2.0.0-rc.5",
+  "version": "2.0.0-rc.6",
   "files": [
     {
       "path": ".agents/README.md",
-      "sha256": "94fcc820e2f7309b034499a03fd44585bf34b0af6817f3801d74d3ee179ae0b1",
-      "size": 29462
+      "sha256": "d02bcccde77e16ce4c752e8496991bbe989018e31484f0377d60eec20ab9751e",
+      "size": 30030
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V0.md",
@@ -21,8 +21,8 @@
     },
     {
       "path": ".agents/protocol/MODEL_CODE_CONFORMANCE_V1.md",
-      "sha256": "1fe89d97fbd2ee7ab5eb5c3f1ff131af274fee7de325a2d0e498784ae0f7abf9",
-      "size": 14948
+      "sha256": "59b4be5443d2fa2efc2cac4f356903c273645919d9911aedccc2c369b50b5e4a",
+      "size": 18886
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
@@ -101,8 +101,8 @@
     },
     {
       "path": ".agents/templates/CHANGE_BRIEF_TEMPLATE.md",
-      "sha256": "20f7186855536fe728c1df4a935b29e85729a84a90f678da37b28b86a2eacbd1",
-      "size": 7991
+      "sha256": "31d8913cd3640fdcf7ca36c8b853e25428ad8bcb90fef99c7da4def89bf0028d",
+      "size": 8330
     },
     {
       "path": ".agents/templates/EXEC_PLAN_TEMPLATE.md",
@@ -121,13 +121,13 @@
     },
     {
       "path": ".agents/templates/REVIEW_RECORD_TEMPLATE.md",
-      "sha256": "319448e329501ab86f74a734d0c97c890d6f32d1f98967365dae63a5652c2b1a",
-      "size": 6320
+      "sha256": "9bd403159744400fc67deddc51a89bd4314ae0fc317742db68476bc8c0d89a13",
+      "size": 6870
     },
     {
       "path": ".agents/templates/CONFORMANCE_RECORD_TEMPLATE.md",
-      "sha256": "ba0446be38dc5b3280a8c277e2a0c4e566165e3ef2fdf5f1e8f97dfca9c572c3",
-      "size": 6195
+      "sha256": "aed50873ae215624c666a51ef318ac2e5b4c8d3d45738fe7afcbb6c0b3eeec9e",
+      "size": 6498
     },
     {
       "path": ".agents/templates/INVESTIGATION_RECORD_TEMPLATE.md",

@@ -87,7 +87,9 @@ Each load-bearing result names `EVD-*` relations with source Observations, targe
 | Trace validation | raw trace hash, schema, code/model revisions, validator revision | |
 | Model-based tests | oracle revision, seed, replay corpus, fault coverage | |
 | Runtime invariants | invariant IDs, enforcement behavior and observations | |
-| Assumption probes | ASM IDs, probe revision, environment snapshot, time/validity | |
+| Assumption probes | ASM IDs, probe revision, actual subject/input or endpoint binding, environment snapshot, time/validity | |
+| Evidence use boundary | dependent action, final artifact digest or runtime instance; current coordinate comparison, revocation and interval control | |
+| Measurement limits | source/execution trust, coverage, known counterevidence and unresolved premises | |
 | Probe soundness | justification that positive result implies premise for that snapshot | |
 | Negative controls | illegal transition, incomplete/stale trace, UNKNOWN probe, forged coordinates | |
 | Evidence invalidation | changed coordinates, affected evidence and rerun/impact rationale | |
