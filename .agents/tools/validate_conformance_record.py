@@ -71,6 +71,7 @@ def validate_conformance_receipt(
     kernel_receipt_sha256: str | None = None,
     kernel_producer: str = "mayf3/primitives",
     required_claims: tuple[str, ...] = (),
+    required_model_proofs: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     errors: list[str] = []
     if not isinstance(receipt, dict):
@@ -130,6 +131,7 @@ def validate_conformance_receipt(
 
     seen_claim_ids: set[str] = set()
     positive_ids: set[str] = set()
+    model_claims: set[str] = set()
     controls_verified = True
     computed_positive_verified = 0
     computed_positive_total = 0
@@ -217,6 +219,7 @@ def validate_conformance_receipt(
 
         # --- Gate 1 (Negative Control A): Plausible / PBT / SUCCESS_NO_PROOF cannot claim MODEL_PROVEN ---
         if verdict == "MODEL_PROVEN":
+            model_claims.add(claim_id)
             if "plausible" in tool_name.lower() or witness_kind == "BOUNDED_PBT":
                 errors.append(
                     f"INVALID_PROMOTION: {prefix} uses finite/sampling tool {tool_name!r} ({witness_kind}) to claim MODEL_PROVEN"
@@ -300,6 +303,8 @@ def validate_conformance_receipt(
                 if verdict in POSITIVE_VERDICTS | {"NEGATIVE_CONTROL_PASSED", "INSUFFICIENT_COVERAGE_VACUOUS"}:
                     errors.append(f"CONTROL_MISCLASSIFIED: {prefix} observation and fixture expectation disagree")
 
+    if set(required_model_proofs) - model_claims:
+        errors.append("required model-proof classes missing: " + ", ".join(sorted(set(required_model_proofs) - model_claims)))
     if set(required_claims) - positive_ids:
         errors.append("missing independently required positive claims: " + ", ".join(sorted(set(required_claims) - positive_ids)))
     agg = receipt.get("aggregate")
@@ -370,11 +375,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--kernel-sha256", help="expected artifact digest from an independent verifier")
     parser.add_argument("--kernel-producer", default="mayf3/primitives")
     parser.add_argument("--require-claim", action="append", default=[], help="required positive claim ID")
+    parser.add_argument("--require-model-proof", action="append", default=[], help="required kernel-proof claim ID")
     parser.add_argument("--require-verified", action="store_true", help="require verified positive claims at use time")
     parser.add_argument("--receipt-sha256", help="trusted digest of the full aggregate from an independent job")
     args = parser.parse_args(argv)
-    if args.require_verified and (not args.require_claim or not args.receipt_sha256):
-        parser.error("--require-verified needs at least one --require-claim and a trusted --receipt-sha256")
+    if args.require_verified and (not (args.require_claim or args.require_model_proof) or not args.receipt_sha256):
+        parser.error("--require-verified needs at least one --require-claim or --require-model-proof, and a trusted --receipt-sha256")
 
     try:
         raw = args.receipt.read_bytes()
@@ -398,6 +404,7 @@ def main(argv: list[str] | None = None) -> int:
         kernel_receipt_sha256=args.kernel_sha256,
         kernel_producer=args.kernel_producer,
         required_claims=tuple(args.require_claim),
+        required_model_proofs=tuple(args.require_model_proof),
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["valid"] and (not args.require_verified or res["effective_verdict"] == "VERIFIED") else 1

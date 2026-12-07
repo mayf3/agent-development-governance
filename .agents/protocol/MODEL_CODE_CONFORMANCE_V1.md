@@ -421,7 +421,7 @@ python3 .agents/tools/validate_conformance_record.py \
   --expected-mapping-rev "$MAPPING_REV" --expected-verifier-rev "$VERIFIER_REV" \
   --expected-spec-rev "$SPEC_REV" --kernel-producer "$MODEL_PRODUCER" \
   --kernel-receipt verification.json --kernel-sha256 "$TRUSTED_VERIFICATION_SHA256" \
-  --require-claim "$MODEL_CLAIM" --require-claim "$ADAPTER_CLAIM" --require-verified
+  --require-model-proof "$MODEL_CLAIM" --require-claim "$ADAPTER_CLAIM" --require-verified
 ```
 
 For a finite comparison, state the finite domain and corpus even when every

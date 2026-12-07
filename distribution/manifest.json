@@ -21,8 +21,8 @@
     },
     {
       "path": ".agents/protocol/MODEL_CODE_CONFORMANCE_V1.md",
-      "sha256": "fe6a2bd97f1b5d9fe04faddd52efadc23ac486bb9563e8dca1b5aade68de819d",
-      "size": 24224
+      "sha256": "24212a82cd7d0e80ca59286ee60ce8561b8e3a0ec373942f1a1c3f55e0db1869",
+      "size": 24230
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
@@ -76,8 +76,8 @@
     },
     {
       "path": ".agents/tools/validate_conformance_record.py",
-      "sha256": "168a5c89edea2daafa74dbf628ad89706e4148171fa9dbae6b4195e39000a476",
-      "size": 19456
+      "sha256": "30036894ebad7ffc161d60f9e6a64866212988ae47514973003563ef96db0558",
+      "size": 19992
     },
     {
       "path": ".agents/schemas/distribution-manifest.schema.json",

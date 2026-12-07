@@ -169,6 +169,13 @@ class ConformancePilotGovernanceTest(unittest.TestCase):
             r["claims"][row].update(patch)
             self.assertFalse(admission(r)["valid"])
 
+    def test_model_gate_cannot_be_downgraded_to_an_implementation_match(self):
+        r = make_valid_receipt()
+        model_id = r["claims"][0]["claim_id"]
+        self.assertTrue(admission(r, required_model_proofs=(model_id,))["valid"])
+        r["claims"][0] = {**r["claims"][1], "claim_id": model_id}
+        self.assertFalse(admission(r, required_model_proofs=(model_id,))["valid"])
+
     def test_all_claim_coordinates_must_match_aggregate(self):
         r = make_valid_receipt()
         del r["claims"][0]["coordinates"]["model_revision"]
