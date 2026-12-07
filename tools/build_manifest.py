@@ -23,6 +23,7 @@ DISTRIBUTED_PATHS = (
     ".agents/skills/spec-governance/modes/COMPLIANCE.md",
     ".agents/tools/verify_governance.py",
     ".agents/tools/validate_spec_transition.py",
+    ".agents/tools/validate_verification_evidence.py",
     ".agents/tools/validate_governance_route.py",
     ".agents/schemas/distribution-manifest.schema.json",
     ".agents/schemas/spec-frontmatter.schema.json",
