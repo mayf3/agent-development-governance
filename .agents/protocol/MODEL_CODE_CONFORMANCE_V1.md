@@ -441,8 +441,11 @@ python3 .agents/tools/validate_conformance_record.py \
 ```
 
 For a model-only decision omit the adapter arguments and differential claim.
-A decision requiring both selects the separate model and implementation claim
-IDs from the acceptance plan.
+A decision requiring both may use the same claim ID for one model row and one
+implementation row, each bound to the identical frozen statement. Pass that ID
+to both typed requirements and supply its claim digest once. The aggregate
+counts the two positive evidence obligations; repeating an evidence class is
+invalid. Distinct requirements retain their own IDs.
 
 For a finite comparison, state the finite domain and corpus even when every
 case in that domain was explored. For an infinite-run certificate record the

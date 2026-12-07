@@ -219,6 +219,30 @@ class ConformancePilotGovernanceTest(unittest.TestCase):
         r["claims"][0] = {**r["claims"][1], "claim_id": model_id}
         self.assertFalse(admission(r, required_model_proofs=(model_id,))["valid"])
 
+    def test_one_claim_can_require_both_kernel_and_actual_adapter_evidence(self):
+        r = make_valid_receipt()
+        proof, comparison = r["claims"][:2]
+        key = proof["claim_id"]
+        text = proof["proposition_binding"]["expected_claim"]
+        digest = hashlib.sha256(text.encode()).hexdigest()
+        comparison["claim_id"] = key
+        comparison["proposition_binding"]["expected_claim"] = text
+        lower = json.loads(adapter_fixture())
+        lower["checks"][0]["claimId"] = key
+        lower["checks"][0]["details"]["claimSha256"] = digest
+        data = json.dumps(lower).encode()
+        pins = dict(adapter_receipt=data, adapter_receipt_sha256=hashlib.sha256(data).hexdigest(),
+                    expected_claim_sha256={key: digest}, required_model_proofs=(key,), required_differential=(key,))
+        result = admission(r, **pins)
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["summary"]["positive_claims_verified"], 2)
+        r["claims"].append(copy.deepcopy(comparison))
+        r["aggregate"].update(positive_claims_total=3, positive_claims_verified=3)
+        self.assertFalse(admission(r, **pins)["valid"])
+        r["claims"].pop()
+        comparison["proposition_binding"]["expected_claim"] = text + " "
+        self.assertFalse(admission(r, **pins)["valid"])
+
     def test_all_claim_coordinates_must_match_aggregate(self):
         r = make_valid_receipt()
         del r["claims"][0]["coordinates"]["model_revision"]

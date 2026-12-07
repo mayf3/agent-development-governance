@@ -146,7 +146,7 @@ def validate_conformance_receipt(
         errors.append("claims must be a non-empty array")
         claims = []
 
-    seen_claim_ids: set[str] = set()
+    evidence_for_claim: dict[str, dict[str, str | None]] = {}
     positive_ids: set[str] = set()
     model_claims: set[str] = set()
     differential_claims: set[str] = set()
@@ -167,9 +167,6 @@ def validate_conformance_receipt(
         if not _nonempty_str(claim_id):
             errors.append(f"{prefix}.claim_id must be non-empty")
             claim_id = prefix
-        elif claim_id in seen_claim_ids:
-            errors.append(f"duplicate claim_id: {claim_id}")
-        seen_claim_ids.add(claim_id)
         prefix = f"claims[{claim_id}]"
 
         for field in ("pilot", "tool_name", "witness_kind", "tool_observation", "fixture_expectation", "governance_verdict"):
@@ -213,6 +210,14 @@ def validate_conformance_receipt(
         expected_claim = binding.get("expected_claim")
         submitted_theorem = binding.get("submitted_theorem")
         claim_digest = _claim_digest(expected_claim)
+        kind = {"MODEL_PROVEN": "proof", "IMPLEMENTATION_CONFORMANT": "implementation",
+                "VERIFIED": "implementation"}.get(verdict, "other")
+        previous = evidence_for_claim.setdefault(claim_id, {})
+        if previous and (kind in previous or set(previous) | {kind} != {"proof", "implementation"}):
+            errors.append(f"duplicate claim and evidence class: {claim_id} {kind}")
+        if previous and (not claim_digest or claim_digest not in previous.values()):
+            errors.append(f"PROPOSITION_BINDING_MISMATCH: evidence for {claim_id} must target one statement")
+        previous[kind] = claim_digest
         if claim_id in expected_claim_sha256 and claim_digest != expected_claim_sha256[claim_id]:
             errors.append(f"PROPOSITION_BINDING_MISMATCH: {prefix} differs from the independently frozen statement")
         claim_relation = binding.get("claim_relation")
