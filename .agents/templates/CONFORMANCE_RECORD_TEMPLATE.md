@@ -82,12 +82,15 @@ Each load-bearing result names `EVD-*` relations with source Observations, targe
 |---|---|---|
 | Concrete/abstract relation | model revision, relation ID, code mapping | |
 | Initial correspondence | concrete initial states and abstract initial states | |
-| Step simulation | proof or bounded test/trace method, exact scope | |
+| Step simulation | proof or bounded test/trace method, exact scope (state + side effects) | |
 | Observation mapping | event schema, projection and persisted observations | |
 | Trace validation | raw trace hash, schema, code/model revisions, validator revision | |
-| Model-based tests | oracle revision, seed, replay corpus, fault coverage | |
+| Model-based tests | oracle revision, seed, replay corpus, `samples_run` / `antecedent_hits`, fault coverage | |
+| Proposition type-binding | frozen `ExpectedClaim_*`, bound `@Theorem`, `claim_relation = EXACT_MATCH`, transitive axioms (zero `sorryAx`) | |
 | Runtime invariants | invariant IDs, enforcement behavior and observations | |
 | Assumption probes | ASM IDs, probe revision, actual subject/input or endpoint binding, environment snapshot, time/validity | |
+| Witness scope | `PARAMETRIZED_INFINITE` / `FINITE_EXHAUSTIVE` (exact bound) / `BOUNDED_PBT` | |
+| Observation vs verdict separation | `tool_observation`, `fixture_expectation`, `governance_verdict` | |
 | Evidence use boundary | dependent action, final artifact digest or runtime instance; current coordinate comparison, revocation and interval control | |
 | Measurement limits | source/execution trust, coverage, known counterevidence and unresolved premises | |
 | Probe soundness | justification that positive result implies premise for that snapshot | |
@@ -110,12 +113,16 @@ SPEC_REVISION =
 MODEL_REVISION =
 MODEL_CHECKER_AND_VERSION = <tool/version | NOT_APPLICABLE>
 MODEL_CHECK_SCOPE = <finite scope/bound/inductive claim | NOT_APPLICABLE>
+WITNESS_KIND = <PARAMETRIZED_INFINITE | FINITE_EXHAUSTIVE | BOUNDED_PBT | NOT_APPLICABLE>
+PROPOSITION_BINDING_RECEIPT = <Lean ExpectedClaim check + axiom audit | NOT_APPLICABLE>
 LEAN_TOOLCHAIN = <exact version | NOT_APPLICABLE>
 LEAN_AXIOM_AUDIT = <receipt/hash | NOT_APPLICABLE>
 IMPLEMENTATION_REVISION =
 MAPPING_REVISION = <adapter/map commit | NOT_APPLICABLE>
 PBT_FRAMEWORK_AND_VERSION = <tool/version | NOT_APPLICABLE>
 PBT_SEED_AND_REPLAY = <seed/path/corpus | NOT_APPLICABLE>
+ANTECEDENT_HIT_TELEMETRY = <samples_run=..., antecedent_hits=... | NOT_APPLICABLE>
+CONFORMANCE_RECEIPT_JSON = <path/hash validated by validate_conformance_record.py | NOT_APPLICABLE>
 TRACE_SCHEMA_REVISION = <schema | NOT_APPLICABLE>
 TRACE_VALIDATOR_REVISION = <verifier commit | NOT_APPLICABLE>
 TRACE_COMPLETENESS_RECEIPT = <watermark/sequence/segment-close | NOT_APPLICABLE>

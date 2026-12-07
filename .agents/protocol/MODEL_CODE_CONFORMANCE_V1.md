@@ -336,3 +336,61 @@ claim, required premises, why these observations support it, applicable scope,
 known counterevidence and remaining uncertainty. A generated graph may index
 these relationships and compute affected evidence. Its structural success does
 not decide semantic sufficiency or authorize product acceptance.
+
+
+## 13. Formal proposition binding, finite-check separation, and machine receipt gates
+
+When model checking, finite property testing (`Plausible` / QuickCheck / trace replay),
+and machine-checked proofs (Lean 4) are combined into conformance evidence, apply
+these binding and separation invariants:
+
+1. **Frozen specification proposition binding (`MODEL_PROVEN`)**:
+   - Every `MODEL_PROVEN` claim must bind a frozen independent specification proposition
+     (`ExpectedClaim_*`, derived from requirement/Spec meaning rather than echoed
+     from prover output) to an exact submitted proof term (`@Theorem`) compiled by
+     the Lean kernel (`example : ExpectedClaim_* := @Theorem`), together with a
+     transitive axiom audit restricted to approved axioms (`propext`, `Quot.sound`,
+     `Classical.choice`) and zero `sorryAx`.
+   - Substituting `True`, `¬P`, a strictly weaker proposition, or an unbound claim name
+     must fail validation.
+
+2. **Strict finite-check and `Plausible` non-proof rule**:
+   - Sampling/fuzzing tools such as `Plausible.Testable.checkIO` (returning `success
+     (no proof)`), exhaustive finite BFS, or bounded differential testing never
+     produce `MODEL_PROVEN` and must never be invoked via `by plausible` (`sorryAx`)
+     inside formal model/Spec theorems.
+   - Distinguish `witness_kind` explicitly: `FINITE_EXHAUSTIVE` (exact bound / state
+     space stated), `BOUNDED_PBT` (sampled count + seed + shrinker), and
+     `PARAMETRIZED_INFINITE` (arbitrary domains proved via mathematical theorem).
+
+3. **Separate `tool_observation`, `fixture_expectation`, and `governance_verdict`**:
+   - `tool_observation`: raw output of the verifier or test run (`PROVEN`,
+     `SUCCESS_NO_PROOF`, `COUNTEREXAMPLE_FOUND`, `GAVE_UP`, `DIFFERENTIAL_MATCH`,
+     `DIFFERENTIAL_MISMATCH`).
+   - `fixture_expectation`: what the fixture/control is supposed to exhibit
+     (`EXPECTED_PASS`, `EXPECTED_COUNTEREXAMPLE`, `EXPECTED_VACUOUS`, `EXPECTED_REJECT`).
+   - `governance_verdict`: adjudicated status (`MODEL_PROVEN`, `IMPLEMENTATION_CONFORMANT`,
+     `VERIFIED`, `DRIFTED`, `UNKNOWN`, `STALE`, `INSUFFICIENT_COVERAGE_VACUOUS`,
+     `NEGATIVE_CONTROL_PASSED`).
+   - A passing negative control (`COUNTEREXAMPLE_FOUND` on a known buggy baseline or
+     `GAVE_UP` on an impossible guard) yields `NEGATIVE_CONTROL_PASSED` when matching its
+     `fixture_expectation`; it never converts `SUCCESS_NO_PROOF` into `MODEL_PROVEN`.
+
+4. **Antecedent-hit & vacuity gate**:
+   - Conditional, implication, and scenario conformance claims must record both
+     `samples_run` and `antecedent_hits`. Zero antecedent hits (`antecedent_hits == 0`
+     or `tool_observation == "GAVE_UP"`) cannot claim `VERIFIED` or
+     `IMPLEMENTATION_CONFORMANT` and must classify as `INSUFFICIENT_COVERAGE_VACUOUS`
+     (or `UNKNOWN`).
+
+5. **Side-effect differential fidelity & exact revision gating**:
+   - Differential conformance harnesses comparing model transitions against real
+     implementation adapters must compare BOTH final state AND critical external
+     side effects (e.g., human-facing cards emitted, dispatches woken, consumed
+     reply/assistance cases, ownership/epoch transfers). Final-state equality alone with
+     divergent side effects is `DRIFTED`, never `IMPLEMENTATION_CONFORMANT`.
+   - Machine conformance receipts (`conformance-receipt.schema.json`) validated by
+     `.agents/tools/validate_conformance_record.py` must match the target `spec_revision`,
+     `model_revision`, `implementation_revision`, and `verifier_revision`. A receipt from
+     an older revision (for example, `ab340f6` against current `e7162c3`) is rejected as
+     `STALE`.
