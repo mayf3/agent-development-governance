@@ -21,8 +21,8 @@
     },
     {
       "path": ".agents/protocol/MODEL_CODE_CONFORMANCE_V1.md",
-      "sha256": "e384ade8c25fc12c9a3addbdcbf6855b44c292aa693815bebe93b703a9bf38d4",
-      "size": 21497
+      "sha256": "fe6a2bd97f1b5d9fe04faddd52efadc23ac486bb9563e8dca1b5aade68de819d",
+      "size": 24224
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
@@ -75,6 +75,11 @@
       "size": 27448
     },
     {
+      "path": ".agents/tools/validate_conformance_record.py",
+      "sha256": "168a5c89edea2daafa74dbf628ad89706e4148171fa9dbae6b4195e39000a476",
+      "size": 19456
+    },
+    {
       "path": ".agents/schemas/distribution-manifest.schema.json",
       "sha256": "9255c0772bf552b6118b664cd3e7a399b5ccbe6f7bedb711a9049f9716072041",
       "size": 1113
@@ -93,6 +98,11 @@
       "path": ".agents/schemas/governance-route.schema.json",
       "sha256": "92fa23576d27f9ace1755169c5120f9f1f50a3547762cebc2c738877cba425b4",
       "size": 18274
+    },
+    {
+      "path": ".agents/schemas/conformance-receipt.schema.json",
+      "sha256": "66a6e53eeb3c81f57b12c86b028deb830a719e3e29cd1a42ccb2f1d8c6295ee8",
+      "size": 5370
     },
     {
       "path": ".agents/templates/SPEC_TEMPLATE.md",
@@ -131,8 +141,8 @@
     },
     {
       "path": ".agents/templates/CONFORMANCE_RECORD_TEMPLATE.md",
-      "sha256": "ae5d66dd4adc3e655648e3fb254a03b631765f1e1420887afd2899c35d835633",
-      "size": 7129
+      "sha256": "36c112bfac227f4660a30d33b4f54368c671856f32c9e049abcbe0a89db12e09",
+      "size": 8169
     },
     {
       "path": ".agents/templates/INVESTIGATION_RECORD_TEMPLATE.md",

@@ -381,3 +381,50 @@ steps from availability of an actual successor in each reachable nonterminal
 state. An infinite-run claim may need a parametric witness or a justified
 lifting of a finite abstract loop. Record the tested scheduling and fault
 model with the evidence.
+
+## 14. Aggregate conformance pilot
+
+A consumer may assemble claim-level observations into the governance
+`conformance-receipt.schema.json` format. This aggregate references the
+producer evidence from section 13. It can combine model and scoped
+implementation observations about the same subject. A conformance result
+covers the listed claims, coordinates and tested effects. A product
+acceptance depends on the original independent acceptance record.
+
+The aggregate identifies positive claims and negative controls separately.
+For a `MODEL_PROVEN` row, `claim_id` refers to the same kernel claim ID in
+the section 13 receipt. The aggregate must reproduce the admitted theorem
+symbol and transitive axiom set. Review and freeze the meaning of that
+claim ID independently. The checker obtains the lower-level receipt bytes,
+producer identity and expected digest from the caller. Its expected model
+revision pins both the model and the provenance of its proof. The
+`proposition_binding` description alone has no admission authority.
+
+An `IMPLEMENTATION_CONFORMANT` or per-claim `VERIFIED` row in this pilot
+requires a differential match, at least one eligible case and comparison
+of critical side effects. For example, compare emitted human notifications
+and the consumed reply ID alongside the final workflow state. An expected
+counterexample or an unexercised guard in a deliberately negative fixture
+can satisfy that fixture. It contributes zero verified positive claims.
+
+Developers may inspect the structure and effective verdict without using the
+record as a gate. At a decision boundary, select the expected positive claim
+IDs and artifact digests independently (e.g. from protected CI outputs and
+the reviewed acceptance plan). Exact revision coordinates apply to the model,
+implementation, mapping, verifier and Spec. For Git model/implementation
+revisions supply full commit IDs.
+
+```sh
+python3 .agents/tools/validate_conformance_record.py \
+  --receipt conformance.json --receipt-sha256 "$TRUSTED_CONFORMANCE_SHA256" \
+  --expected-model-rev "$MODEL_COMMIT" --expected-impl-rev "$IMPL_COMMIT" \
+  --expected-mapping-rev "$MAPPING_REV" --expected-verifier-rev "$VERIFIER_REV" \
+  --expected-spec-rev "$SPEC_REV" --kernel-producer "$MODEL_PRODUCER" \
+  --kernel-receipt verification.json --kernel-sha256 "$TRUSTED_VERIFICATION_SHA256" \
+  --require-claim "$MODEL_CLAIM" --require-claim "$ADAPTER_CLAIM" --require-verified
+```
+
+For a finite comparison, state the finite domain and corpus even when every
+case in that domain was explored. For an infinite-run certificate record the
+quantification, execution witness and environmental assumptions. The aggregate
+validates conformance evidence and cannot authorize rollout.
