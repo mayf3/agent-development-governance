@@ -381,3 +381,73 @@ steps from availability of an actual successor in each reachable nonterminal
 state. An infinite-run claim may need a parametric witness or a justified
 lifting of a finite abstract loop. Record the tested scheduling and fault
 model with the evidence.
+
+## 14. Aggregate conformance pilot
+
+A consumer may assemble claim-level observations into the governance
+`conformance-receipt.schema.json` format. This aggregate references the
+producer evidence from section 13. It can combine model and scoped
+implementation observations about the same subject. A conformance result
+covers the listed claims, coordinates and tested effects. A product
+acceptance depends on the original independent acceptance record.
+
+The aggregate identifies positive claims and negative controls separately.
+For a `MODEL_PROVEN` row, `claim_id` refers to the same kernel claim ID in
+the section 13 receipt. The aggregate must reproduce the admitted theorem
+symbol and transitive axiom set. Review and freeze the meaning of that
+claim ID independently. Put the exact frozen UTF-8 statement in
+`proposition_binding.expected_claim`; its SHA-256 must match the admitted
+producer evidence and the use-time expected claim digest. The checker obtains the lower-level receipt bytes,
+producer identity and expected digest from the caller. Its expected model
+revision pins both the model and the provenance of its proof. The
+`proposition_binding` description alone has no admission authority.
+
+An `IMPLEMENTATION_CONFORMANT` or per-claim `VERIFIED` row in this pilot
+requires a differential match, at least one eligible case and comparison
+of critical side effects. For example, compare emitted human notifications
+and the consumed reply ID alongside the final workflow state. The independently
+run implementation adapter supplies a lower-level `DIFFERENTIAL_TEST`
+receipt, bound by producer identity, commit and SHA-256. Its details identify
+`adapterKind: IMPLEMENTATION`, `adapterId`, `scope`, `witnessKind`,
+`modelRevision`, `implementationRevision`, `mappingRevision`, `claimSha256`,
+the actual `samplesTried` and `premiseSatisfied`, and the ordered projection
+`criticalEffects` with `criticalEffectsMatched`. The upper claim's `scope`,
+effect list, tool identity and coordinates must agree. A fixture/absent
+adapter can be recorded as UNKNOWN. The aggregate never launches an adapter.
+The digest comes from independently running the named implementation adapter
+in the declared environment. Finite evidence supports only this recorded scope. An expected
+counterexample or an unexercised guard in a deliberately negative fixture
+can satisfy that fixture. It contributes zero verified positive claims.
+
+Developers may inspect the structure and effective verdict without using the
+record as a gate. At a decision boundary, select the expected positive claim
+IDs and artifact digests independently (e.g. from protected CI outputs and
+the reviewed acceptance plan). Exact revision coordinates apply to the model,
+implementation, mapping, verifier and Spec. For Git model/implementation
+revisions supply full commit IDs.
+
+```sh
+python3 .agents/tools/validate_conformance_record.py \
+  --receipt conformance.json --receipt-sha256 "$TRUSTED_CONFORMANCE_SHA256" \
+  --expected-model-rev "$MODEL_COMMIT" --expected-impl-rev "$IMPL_COMMIT" \
+  --expected-mapping-rev "$MAPPING_REV" --expected-verifier-rev "$VERIFIER_REV" \
+  --expected-spec-rev "$SPEC_REV" --kernel-producer "$MODEL_PRODUCER" \
+  --kernel-receipt verification.json --kernel-sha256 "$TRUSTED_VERIFICATION_SHA256" \
+  --adapter-producer "$ADAPTER_PRODUCER" --adapter-revision "$ADAPTER_COMMIT" \
+  --adapter-receipt comparison.json --adapter-sha256 "$TRUSTED_COMPARISON_SHA256" \
+  --require-model-proof "$MODEL_CLAIM" --claim-sha256 "$MODEL_CLAIM=$FROZEN_MODEL_SHA256" \
+  --require-differential "$ADAPTER_CLAIM" --claim-sha256 "$ADAPTER_CLAIM=$FROZEN_ADAPTER_SHA256" \
+  --require-verified
+```
+
+For a model-only decision omit the adapter arguments and differential claim.
+A decision requiring both may use the same claim ID for one model row and one
+implementation row, each bound to the identical frozen statement. Pass that ID
+to both typed requirements and supply its claim digest once. The aggregate
+counts the two positive evidence obligations; repeating an evidence class is
+invalid. Distinct requirements retain their own IDs.
+
+For a finite comparison, state the finite domain and corpus even when every
+case in that domain was explored. For an infinite-run certificate record the
+quantification, execution witness and environmental assumptions. The aggregate
+validates conformance evidence and cannot authorize rollout.
