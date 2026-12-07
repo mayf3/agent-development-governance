@@ -83,7 +83,8 @@ def make_valid_receipt() -> dict:
                 "tool_observation": "DIFFERENTIAL_MATCH",
                 "fixture_expectation": "EXPECTED_PASS",
                 "governance_verdict": "IMPLEMENTATION_CONFORMANT",
-                "side_effects_compared": {"checked": True, "matched": True},
+                "scope": "fixture:120 reply schedules",
+                "side_effects_compared": {"checked": True, "matched": True, "effects": ["emittedCards", "consumedReplyIds"]},
                 "coordinates": {
                     "model_revision": CURRENT_MODEL_REV,
                     "implementation_revision": CURRENT_IMPL_REV,
@@ -131,14 +132,35 @@ def kernel_fixture():
                     "subjectOutcome": "PROOF_ESTABLISHED", "expectedOutcome": "PROOF_ESTABLISHED",
                     "gateVerdict": "PASS", "details": {
                         "bindingChecked": True, "axiomAuditPassed": True,
+                        "claimSha256": hashlib.sha256(model["proposition_binding"]["expected_claim"].encode()).hexdigest(),
                         "theorem": model["proposition_binding"]["submitted_theorem"],
                         "axioms": model["proposition_binding"]["axioms"]}}],
     }).encode()
 
 
+def adapter_fixture():
+    model = make_valid_receipt()["claims"][1]
+    return json.dumps({
+        "schemaVersion": "verification-evidence/v1",
+        "producer": {"repo": "fixture/adapter", "revision": CURRENT_IMPL_REV},
+        "checks": [{"claimId": model["claim_id"], "evidenceClass": "DIFFERENTIAL_TEST",
+                    "subjectOutcome": "NO_COUNTEREXAMPLE_WITHIN_BOUND",
+                    "expectedOutcome": "NO_COUNTEREXAMPLE_WITHIN_BOUND", "gateVerdict": "PASS",
+                    "details": {"adapterKind": "IMPLEMENTATION", "adapterId": model["tool_name"],
+                    "claimSha256": hashlib.sha256(model["proposition_binding"]["expected_claim"].encode()).hexdigest(),
+                    "modelRevision": CURRENT_MODEL_REV, "implementationRevision": CURRENT_IMPL_REV,
+                    "mappingRevision": CURRENT_IMPL_REV, "scope": model["scope"], "witnessKind": model["witness_kind"],
+                    "criticalEffects": ["emittedCards", "consumedReplyIds"], "criticalEffectsMatched": True,
+                    "samplesTried": 120, "premiseSatisfied": 120}}],
+    }).encode()
+
+
 def admission(receipt, **overrides):
     evidence = kernel_fixture()
+    adapter = adapter_fixture()
     expected = {
+        "adapter_receipt": adapter, "adapter_receipt_sha256": hashlib.sha256(adapter).hexdigest(),
+        "adapter_producer": "fixture/adapter", "adapter_revision": CURRENT_IMPL_REV,
         "expected_model_revision": CURRENT_MODEL_REV, "expected_implementation_revision": CURRENT_IMPL_REV,
         "expected_mapping_revision": CURRENT_IMPL_REV, "expected_verifier_revision": "gov-pilot-v1",
         "expected_spec_revision": "spec-pilot-v1", "kernel_receipt": evidence,
@@ -160,6 +182,27 @@ class ConformancePilotGovernanceTest(unittest.TestCase):
         r = make_valid_receipt()
         r["claims"][0]["proposition_binding"]["submitted_theorem"] = "Other.safe"
         self.assertFalse(admission(r)["valid"])
+
+    def test_same_name_and_theorem_cannot_change_frozen_statement(self):
+        r = make_valid_receipt()
+        r["claims"][0]["proposition_binding"]["expected_claim"] = "entirely different contract"
+        self.assertFalse(admission(r)["valid"])
+        self.assertFalse(admission(make_valid_receipt(), expected_claim_sha256={
+            "pilot1_single_dispatch_model": "1" * 64})["valid"])
+
+    def test_differential_requires_external_adapter_identity_and_scope(self):
+        for overrides in [{"adapter_receipt": None}, {"adapter_receipt_sha256": "b" * 64}]:
+            self.assertFalse(admission(make_valid_receipt(), **overrides)["valid"])
+        for patch in [{"tool_name": "No actual adapter"}, {"scope": "all imaginable workloads"},
+                      {"side_effects_compared": {"checked": True, "matched": True, "effects": ["status only"]}}]:
+            r = make_valid_receipt()
+            r["claims"][1].update(patch)
+            self.assertFalse(admission(r)["valid"])
+        r = make_valid_receipt()
+        r["claims"] = [r["claims"][0]]
+        r["aggregate"].update(positive_claims_total=1, positive_claims_verified=1, negative_controls_passed=0)
+        self.assertTrue(admission(r, required_model_proofs=("pilot1_single_dispatch_model",))["valid"])
+        self.assertFalse(admission(r, required_differential=("pilot1_human_reply_diff",))["valid"])
 
     def test_finite_and_negative_claims_have_distinct_success_criteria(self):
         for row, patch in [(1, {"tool_observation": "SUCCESS_NO_PROOF"}),

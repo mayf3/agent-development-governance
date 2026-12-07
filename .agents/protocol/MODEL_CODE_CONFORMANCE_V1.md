@@ -395,7 +395,9 @@ The aggregate identifies positive claims and negative controls separately.
 For a `MODEL_PROVEN` row, `claim_id` refers to the same kernel claim ID in
 the section 13 receipt. The aggregate must reproduce the admitted theorem
 symbol and transitive axiom set. Review and freeze the meaning of that
-claim ID independently. The checker obtains the lower-level receipt bytes,
+claim ID independently. Put the exact frozen UTF-8 statement in
+`proposition_binding.expected_claim`; its SHA-256 must match the admitted
+producer evidence and the use-time expected claim digest. The checker obtains the lower-level receipt bytes,
 producer identity and expected digest from the caller. Its expected model
 revision pins both the model and the provenance of its proof. The
 `proposition_binding` description alone has no admission authority.
@@ -403,7 +405,17 @@ revision pins both the model and the provenance of its proof. The
 An `IMPLEMENTATION_CONFORMANT` or per-claim `VERIFIED` row in this pilot
 requires a differential match, at least one eligible case and comparison
 of critical side effects. For example, compare emitted human notifications
-and the consumed reply ID alongside the final workflow state. An expected
+and the consumed reply ID alongside the final workflow state. The independently
+run implementation adapter supplies a lower-level `DIFFERENTIAL_TEST`
+receipt, bound by producer identity, commit and SHA-256. Its details identify
+`adapterKind: IMPLEMENTATION`, `adapterId`, `scope`, `witnessKind`,
+`modelRevision`, `implementationRevision`, `mappingRevision`, `claimSha256`,
+the actual `samplesTried` and `premiseSatisfied`, and the ordered projection
+`criticalEffects` with `criticalEffectsMatched`. The upper claim's `scope`,
+effect list, tool identity and coordinates must agree. A fixture/absent
+adapter can be recorded as UNKNOWN. The aggregate never launches an adapter.
+The digest comes from independently running the named implementation adapter
+in the declared environment. Finite evidence supports only this recorded scope. An expected
 counterexample or an unexercised guard in a deliberately negative fixture
 can satisfy that fixture. It contributes zero verified positive claims.
 
@@ -421,8 +433,16 @@ python3 .agents/tools/validate_conformance_record.py \
   --expected-mapping-rev "$MAPPING_REV" --expected-verifier-rev "$VERIFIER_REV" \
   --expected-spec-rev "$SPEC_REV" --kernel-producer "$MODEL_PRODUCER" \
   --kernel-receipt verification.json --kernel-sha256 "$TRUSTED_VERIFICATION_SHA256" \
-  --require-model-proof "$MODEL_CLAIM" --require-claim "$ADAPTER_CLAIM" --require-verified
+  --adapter-producer "$ADAPTER_PRODUCER" --adapter-revision "$ADAPTER_COMMIT" \
+  --adapter-receipt comparison.json --adapter-sha256 "$TRUSTED_COMPARISON_SHA256" \
+  --require-model-proof "$MODEL_CLAIM" --claim-sha256 "$MODEL_CLAIM=$FROZEN_MODEL_SHA256" \
+  --require-differential "$ADAPTER_CLAIM" --claim-sha256 "$ADAPTER_CLAIM=$FROZEN_ADAPTER_SHA256" \
+  --require-verified
 ```
+
+For a model-only decision omit the adapter arguments and differential claim.
+A decision requiring both selects the separate model and implementation claim
+IDs from the acceptance plan.
 
 For a finite comparison, state the finite domain and corpus even when every
 case in that domain was explored. For an infinite-run certificate record the

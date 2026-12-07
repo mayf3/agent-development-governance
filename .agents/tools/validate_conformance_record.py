@@ -51,12 +51,15 @@ def _nonempty_str(val: Any) -> bool:
     return isinstance(val, str) and bool(val.strip())
 
 
-def _kernel_rows(data: bytes, producer: str, revision: str, digest: str) -> dict:
-    # Run the same distributed admission policy as the standalone verifier.
+def _admitted_rows(data: bytes, producer: str, revision: str, digest: str, kind: str) -> dict:
     tools = runpy.run_path(str(Path(__file__).with_name("validate_verification_evidence.py")))
-    accepted = tools["admit"](data, revision, digest, expected_producer=producer)
+    tools["admit"](data, revision, digest, expected_producer=producer)
     return {row["claimId"]: row["details"] for row in json.loads(data)["checks"]
-            if row["evidenceClass"] == "KERNEL_PROOF" and row["claimId"] in accepted}
+            if row["evidenceClass"] == kind}
+
+
+def _claim_digest(statement) -> str | None:
+    return hashlib.sha256(statement.encode()).hexdigest() if _nonempty_str(statement) else None
 
 
 def validate_conformance_receipt(
@@ -70,6 +73,12 @@ def validate_conformance_receipt(
     kernel_receipt: bytes | None = None,
     kernel_receipt_sha256: str | None = None,
     kernel_producer: str = "mayf3/primitives",
+    adapter_receipt: bytes | None = None,
+    adapter_receipt_sha256: str | None = None,
+    adapter_producer: str = "",
+    adapter_revision: str = "",
+    expected_claim_sha256: dict[str, str] | None = None,
+    required_differential: tuple[str, ...] = (),
     required_claims: tuple[str, ...] = (),
     required_model_proofs: tuple[str, ...] = (),
 ) -> dict[str, Any]:
@@ -119,11 +128,19 @@ def validate_conformance_receipt(
     proofs = {}
     if kernel_receipt is not None:
         try:
-            proofs = _kernel_rows(kernel_receipt, kernel_producer, expected_model_revision or "",
-                                  kernel_receipt_sha256 or "")
+            proofs = _admitted_rows(kernel_receipt, kernel_producer, expected_model_revision or "",
+                                    kernel_receipt_sha256 or "", "KERNEL_PROOF")
         except (ValueError, UnicodeError) as exc:
             errors.append(f"KERNEL_EVIDENCE: {exc}")
 
+    adapters = {}
+    if adapter_receipt is not None:
+        try:
+            adapters = _admitted_rows(adapter_receipt, adapter_producer, adapter_revision,
+                                      adapter_receipt_sha256 or "", "DIFFERENTIAL_TEST")
+        except (ValueError, UnicodeError) as exc:
+            errors.append(f"ADAPTER_EVIDENCE: {exc}")
+    expected_claim_sha256 = expected_claim_sha256 or {}
     claims = receipt.get("claims")
     if not isinstance(claims, list) or not claims:
         errors.append("claims must be a non-empty array")
@@ -132,6 +149,7 @@ def validate_conformance_receipt(
     seen_claim_ids: set[str] = set()
     positive_ids: set[str] = set()
     model_claims: set[str] = set()
+    differential_claims: set[str] = set()
     controls_verified = True
     computed_positive_verified = 0
     computed_positive_total = 0
@@ -194,6 +212,9 @@ def validate_conformance_receipt(
             binding = {}
         expected_claim = binding.get("expected_claim")
         submitted_theorem = binding.get("submitted_theorem")
+        claim_digest = _claim_digest(expected_claim)
+        if claim_id in expected_claim_sha256 and claim_digest != expected_claim_sha256[claim_id]:
+            errors.append(f"PROPOSITION_BINDING_MISMATCH: {prefix} differs from the independently frozen statement")
         claim_relation = binding.get("claim_relation")
         axioms = binding.get("axioms")
         sorry_free = binding.get("sorry_free")
@@ -231,7 +252,8 @@ def validate_conformance_receipt(
             if sorry_free is not True:
                 errors.append(f"UNSOUND_PROOF: {prefix} claims MODEL_PROVEN without sorry_free=true")
             certified = proofs.get(claim_id)
-            if (certified is None or submitted_theorem != certified["theorem"]
+            if (certified is None or not claim_digest or certified.get("claimSha256") != claim_digest
+                    or submitted_theorem != certified["theorem"]
                     or not isinstance(axioms, list) or not all(isinstance(a, str) for a in axioms)
                     or sorted(axioms) != sorted(certified["axioms"])):
                 errors.append(f"KERNEL_EVIDENCE: {prefix} needs its exact admitted theorem and axiom audit")
@@ -239,7 +261,7 @@ def validate_conformance_receipt(
                 errors.append(f"DISALLOWED_AXIOMS: {prefix}.axioms={axioms!r} exceeds {sorted(ALLOWED_LEAN_AXIOMS)}")
 
         # --- Gate 2 (Negative Control B): Substituted `True`, `¬P`, or weakened proposition rejected ---
-        if verdict in POSITIVE_VERDICTS:
+        if verdict == "MODEL_PROVEN":
             if claim_relation != "EXACT_MATCH":
                 errors.append(
                     f"PROPOSITION_BINDING_MISMATCH: {prefix} has claim_relation={claim_relation!r} with positive verdict {verdict!r}"
@@ -260,8 +282,26 @@ def validate_conformance_receipt(
                     f"SIDE_EFFECT_DRIFT: {prefix} claims {verdict} with side_effects_compared.matched=false"
                 )
 
-        if verdict in {"IMPLEMENTATION_CONFORMANT", "VERIFIED"} and obs != "DIFFERENTIAL_MATCH":
-            errors.append(f"INVALID_PROMOTION: {prefix} requires a bounded implementation differential match")
+        if verdict in {"IMPLEMENTATION_CONFORMANT", "VERIFIED"}:
+            differential_claims.add(claim_id)
+            if obs != "DIFFERENTIAL_MATCH":
+                errors.append(f"INVALID_PROMOTION: {prefix} requires a bounded implementation differential match")
+            external = adapters.get(claim_id)
+            effects = side_fx.get("effects")
+            scope = claim.get("scope")
+            if (not isinstance(effects, list) or not effects or not all(_nonempty_str(v) for v in effects)
+                    or not _nonempty_str(scope) or not claim_digest or not external):
+                errors.append(f"ADAPTER_EVIDENCE: {prefix} lacks an admitted adapter, scope or effect list")
+            else:
+                expected = {
+                    "adapterKind": "IMPLEMENTATION", "adapterId": tool_name, "claimSha256": claim_digest,
+                    "modelRevision": receipt.get("model_revision"), "implementationRevision": receipt.get("implementation_revision"),
+                    "mappingRevision": receipt.get("mapping_revision"), "scope": scope, "witnessKind": witness_kind,
+                    "criticalEffects": effects, "samplesTried": samples_run, "premiseSatisfied": antecedent_hits,
+                }
+                if (any(external.get(k) != v or type(external.get(k)) is not type(v) for k, v in expected.items())
+                        or external.get("criticalEffectsMatched") is not True):
+                    errors.append(f"ADAPTER_EVIDENCE: {prefix} differs from the scoped implementation comparison")
         if verdict in POSITIVE_VERDICTS:
             if not all(_nonempty_str(v) for v in coordinates.values()):
                 errors.append(f"UNPINNED_COORDINATE: {prefix} lacks an independent revision expectation")
@@ -303,6 +343,8 @@ def validate_conformance_receipt(
                 if verdict in POSITIVE_VERDICTS | {"NEGATIVE_CONTROL_PASSED", "INSUFFICIENT_COVERAGE_VACUOUS"}:
                     errors.append(f"CONTROL_MISCLASSIFIED: {prefix} observation and fixture expectation disagree")
 
+    if set(required_differential) - differential_claims:
+        errors.append("required implementation comparisons missing: " + ", ".join(sorted(set(required_differential) - differential_claims)))
     if set(required_model_proofs) - model_claims:
         errors.append("required model-proof classes missing: " + ", ".join(sorted(set(required_model_proofs) - model_claims)))
     if set(required_claims) - positive_ids:
@@ -374,14 +416,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--kernel-receipt", type=Path)
     parser.add_argument("--kernel-sha256", help="expected artifact digest from an independent verifier")
     parser.add_argument("--kernel-producer", default="mayf3/primitives")
+    parser.add_argument("--adapter-receipt", type=Path)
+    parser.add_argument("--adapter-sha256", help="digest from the independent adapter job")
+    parser.add_argument("--adapter-producer", default="")
+    parser.add_argument("--adapter-revision", default="")
+    parser.add_argument("--claim-sha256", action="append", default=[], metavar="ID=HASH",
+                        help="UTF-8 digest of a frozen positive statement from independent authority")
+    parser.add_argument("--require-differential", action="append", default=[], help="required implementation comparison ID")
     parser.add_argument("--require-claim", action="append", default=[], help="required positive claim ID")
     parser.add_argument("--require-model-proof", action="append", default=[], help="required kernel-proof claim ID")
     parser.add_argument("--require-verified", action="store_true", help="require verified positive claims at use time")
     parser.add_argument("--receipt-sha256", help="trusted digest of the full aggregate from an independent job")
     args = parser.parse_args(argv)
-    if args.require_verified and (not (args.require_claim or args.require_model_proof) or not args.receipt_sha256):
-        parser.error("--require-verified needs at least one --require-claim or --require-model-proof, and a trusted --receipt-sha256")
-
+    digests = {}
+    for entry in args.claim_sha256:
+        key, sep, digest = entry.partition("=")
+        if not sep or not key.strip() or not re.fullmatch("[0-9a-f]{64}", digest) or key in digests:
+            parser.error("each --claim-sha256 needs a unique ID and a lowercase SHA-256")
+        digests[key] = digest
+    if args.require_verified:
+        typed = set(args.require_model_proof) | set(args.require_differential)
+        if not args.receipt_sha256 or not typed or not typed <= digests.keys():
+            parser.error("--require-verified needs a trusted aggregate digest and a frozen digest for every required typed claim")
     try:
         raw = args.receipt.read_bytes()
         if args.receipt_sha256 and hashlib.sha256(raw).hexdigest() != args.receipt_sha256:
@@ -389,6 +445,7 @@ def main(argv: list[str] | None = None) -> int:
         unique = runpy.run_path(str(Path(__file__).with_name("validate_verification_evidence.py")))["unique_object"]
         data = json.loads(raw, object_pairs_hook=unique)
         kernel = args.kernel_receipt.read_bytes() if args.kernel_receipt else None
+        adapter = args.adapter_receipt.read_bytes() if args.adapter_receipt else None
     except (OSError, ValueError) as exc:
         print(json.dumps({"valid": False, "effective_verdict": "UNKNOWN", "errors": [str(exc)]}, indent=2))
         return 2
@@ -405,6 +462,9 @@ def main(argv: list[str] | None = None) -> int:
         kernel_producer=args.kernel_producer,
         required_claims=tuple(args.require_claim),
         required_model_proofs=tuple(args.require_model_proof),
+        adapter_receipt=adapter, adapter_receipt_sha256=args.adapter_sha256,
+        adapter_producer=args.adapter_producer, adapter_revision=args.adapter_revision,
+        required_differential=tuple(args.require_differential), expected_claim_sha256=digests,
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["valid"] and (not args.require_verified or res["effective_verdict"] == "VERIFIED") else 1

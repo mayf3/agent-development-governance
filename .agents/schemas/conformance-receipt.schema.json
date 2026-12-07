@@ -75,6 +75,7 @@
         ],
         "properties": {
           "claim_id": { "type": "string", "minLength": 1 },
+          "scope": { "type": "string", "minLength": 1 },
           "pilot": { "type": "string", "minLength": 1 },
           "tool_name": { "type": "string", "minLength": 1 },
           "witness_kind": {
@@ -91,7 +92,7 @@
               "sorry_free"
             ],
             "properties": {
-              "expected_claim": { "type": "string", "minLength": 1 },
+              "expected_claim": { "type": "string", "minLength": 1, "description": "Exact UTF-8 frozen statement bound by the evidence claimSha256." },
               "submitted_theorem": { "type": "string", "minLength": 1 },
               "claim_relation": {
                 "enum": [
@@ -148,7 +149,8 @@
             "required": ["checked", "matched"],
             "properties": {
               "checked": { "type": "boolean" },
-              "matched": { "type": "boolean" }
+              "matched": { "type": "boolean" },
+              "effects": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
             }
           },
           "coordinates": {
@@ -160,7 +162,17 @@
               "implementation_revision": { "type": "string", "minLength": 1 }
             }
           }
-        }
+        },
+        "allOf": [{
+          "if": { "properties": { "governance_verdict": { "enum": ["VERIFIED", "IMPLEMENTATION_CONFORMANT"] } } },
+          "then": {
+            "required": ["scope"],
+            "properties": {
+              "tool_observation": { "const": "DIFFERENTIAL_MATCH" },
+              "side_effects_compared": { "required": ["effects"], "properties": { "checked": { "const": true }, "matched": { "const": true } } }
+            }
+          }
+        }]
       }
     },
     "aggregate": {
