@@ -49,8 +49,11 @@ def admit(data: bytes, revision: str, receipt_sha256: str, required_proofs=(),
     receipt = json.loads(data, object_pairs_hook=unique_object)
     if not isinstance(receipt, dict) or receipt.get("schemaVersion") != FORMAT:
         raise AdmissionError("unsupported receipt format")
+    if set(receipt) != {"schemaVersion", "producer", "checks"}:
+        raise AdmissionError("unexpected top-level receipt fields")
     producer = receipt.get("producer")
-    if (not isinstance(producer, dict) or producer.get("repo") != expected_producer
+    if (not isinstance(producer, dict) or set(producer) != {"repo", "revision"}
+            or not expected_producer.strip() or producer.get("repo") != expected_producer
             or producer.get("revision") != revision):
         raise AdmissionError("producer repository/revision differs from expected subject")
     checks = receipt.get("checks")
@@ -58,9 +61,12 @@ def admit(data: bytes, revision: str, receipt_sha256: str, required_proofs=(),
         raise AdmissionError("receipt has no checks")
 
     proven = set()
+    seen = set()
     for index, check in enumerate(checks):
         if not isinstance(check, dict):
             raise AdmissionError(f"check {index} is not an object")
+        if set(check) != {"claimId", "evidenceClass", "subjectOutcome", "expectedOutcome", "gateVerdict", "details"}:
+            raise AdmissionError(f"check {index} has missing or unsupported fields")
         claim = check.get("claimId")
         if not isinstance(claim, str) or not claim.strip():
             raise AdmissionError(f"check {index} has no claimId")
@@ -68,6 +74,10 @@ def admit(data: bytes, revision: str, receipt_sha256: str, required_proofs=(),
         actual = check.get("subjectOutcome")
         if not isinstance(kind, str) or kind not in SUCCESS:
             raise AdmissionError(f"{claim}: unsupported evidence class")
+        key = (claim, kind)
+        if key in seen:
+            raise AdmissionError(f"{claim}: duplicate evidence for {kind}")
+        seen.add(key)
         if not isinstance(actual, str) or actual not in SUCCESS[kind]:
             raise AdmissionError(f"{claim}: {kind} cannot pass with {actual!r}")
         if check.get("expectedOutcome") != actual or check.get("gateVerdict") != "PASS":

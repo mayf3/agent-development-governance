@@ -66,8 +66,8 @@
     },
     {
       "path": ".agents/tools/validate_verification_evidence.py",
-      "sha256": "2eb1793a222ece83626d1cc60c087e01215a0a224370623f5e9727cf5e15b735",
-      "size": 5776
+      "sha256": "992099ce39b06747b860b81970bafeae8699cd670344bef7642a92ea3fb4a5c3",
+      "size": 6364
     },
     {
       "path": ".agents/tools/validate_governance_route.py",

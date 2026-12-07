@@ -43,6 +43,7 @@ class VerificationEvidenceTests(unittest.TestCase):
             check("NEGATIVE_CONTROL", "NO_PREMISE_HIT_IN_SAMPLES", {"premiseSatisfied": 0}),
             check("RANDOM_PROPERTY_TEST", "NO_COUNTEREXAMPLE_WITHIN_BOUND", {"premiseSatisfied": 6}),
         ]
+        controls[2]["claimId"] = "zero-hit-control"
         self.assertEqual(admit(receipt(*controls), [CLAIM]), {CLAIM})
 
     def test_finite_evidence_cannot_replace_exact_model_proof(self):
@@ -91,6 +92,13 @@ class VerificationEvidenceTests(unittest.TestCase):
         self.assertEqual(admit(valid, producer="local/hr-self-healing"), {CLAIM})
         with self.assertRaisesRegex(ValueError, "repository/revision"):
             admit(valid)
+
+    def test_duplicate_evidence_or_extra_policy_fields_rejected(self):
+        with self.assertRaisesRegex(ValueError, "duplicate evidence"):
+            admit(receipt(proof(), proof()))
+        for value in [{**receipt(proof()), "promoted": True}, receipt({**proof(), "promoted": True})]:
+            with self.assertRaisesRegex(ValueError, "fields"):
+                admit(value)
 
     def test_empty_unversioned_and_duplicate_json_do_not_admit(self):
         for value in [receipt(), {**receipt(proof()), "schemaVersion": "other"}]:
