@@ -336,3 +336,48 @@ claim, required premises, why these observations support it, applicable scope,
 known counterevidence and remaining uncertainty. A generated graph may index
 these relationships and compute affected evidence. Its structural success does
 not decide semantic sufficiency or authorize product acceptance.
+
+## 13. Admission of reusable verification evidence
+
+For a claim backed by the primitives verification profile, the producer publishes
+the wire format at `mayf3/primitives:assurance/verification-evidence-v1.schema.json`.
+The consumer binds the producer commit, the independently reviewed requirement
+and the claim ID. The verifier job builds that revision from trusted sources,
+compiles the declared theorem against the frozen full claim type and audits its
+transitive axioms. Obtain the artifact digest from that trusted job or an
+independent rebuild. A digest supplied by the candidate alongside its own JSON
+does not authenticate the execution.
+
+The optional consumer CLI applies governance admission policy to those exact
+bytes. For a product claim that requires a model proof, pass its independently
+selected claim ID. For a separately maintained local model, pass its distinct
+trusted repository identity with `--producer` (for example `local/hr-self-healing`).
+Omit the proof option when admitting test evidence alone.
+
+```sh
+python3 .agents/tools/validate_verification_evidence.py receipt.json \
+  --revision "$EXPECTED_PRIMITIVES_COMMIT" \
+  --receipt-sha256 "$TRUSTED_RECEIPT_SHA256" \
+  --require-model-proof "$FROZEN_CLAIM_ID"
+```
+
+A check records its subject outcome, the fixture's expected outcome, and the
+verifier gate verdict separately. Expected rejections and zero-premise-hit
+controls can demonstrate that the checker detects a bad case. For ordinary
+sampling, record a positive eligible case count before reporting a bounded
+clear result. Zero hits leave premise satisfiability unresolved. Scoped finite
+enumeration, random search and model/implementation differential agreement
+support their respective bounds. Only a kernel proof bound to the complete
+frozen claim and passing the declared axiom policy supports `MODEL_PROVEN`.
+The full theorem type includes quantifiers, assumptions and polarity.
+Acceptance of an early-reply counterexample therefore cannot establish
+universal successful resumption. Operation and original product acceptance
+retain their existing independent evidence requirements.
+
+For an asynchronous or live claim, record the legal initial state and steps of
+each finite witness, identify the observed effects and any unavailable reads,
+and state the timing/fairness assumptions. Distinguish budget descent on legal
+steps from availability of an actual successor in each reachable nonterminal
+state. An infinite-run claim may need a parametric witness or a justified
+lifting of a finite abstract loop. Record the tested scheduling and fault
+model with the evidence.

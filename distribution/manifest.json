@@ -21,8 +21,8 @@
     },
     {
       "path": ".agents/protocol/MODEL_CODE_CONFORMANCE_V1.md",
-      "sha256": "59b4be5443d2fa2efc2cac4f356903c273645919d9911aedccc2c369b50b5e4a",
-      "size": 18886
+      "sha256": "e384ade8c25fc12c9a3addbdcbf6855b44c292aa693815bebe93b703a9bf38d4",
+      "size": 21497
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
@@ -63,6 +63,11 @@
       "path": ".agents/tools/validate_spec_transition.py",
       "sha256": "5be5fae2ab02b87d1fc138e5da21f91f973b512e2198bcf5149a4ae03331b53e",
       "size": 18577
+    },
+    {
+      "path": ".agents/tools/validate_verification_evidence.py",
+      "sha256": "2eb1793a222ece83626d1cc60c087e01215a0a224370623f5e9727cf5e15b735",
+      "size": 5776
     },
     {
       "path": ".agents/tools/validate_governance_route.py",
@@ -126,8 +131,8 @@
     },
     {
       "path": ".agents/templates/CONFORMANCE_RECORD_TEMPLATE.md",
-      "sha256": "aed50873ae215624c666a51ef318ac2e5b4c8d3d45738fe7afcbb6c0b3eeec9e",
-      "size": 6498
+      "sha256": "ae5d66dd4adc3e655648e3fb254a03b631765f1e1420887afd2899c35d835633",
+      "size": 7129
     },
     {
       "path": ".agents/templates/INVESTIGATION_RECORD_TEMPLATE.md",

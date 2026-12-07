@@ -131,3 +131,13 @@ acceptance remain distinct claim types. A trace without completeness evidence
 cannot be recorded as complete conformance. A probe PASS applies only to its
 observed scope and validity period. Generated Evidence Graphs are indexes, not
 authoritative Specs or manually maintained source files.
+
+### Reusable verifier receipt (when adopted)
+
+| Item | Coordinate or result |
+|---|---|
+| Primitives producer and artifact | Full commit, receipt digest, independent verifier run |
+| Frozen claim | Requirement/authority revision, claim ID, exact theorem type and symbol |
+| Candidate search or negative control | Evidence class, subject outcome, expected outcome, gate verdict, eligible case count |
+| Reproduction | Initial state, minimized trace or infinite-run witness, replay location, bounds/fairness |
+| Requested gate | Required kernel claims, axiom audit, admitted claims, remaining implementation and business evidence |
