@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mayf3:agent-development-governance:workflow-conformance-m4:v1",
+  "title": "Workflow Conformance M4 Declaration v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "workflow_key",
+    "definition_version",
+    "lean_binding",
+    "root_binding",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schema": { "const": "workflow-conformance-m4/v1" },
+    "workflow_key": { "type": "string", "minLength": 1 },
+    "definition_version": { "type": "string", "minLength": 1 },
+    "lean_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primitives_main_sha", "lean_module", "theorems", "axiom_audit", "honest_boundary"],
+      "properties": {
+        "primitives_main_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "lean_module": { "type": "string", "minLength": 1 },
+        "theorems": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "axiom_audit": { "type": "string", "minLength": 1 },
+        "honest_boundary": { "type": "string", "minLength": 40 }
+      }
+    },
+    "root_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "key_fields"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "key_fields": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["node_key", "review_or_acceptance", "executor_hints"],
+        "properties": {
+          "node_key": { "type": "string", "minLength": 1 },
+          "review_or_acceptance": { "type": "boolean" },
+          "executor_hints": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["transition_key", "effect", "source_node", "target_node", "produces_evidence", "submission_schema"],
+        "properties": {
+          "transition_key": { "type": "string", "minLength": 1 },
+          "effect": { "enum": ["ADVANCE", "RETURN", "TERMINAL"] },
+          "source_node": { "type": "string", "minLength": 1 },
+          "target_node": { "type": "string", "minLength": 1 },
+          "produces_evidence": { "type": "boolean" },
+          "submission_schema": { "type": ["object", "null"] },
+          "allowed_actors": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    }
+  }
+}

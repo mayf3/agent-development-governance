@@ -59,3 +59,14 @@ commit `fe778fdfb833c7e9575769ee536865d6a35701ce`. The `2.0.0-rc.4` working
 candidate carries its self-contained distribution implementation; stable
 publication and consumer-local adoption remain separate. Existing consumer pins,
 product requirements, and runtime remain unchanged.
+
+## M4 workflow conformance
+
+| Spec ID | Status | Kind | Implementation authority | Purpose |
+|---|---|---|---|---|
+| [`AGENT_WORKFLOW_CONFORMANCE_M4_V1`](AGENT_WORKFLOW_CONFORMANCE_M4_V1.md) | proposed | implementation | contracts | Declare four-layer asset isolation, workspace anti-zombie registries, R0–R3 risk admission, cross-workspace evidence chains, and three hard workflow-edge admission rules (non-null evidence schemas, mandatory review RETURN edges, no execution-bias hints) |
+
+This docs-only proposal extends the accepted Model-Code Conformance V1 protocol with a
+workflow-domain declaration schema, validator, and fixtures. It does not modify accepted
+authority, does not activate consumer behavior, and binds Lean baselines to the merged
+`mayf3/primitives` main by measured SHA.

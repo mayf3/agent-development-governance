@@ -1,0 +1,100 @@
+{
+  "schema": "workflow-conformance-m4/v1",
+  "workflow_key": "global-stall-governance-recovery",
+  "definition_version": "v3-proposal",
+  "implementation_revision": "aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111",
+  "lean_binding": {
+    "primitives_main_sha": "0f1d70c7a31e6c4645711fd92ed2dac7ddb9e46f",
+    "lean_module": "ZeroOpsMerge.ReflexiveAutonomy",
+    "theorems": [
+      "strictTriage_is_safe",
+      "ce_isolated_workspaces_unsound",
+      "workbench_restores_edge_soundness",
+      "ce_weakening_referee_forbidden",
+      "reflexive_unattended_bounded_completion"
+    ],
+    "axiom_audit": "propext, Quot.sound, Classical.choice; sorryAx absent",
+    "honest_boundary": "Lean validates the abstract bilevel state machine only; runtime Python/JS extraction and production admission are NOT proven by these theorems."
+  },
+  "root_binding": {
+    "required": true,
+    "key_fields": [
+      "originWorkflowInstanceId",
+      "originNodeVisitId"
+    ]
+  },
+  "nodes": [
+    {
+      "node_key": "step_2",
+      "review_or_acceptance": false,
+      "executor_hints": []
+    },
+    {
+      "node_key": "step_3",
+      "review_or_acceptance": true,
+      "executor_hints": []
+    },
+    {
+      "node_key": "step_1",
+      "review_or_acceptance": false,
+      "executor_hints": []
+    },
+    {
+      "node_key": "done",
+      "review_or_acceptance": false,
+      "executor_hints": []
+    }
+  ],
+  "edges": [
+    {
+      "transition_key": "advance_1",
+      "effect": "ADVANCE",
+      "source_node": "step_1",
+      "target_node": "step_2",
+      "produces_evidence": false,
+      "submission_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "transition_key": "advance_2",
+      "effect": "ADVANCE",
+      "source_node": "step_2",
+      "target_node": "step_3",
+      "produces_evidence": true,
+      "submission_schema": {
+        "required": [
+          "transportReceiptSha256",
+          "dualSpecimenPass",
+          "readbackEvidence"
+        ]
+      }
+    },
+    {
+      "transition_key": "return_3_2",
+      "effect": "RETURN",
+      "source_node": "step_3",
+      "target_node": "step_2",
+      "produces_evidence": false,
+      "submission_schema": {
+        "type": "object"
+      },
+      "allowed_actors": [
+        "DOMAIN_OWNER",
+        "HR"
+      ]
+    },
+    {
+      "transition_key": "advance_3",
+      "effect": "ADVANCE",
+      "source_node": "step_3",
+      "target_node": "done",
+      "produces_evidence": true,
+      "submission_schema": {
+        "required": [
+          "finalAcceptanceReceipt"
+        ]
+      }
+    }
+  ]
+}
