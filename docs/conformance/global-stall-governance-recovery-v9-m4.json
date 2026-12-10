@@ -1,0 +1,121 @@
+{
+  "schema": "workflow-conformance-m4/v1",
+  "workflow_key": "global-stall-governance-recovery",
+  "definition_version": "v9-workbench-first",
+  "implementation_revision": "5d0ef12edd5d718d82eb6c7b1e1ab9d7c8c3e805",
+  "declaration_source": "archives/workflow-definitions/global-stall-governance-recovery-v1/v9-workbench-first.json",
+  "lean_binding": {
+    "primitives_main_sha": "e46a165cf7f9b7504a34029c3b1aef667ba04837",
+    "lean_module": "AgentWorkflow.ReflexiveAutonomy + WorkbenchArtifact.Provisioning",
+    "theorems": [
+      "strictTriage_is_safe",
+      "ce_isolated_workspaces_unsound",
+      "sharedTransport_restores_soundness",
+      "reflexive_unattended_bounded_completion",
+      "thin_control_plane",
+      "provision_idempotent_unique",
+      "kernel_invariant_preservation",
+      "artifact_exchange_soundness",
+      "git_backed_deployment"
+    ],
+    "axiom_audit": "propext, Quot.sound, Classical.choice; sorryAx absent",
+    "honest_boundary": "Lean validates the abstract bilevel state machine and the finite provisioning slice only; runtime Python/JS extraction and production admission are NOT proven by these theorems. The workbench-first routing, control-plane thinning red line and git-committed acceptance gate in the v9 node instructions are operational policy encoded in engineering terms, not Lean symbols."
+  },
+  "root_binding": {
+    "required": true,
+    "key_fields": [
+      "originWorkflowInstanceId",
+      "originNodeVisitId"
+    ]
+  },
+  "nodes": [
+    {
+      "node_key": "step_1",
+      "review_or_acceptance": false,
+      "executor_hints": []
+    },
+    {
+      "node_key": "step_2",
+      "review_or_acceptance": false,
+      "executor_hints": []
+    },
+    {
+      "node_key": "step_3",
+      "review_or_acceptance": true,
+      "executor_hints": []
+    },
+    {
+      "node_key": "done",
+      "review_or_acceptance": false,
+      "executor_hints": []
+    }
+  ],
+  "edges": [
+    {
+      "transition_key": "advance_1",
+      "effect": "ADVANCE",
+      "source_node": "step_1",
+      "target_node": "step_2",
+      "produces_evidence": false,
+      "submission_schema": null
+    },
+    {
+      "transition_key": "advance_2",
+      "effect": "ADVANCE",
+      "source_node": "step_2",
+      "target_node": "step_3",
+      "produces_evidence": true,
+      "submission_schema": {
+        "additionalProperties": false,
+        "required": [
+          "implementationSummary",
+          "gitBranchOrPrUrl",
+          "gitCommitSha",
+          "testExitCodeZero",
+          "evidenceRefs"
+        ]
+      }
+    },
+    {
+      "transition_key": "advance_3",
+      "effect": "ADVANCE",
+      "source_node": "step_3",
+      "target_node": "done",
+      "produces_evidence": true,
+      "submission_schema": {
+        "additionalProperties": false,
+        "required": [
+          "acceptanceVerdict",
+          "readbackSummary",
+          "gitBranchOrPrUrl",
+          "gitCommitSha",
+          "controlPlaneCheck"
+        ]
+      }
+    },
+    {
+      "transition_key": "return_3_2",
+      "effect": "RETURN",
+      "source_node": "step_3",
+      "target_node": "step_2",
+      "produces_evidence": false,
+      "submission_schema": {
+        "required": [
+          "rootCauseNodeVisitId",
+          "reasonCode",
+          "reason",
+          "returnReason",
+          "missingEvidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "v9_policy_binding": {
+    "control_plane_thinning": "step_2/step_3 submission payloads carry lightweight references and digests only (<=4096 bytes serialized); inline large text/outline bodies/Base64 as a permanent fix is a return_3_2 condition",
+    "workbench_first_routing": "platform/interaction gaps route to the declarative workbench provisioner (mayf3/mayf3-hybrid-workbench tools/workbench-provisioner, main 12ebeadb5aa04b9425b2eafb1e5e47e8918b4c06); cross-workspace exchange reuses the transport-morphism reference contract (mayf3/dsh-agent-core packages/transport-morphism, main 5d0ef12edd5d718d82eb6c7b1e1ab9d7c8c3e805); only pure business-step/prompt-ambiguity faults delegate Workflow definition revision to the target domain DOMAIN_OWNER",
+    "git_committed_acceptance": "step_3 must refuse acceptance when code/workbench-spec/definition changes lack a pushed branch/PR link, a full 40-hex commit SHA and test exit code 0 evidence; missing items trigger return_3_2",
+    "r3_fail_closed_escalation": "core-service restart or Rust changes remain R3: five-element independent decision package and OWNER_PENDING escalation to the Owner, never self-executed",
+    "symbol_isolation": "production node instructions contain engineering terms and real repository paths only; formal theorem names appear here and in governance documents, never in node instructions"
+  }
+}
