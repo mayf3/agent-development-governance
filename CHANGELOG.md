@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased — governance flow v9 (workbench-first)
+
+- Archive the two live production workflow baselines to eliminate orphan
+  state: `global-stall-governance-recovery-v1` v8 (`d0f29c77`, PUBLISHED,
+  digest `6863ee3f…`) and the blog domain `bip_article_pipeline_v5_blog_author_202609`
+  v10 (`e4d53299`, PUBLISHED, digest `085ec26f…`, marked as a transitional
+  historical baseline superseded by the workbench reference-mode pipeline).
+  Read-only exports from the production store; no writes, no schema changes.
+- Author governance flow v9 (`v9-workbench-first`) as a proposal record bound
+  to the Workflow Authoring API contract: inherits the battle-tested v8
+  contracts (HR step_1 intake, CTO step_2 execution, HR step_3 acceptance,
+  engine-aligned five-field `return_3_2` return schema verbatim, cross-domain
+  dispatch to the target domain's sole DOMAIN_OWNER, R3 fail-closed Owner
+  escalation) and adds three rules: control-plane thinning (≤4096-byte
+  reference-only payloads, inline bodies forbidden), workbench-first routing
+  (platform/interaction gaps use `mayf3/mayf3-hybrid-workbench` provisioner
+  and `mayf3/dsh-agent-core` transport-morphism exchange), and a
+  git-committed acceptance hard gate (pushed branch/PR + full 40-hex SHA +
+  test exit code 0, else `return_3_2`).
+- Close the SMV3 evidence-edge schema drop operationally: `advance_2` /
+  `advance_3` now declare non-null, allowlisted (`additionalProperties: false`)
+  submission schemas.
+- Add an M4 conformance record binding v9 to the current primitives main
+  (`e46a165…`) theorems (ReflexiveAutonomy + WorkbenchArtifact.Provisioning)
+  with the axiom audit and honest-boundary clause; formal symbol names are
+  traced here and in governance documents only, never in node instructions
+  (mechanically enforced by the new test suite).
+- Additive records and tests only; distribution manifest unchanged
+  (`build_manifest.py --check` stays current). This PR does not change
+  governance semantics of any accepted Spec.
+
 ## Unreleased — 2.0.0-rc.4
 
 - Implement accepted `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` as a continuing
