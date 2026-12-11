@@ -148,12 +148,13 @@ def lookup_remote_head(authoritative_remote: str, target_ref: str) -> str | None
 
 
 def check_remote_head_binding(
-    candidate_head: str, authoritative_remote: str, target_ref: str,
+    candidate_head: str, authoritative_remote: str | None, target_ref: str | None,
     query_remote_head: RemoteHeadQuery,
 ) -> dict:
     """Gate 2: independently observed remote head must equal candidate head."""
     gate = {"gate": "REMOTE_HEAD_BINDING", "ok": False}
-    if (not authoritative_remote or not target_ref.startswith("refs/heads/")
+    if (not isinstance(authoritative_remote, str) or not authoritative_remote.strip()
+            or not isinstance(target_ref, str) or not target_ref.startswith("refs/heads/")
             or not target_ref.removeprefix("refs/heads/")
             or any(char in target_ref for char in "*?[")):
         return {**gate, "reason_code": "REMOTE_AUTHORITY_UNAVAILABLE"}
@@ -277,8 +278,9 @@ def check_digest_binding(evidence: dict) -> dict:
 
 
 def evaluate(
-    evidence: dict, authority: str, *, authoritative_remote: str, target_ref: str,
-    pr_repository: str, query_remote_head: RemoteHeadQuery = lookup_remote_head,
+    evidence: dict, authority: str, *, pr_repository: str,
+    authoritative_remote: str | None = None, target_ref: str | None = None,
+    query_remote_head: RemoteHeadQuery = lookup_remote_head,
     query_pr: PullRequestQuery = lookup_pull_request,
 ) -> dict:
     """Run the six gates using caller-configured authorities outside the evidence.
@@ -357,9 +359,8 @@ def main(argv: list[str] | None = None) -> int:
                            "deployment state")
         verdict = evaluate_deployment(state)
     elif args.evidence_file or args.evidence:
-        if not all((args.authority, args.authoritative_remote, args.target_ref, args.pr_repository)):
-            parser.error("delivery gates require --authority, --authoritative-remote, "
-                         "--target-ref and --pr-repository")
+        if not (args.authority and args.pr_repository):
+            parser.error("delivery gates require --authority and --pr-repository")
         evidence = _load_json(args.evidence_file, args.evidence, "evidence")
         verdict = evaluate(
             evidence, args.authority, authoritative_remote=args.authoritative_remote,

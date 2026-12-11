@@ -96,25 +96,9 @@ class AnchoredDeliveryGitFixture(unittest.TestCase):
         kwargs.update(overrides)
         return ad.evaluate(ev, authority or self.bare, **kwargs)
 
-    def assert_rejected_by(self, verdict, gate, reason_code):
-        self.assertFalse(verdict["can_advance"])
-        self.assertEqual([g["reason_code"] for g in verdict["gates"]
-                          if g["gate"] == gate and not g["ok"]], [reason_code])
-
-
-class SixGateHappyPath(AnchoredDeliveryGitFixture):
-    def test_fork_with_full_match_advances(self):
-        v = self.evaluate(self.evidence(observed_remote_head=self.base, pr_head=self.base))
-        self.assertTrue(v["can_advance"])
-        self.assertEqual(v["verdict"], "CAN_ADVANCE")
-        self.assertEqual([g["reason_code"] for g in v["gates"]],
-                         ["ANCESTOR_OK", "REMOTE_HEAD_OK", "PR_OK",
-                          "GATE_POLICY_OK", "TESTED_HEAD_OK", "DIGEST_OK"])
-        self.assertTrue(v["claimed_chain_ignored"])
-
-    def test_cli_end_to_end_accepts(self):
+    def run_delivery_cli(self, evidence, **coordinate_overrides):
         ev_path = Path(self.tmp.name) / "ev.json"
-        ev_path.write_text(json.dumps(self.evidence()), encoding="utf-8")
+        ev_path.write_text(json.dumps(evidence), encoding="utf-8")
         gh_stub = Path(self.tmp.name) / "gh"
         gh_stub.write_text(
             "#!/usr/bin/env python3\n"
@@ -132,14 +116,37 @@ class SixGateHappyPath(AnchoredDeliveryGitFixture):
             encoding="utf-8",
         )
         gh_stub.chmod(0o700)
-        out = subprocess.run(
-            [sys.executable, os.path.join(_HERE, "..", "tools",
-                                          "validate_anchored_delivery.py"),
-             "--evidence-file", ev_path, "--authority", self.bare,
-             "--authoritative-remote", self.bare, "--target-ref", "refs/heads/dev",
-             "--pr-repository", PR_REPOSITORY],
+        coordinates = {"authoritative_remote": self.bare, "target_ref": "refs/heads/dev"}
+        coordinates.update(coordinate_overrides)
+        args = [sys.executable, os.path.join(_HERE, "..", "tools", "validate_anchored_delivery.py"),
+                "--evidence-file", ev_path, "--authority", self.bare,
+                "--pr-repository", PR_REPOSITORY]
+        for name, value in coordinates.items():
+            if value is not None:
+                args.extend(("--" + name.replace("_", "-"), value))
+        return subprocess.run(
+            args,
             env={**os.environ, "PATH": self.tmp.name + os.pathsep + os.environ["PATH"]},
             capture_output=True, text=True)
+
+    def assert_rejected_by(self, verdict, gate, reason_code):
+        self.assertFalse(verdict["can_advance"])
+        self.assertEqual([g["reason_code"] for g in verdict["gates"]
+                          if g["gate"] == gate and not g["ok"]], [reason_code])
+
+
+class SixGateHappyPath(AnchoredDeliveryGitFixture):
+    def test_fork_with_full_match_advances(self):
+        v = self.evaluate(self.evidence(observed_remote_head=self.base, pr_head=self.base))
+        self.assertTrue(v["can_advance"])
+        self.assertEqual(v["verdict"], "CAN_ADVANCE")
+        self.assertEqual([g["reason_code"] for g in v["gates"]],
+                         ["ANCESTOR_OK", "REMOTE_HEAD_OK", "PR_OK",
+                          "GATE_POLICY_OK", "TESTED_HEAD_OK", "DIGEST_OK"])
+        self.assertTrue(v["claimed_chain_ignored"])
+
+    def test_cli_end_to_end_accepts(self):
+        out = self.run_delivery_cli(self.evidence())
         self.assertEqual(out.returncode, 0, out.stderr + out.stdout)
         verdict = json.loads(out.stdout)
         self.assertEqual(verdict["verdict"], "CAN_ADVANCE")
@@ -217,6 +224,55 @@ class AntiFalseGreenRejections(AnchoredDeliveryGitFixture):
 
 
 class AuthorityBindingTests(AnchoredDeliveryGitFixture):
+    def test_python_api_rejects_invalid_remote_or_ref(self):
+        for coordinate in ("authoritative_remote", "target_ref"):
+            for value in (None, "", " \t", 42, False):
+                with self.subTest(coordinate=coordinate, value=value):
+                    query = Mock(return_value=self.head)
+                    verdict = self.evaluate(
+                        self.evidence(observed_remote_head=self.head),
+                        query_remote_head=query, **{coordinate: value},
+                    )
+                    self.assertEqual(verdict["verdict"], "ADVANCE_REJECTED")
+                    self.assert_rejected_by(verdict, "REMOTE_HEAD_BINDING", "REMOTE_AUTHORITY_UNAVAILABLE")
+                    query.assert_not_called()
+
+    def test_python_api_rejects_omitted_remote_and_ref(self):
+        query = Mock(return_value=self.head)
+        verdict = ad.evaluate(
+            self.evidence(observed_remote_head=self.head), self.bare,
+            pr_repository=PR_REPOSITORY, query_pr=self.query_pr, query_remote_head=query,
+        )
+        self.assertEqual(verdict["verdict"], "ADVANCE_REJECTED")
+        self.assert_rejected_by(verdict, "REMOTE_HEAD_BINDING", "REMOTE_AUTHORITY_UNAVAILABLE")
+        query.assert_not_called()
+
+    def test_cli_rejects_omitted_authoritative_remote(self):
+        out = self.run_delivery_cli(self.evidence(observed_remote_head=self.head), authoritative_remote=None)
+        self.assertEqual(out.returncode, 1, out.stderr + out.stdout)
+        verdict = json.loads(out.stdout)
+        self.assertEqual(verdict["verdict"], "ADVANCE_REJECTED")
+        self.assert_rejected_by(verdict, "REMOTE_HEAD_BINDING", "REMOTE_AUTHORITY_UNAVAILABLE")
+
+    def test_cli_rejects_omitted_target_ref(self):
+        out = self.run_delivery_cli(self.evidence(observed_remote_head=self.head), target_ref=None)
+        self.assertEqual(out.returncode, 1, out.stderr + out.stdout)
+        verdict = json.loads(out.stdout)
+        self.assertEqual(verdict["verdict"], "ADVANCE_REJECTED")
+        self.assert_rejected_by(verdict, "REMOTE_HEAD_BINDING", "REMOTE_AUTHORITY_UNAVAILABLE")
+
+    def test_cli_rejects_blank_remote_or_ref(self):
+        for coordinate in ("authoritative_remote", "target_ref"):
+            for value in ("", " \t"):
+                with self.subTest(coordinate=coordinate, value=value):
+                    out = self.run_delivery_cli(
+                        self.evidence(observed_remote_head=self.head), **{coordinate: value},
+                    )
+                    self.assertEqual(out.returncode, 1, out.stderr + out.stdout)
+                    verdict = json.loads(out.stdout)
+                    self.assertEqual(verdict["verdict"], "ADVANCE_REJECTED")
+                    self.assert_rejected_by(verdict, "REMOTE_HEAD_BINDING", "REMOTE_AUTHORITY_UNAVAILABLE")
+
     def test_missing_remote_ref_rejected(self):
         verdict = self.evaluate(self.evidence(observed_remote_head=self.head),
                                 target_ref="refs/heads/missing")
