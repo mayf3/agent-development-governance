@@ -237,6 +237,14 @@ class DistributionToolsTest(unittest.TestCase):
                     script.parent.mkdir(parents=True)
                     script.write_bytes(data if same_bytes else b"# previous version\n")
                     script.chmod(mode)
+                    # Model a prior installed version. A different untracked
+                    # local file must survive the initial preparation.
+                    if not same_bytes:
+                        data_before = script.read_bytes()
+                        entry = dict(path=relative, size=len(data_before),
+                                     sha256=vendor.sha256_bytes(data_before))
+                        (target / ".agents/governance.lock.json").write_text(
+                            json.dumps({"files": [entry]}), encoding="utf-8")
                     operations, _ = self.plan(target)
                     vendor.apply_operations(target, operations)
                     self.assertEqual(data, script.read_bytes())
@@ -244,6 +252,62 @@ class DistributionToolsTest(unittest.TestCase):
                     if mode == 0o755:
                         subprocess.run([str(script), "--help"], cwd=target, check=True,
                                        capture_output=True, timeout=15)
+
+    def test_unmanaged_new_paths_preserved_on_first_prepare_and_upgrade(self):
+        for relative in (".agents/tools/repository_layout.py",
+                         ".agents/protocol/REPOSITORY_QUALITY_V1.md"):
+            for upgrade in (False, True):
+                with self.subTest(path=relative, upgrade=upgrade), tempfile.TemporaryDirectory() as tmp:
+                    target = Path(tmp)
+                    if upgrade:
+                        ops, lock = self.plan(target)
+                        vendor.apply_operations(target, ops)
+                        lock["files"] = [f for f in lock["files"] if f["path"] != relative]
+                        (target / ".agents/governance.lock.json").write_text(json.dumps(lock))
+                    file = target / relative
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_bytes(b"local-only")
+                    def snapshot():
+                        return {p.relative_to(target): p.read_bytes()
+                                for p in target.rglob("*") if p.is_file()}
+                    before = snapshot()
+                    with self.assertRaisesRegex(ValueError, "unmanaged local path"):
+                        self.plan(target, source_commit="b" * 40)
+                    with self.assertRaisesRegex(ValueError, "unmanaged local path"):
+                        vendor.plan_vendor(ROOT, target, "b" * 40, "test-author",
+                                           "2026-12-12T00:00:00Z", verify_source_revision=False,
+                                           allow_dirty_vendored=True)
+                    self.assertEqual(before, snapshot())
+
+    @unittest.skipUnless(os.name == "posix", "requires symlinks")
+    def test_new_entry_cannot_alias_existing_local_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            relative = ".agents/tools/repository_layout.py"
+            tool = target / relative
+            tool.parent.mkdir(parents=True)
+            local = target / "local.py"
+            local.write_bytes((ROOT / relative).read_bytes())
+            tool.symlink_to(local)
+            with self.assertRaisesRegex(ValueError, "aliases another destination"):
+                self.plan(target)
+            self.assertTrue(tool.is_symlink())
+            self.assertFalse((target / ".agents/governance.lock.json").exists())
+
+    def test_partial_lock_cannot_claim_local_path_with_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            relative = ".agents/tools/review_transfer.py"
+            local = target / relative
+            local.parent.mkdir(parents=True)
+            local.write_bytes(b"local work")
+            (target / ".agents/governance.lock.json").write_text(
+                json.dumps({"files": [{"path": relative}]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unmanaged local path"):
+                vendor.plan_vendor(ROOT, target, "b" * 40, "fixture",
+                                   "2026-12-12T00:00:00Z", verify_source_revision=False,
+                                   allow_dirty_vendored=True)
+            self.assertEqual(local.read_bytes(), b"local work")
 
     @unittest.skipUnless(os.name == "posix", "POSIX script permissions")
     def test_vendor_new_tool_does_not_inherit_source_execute_bits(self) -> None:

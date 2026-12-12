@@ -45,6 +45,16 @@ LAST_REAL_ACTION = <executed action and result, or explicit waiting state>
 
 Use the cumulative history to spot repeated work without new evidence and consider a smaller scope or simpler authorized path. This template sets no numeric cutoff or new gate; task-specific budgets need applicable authorization. Gates satisfied plus valid authorization means perform the next real action. Fresh production preconditions, genuine risks, and required evidence still apply; the record itself grants no permission.
 
+## Repository quality when affected
+
+For transfers, bound recipients, history and attachments. Exclude personal
+private information and use synthetic examples.
+
+Use the [quality guide](../protocol/REPOSITORY_QUALITY_V1.md) to name the
+changed structure or ownership, affected instructions, minimum verification
+and public scope in one sentence or link. Include the reason for excluding
+an apparent impact. Skip this section for unrelated work.
+
 ## Relevant knowledge
 
 ```text

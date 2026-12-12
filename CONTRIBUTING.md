@@ -46,3 +46,14 @@ If distributed inputs changed, regenerate the manifest with `python3 tools/build
 - Stable publication requires the exact-Head review, authorized acceptance and release checks in the versioning policy.
 
 See `docs/releases/VERSIONING.md`.
+
+## Feedback and examples
+
+Use the repository's [pull requests](https://github.com/mayf3/agent-development-governance/pulls)
+for changes and [issues](https://github.com/mayf3/agent-development-governance/issues)
+for public, reproducible feedback. Include a minimal synthetic example and the
+expected and actual outcomes. Keep personal data, private paths and restricted
+artifacts out of Git history, attachments and reports. A public issue or pull
+request is unsuitable for confidential reports. No private reporting channel
+or response deadline is promised here. Use only a channel confirmed by the
+maintainer for the material in question.

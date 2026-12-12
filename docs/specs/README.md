@@ -81,7 +81,10 @@ and validator. These source checks do not activate a consumer gate.
 
 The [reference mapping](../rationale/repository-quality/SOURCE_SELECTION.md)
 and [author scenarios](../rationale/repository-quality/SCENARIO_REVIEW.md)
-describe the design of the baseline. The accepted source rule takes effect on merge to main.
+describe the design of the baseline. [PR #17](https://github.com/mayf3/agent-development-governance/pull/17)
+activated the source rule at `6316df1b1450b3ec0f62843f53de74257e38f5dd`.
+See the [distributed guide](../../.agents/protocol/REPOSITORY_QUALITY_V1.md)
+and [current status](../../README.md#current-status).
 Source acceptance, distribution, exact local adoption and evidence of successful
 use or release are separate decisions.
 
@@ -91,5 +94,8 @@ use or release are separate decisions.
 |---|---|---|---|---|
 | [`AGENT_REPOSITORY_PRIVACY_V1`](AGENT_REPOSITORY_PRIVACY_V1.md) | accepted | implementation | contracts | Keep personal private information out of repository changes, migrations and delivery evidence, including private destinations and newly exposed history |
 
-The accepted rule covers development materials on merge to main. Product data use stays under its
+[PR #41](https://github.com/mayf3/agent-development-governance/pull/41)
+activated the source rule at `14c4159fc6e9d75e5301ca3d91649ede0dd2619f`.
+The [repository quality guide](../../.agents/protocol/REPOSITORY_QUALITY_V1.md)
+covers private and public handoffs. Product data use stays under its
 own authority. Distribution and exact local adoption are separate steps.

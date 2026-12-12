@@ -17,7 +17,8 @@ run_cmd do
   let claims := #[``DecisionReview.digest_insufficient, ``DecisionReview.observed_modes,
                   ``DecisionReview.optional_threshold, ``DecisionReview.optional_cases,
                   ``DecisionReview.prompt_iff, ``DecisionReview.rework,
-                  ``DecisionReview.quiet_period]
+                  ``DecisionReview.quiet_period, ``DecisionReview.endpoints_insufficient,
+                  ``DecisionReview.exposure_append, ``DecisionReview.cannot_unexpose]
   for name in claims do
     let .thmInfo _ ← getConstInfo name | throwError "Expected a theorem at {name}"
     let deps ← collectAxioms name

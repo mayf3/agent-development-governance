@@ -48,6 +48,16 @@ OPERATION_ALLOWED = YES | NO | NOT_APPLICABLE
 NEXT_ACTION = CONTINUE | STOP | RE_PREFLIGHT | OWNER_DECISION
 ```
 
+## Repository quality when affected
+
+Summarize privacy review scope, uncovered materials and corrections without
+recording private values or identifying paths.
+
+Record the [reader task](../protocol/REPOSITORY_QUALITY_V1.md), structural
+and documentation impact, expected and observed result in the stated
+environment, public scope and remaining limits. Link existing evidence.
+Explain conditional exclusions briefly. No separate checklist is required.
+
 ## Blocking finding
 
 ```text

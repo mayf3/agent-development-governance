@@ -2,12 +2,12 @@
   "$schema": "urn:mayf3:agent-development-governance:distribution-manifest:v0",
   "schema_version": 1,
   "distribution": "development-governance-v0",
-  "version": "2.0.0-rc.9",
+  "version": "2.0.0-rc.10",
   "files": [
     {
       "path": ".agents/README.md",
-      "sha256": "f412cbd7ef0ebcbead7d1f16c25d3635f63effaf0d2d3f2bfd7732741825cf88",
-      "size": 30549
+      "sha256": "dbdcd4845337d67b1fd0057f640cd5a79dee27869c9024766af8d8158d5719de",
+      "size": 31511
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V0.md",
@@ -25,6 +25,11 @@
       "size": 32000
     },
     {
+      "path": ".agents/protocol/REPOSITORY_QUALITY_V1.md",
+      "sha256": "81c6f382dcac930ef8084a15c4304cf068303774e203d830e3f5678ed043b7bc",
+      "size": 12317
+    },
+    {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
       "sha256": "027b7600e240d33602e3e75ece381e82d097fdf3d5aa6f907fe46ccfff249ec4",
       "size": 13245
@@ -36,8 +41,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/PREFLIGHT.md",
-      "sha256": "394e5aaae58ae1b87afce978ecbc48929e5759d43a4031cffb754c6c9a6da1e2",
-      "size": 6190
+      "sha256": "27b6dc86a750967c5aa6a493949a5191c4585c43031dcf2a585cebe09e3c1a93",
+      "size": 6867
     },
     {
       "path": ".agents/skills/spec-governance/modes/AUTHOR.md",
@@ -46,8 +51,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/REVIEW.md",
-      "sha256": "1c2e285da8a50d39ed4c6362d26eeeeb48ababcc90d1d31ebea6b0b64abb9894",
-      "size": 6512
+      "sha256": "b94ee1cc3a370b7639b2dc7e5e979383c3cac9f1bd93514fca9e883f1614e090",
+      "size": 7140
     },
     {
       "path": ".agents/skills/spec-governance/modes/COMPLIANCE.md",
@@ -58,6 +63,16 @@
       "path": ".agents/tools/verify_governance.py",
       "sha256": "1a4b8e3421ad6e3d07d0c11badbc103e9a7646a25015814241a3f29049515937",
       "size": 7938
+    },
+    {
+      "path": ".agents/tools/repository_layout.py",
+      "sha256": "ca36bd69c27c9e2c17af5096646907528f2aca6423e25803455edeb55be0d284",
+      "size": 9184
+    },
+    {
+      "path": ".agents/tools/review_transfer.py",
+      "sha256": "629d84e7c250cb679676497d5b915898b557f3e5b436ff09c491c8dd915662b2",
+      "size": 5460
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",
@@ -116,8 +131,8 @@
     },
     {
       "path": ".agents/templates/CHANGE_BRIEF_TEMPLATE.md",
-      "sha256": "c834c244c7d31aa68d66b8ac75f8a32af520b9abf805c17c803cbbd98bdb0756",
-      "size": 8668
+      "sha256": "da14901a5b3572950e9db32d9cb8bad60e9fb2a722574c650317f7d3ee606533",
+      "size": 9113
     },
     {
       "path": ".agents/templates/EXEC_PLAN_TEMPLATE.md",
@@ -136,8 +151,8 @@
     },
     {
       "path": ".agents/templates/REVIEW_RECORD_TEMPLATE.md",
-      "sha256": "0dc47c6f9147ee0342382c2b39185049eca12f127b21a0dd787b6fca9f65e91d",
-      "size": 7397
+      "sha256": "d11fcb359020a442b690c5f66901562e9ff436d6455c0c1ed069521a9c48c616",
+      "size": 7850
     },
     {
       "path": ".agents/templates/CONFORMANCE_RECORD_TEMPLATE.md",
