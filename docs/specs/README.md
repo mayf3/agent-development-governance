@@ -89,7 +89,7 @@ use or release are separate decisions.
 
 | Spec ID | Status | Kind | Implementation authority | Purpose |
 |---|---|---|---|---|
-| [`AGENT_REPOSITORY_PRIVACY_V1`](AGENT_REPOSITORY_PRIVACY_V1.md) | proposed | implementation | contracts | Keep personal private information out of repository changes, migrations and delivery evidence, including private destinations and newly exposed history |
+| [`AGENT_REPOSITORY_PRIVACY_V1`](AGENT_REPOSITORY_PRIVACY_V1.md) | accepted | implementation | contracts | Keep personal private information out of repository changes, migrations and delivery evidence, including private destinations and newly exposed history |
 
-The proposal covers development materials. Product data use stays under its
+The accepted rule covers development materials on merge to main. Product data use stays under its
 own authority. Distribution and exact local adoption are separate steps.

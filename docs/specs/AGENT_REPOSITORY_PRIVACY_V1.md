@@ -1,6 +1,6 @@
 ---
 spec_id: AGENT_REPOSITORY_PRIVACY_V1
-status: proposed
+status: accepted
 spec_kind: implementation
 authority_level: governing_spec
 implementation_authority: contracts
@@ -149,4 +149,12 @@ OPEN_OWNER_DECISIONS = NONE
 NORMATIVE_TBD = NONE
 UNRESOLVED_AUTHORITY_CONFLICT = NONE
 PARTIAL_SUPERSESSION = NONE
+INDEPENDENT_REVIEW = ACCEPT
+REVIEWER_ID = govcheck
+REVIEWED_SPEC_COMMIT = 0a9ef12e0858c049909ef6e957081a225dd5bcbf
+REVIEWED_BASE_COMMIT = 6316df1b1450b3ec0f62843f53de74257e38f5dd
+ACCEPTANCE_ACTOR = coordinator under mayf3's integration and merge authorization
+ACCEPTED_AT = 2026-12-12
+ACCEPTANCE_EFFECT = active on merge of the final reviewed content into main
+FINAL_HEAD_RECORD = source acceptance pull request and final delta check
 ```
