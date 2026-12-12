@@ -1,7 +1,7 @@
 # Development Grammar V1
 
 ```text
-GRAMMAR_VERSION = 2.0.0-rc.9
+GRAMMAR_VERSION = 2.0.0-rc.10
 GOVERNING_AUTHORITY = AGENT_DEVELOPMENT_GOVERNANCE_V1
 STATUS = accepted
 ENFORCEMENT_LEVEL = manual_policy_plus_deterministic_integrity
@@ -192,6 +192,23 @@ fabricated / materially distorted / falsely claimed execution -> FALSE_EVIDENCE
 ```
 
 Secret values are not exposed to prove reviewability.
+
+## Repository quality
+
+Keep personal private information out of public and private changes,
+including examples, commits, transferred history, generated files and review
+evidence. Use synthetic inputs. Withhold uncertain material, correct it and
+recheck before transfer. A clean tip cannot clear the history. Follow
+`AGENT_REPOSITORY_PRIVACY_V1` in the guide below.
+
+After local adoption, apply `AGENT_REPOSITORY_QUALITY_V1` to the affected
+surface. For changes to entrypoints, documents, ownership, structure or
+publication, use the [repository quality guide](protocol/REPOSITORY_QUALITY_V1.md).
+Try the reader's task from a clean copy and check the source of each changed
+instruction. Review the actual exposed scope for first publication or external
+release. Keep urgent authorized containment immediate and record its follow-up.
+A count, a prepared lock or a passing build cannot grant release authority.
+Unrelated backlog does not expand a bounded change.
 
 ## Model-guided development
 

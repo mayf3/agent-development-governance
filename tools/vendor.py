@@ -68,6 +68,8 @@ def safe_destination(target: Path, relative: str) -> Path:
     target_resolved = target.resolve()
     if target_resolved != destination and target_resolved not in destination.parents:
         raise ValueError(f"distribution path escapes target: {relative}")
+    if destination != target_resolved / rel:
+        raise ValueError(f"distribution path aliases another destination: {relative}")
     return destination
 
 
@@ -171,10 +173,10 @@ def validate_source_checkout(
         )
 
 
-def existing_vendor_errors(target: Path) -> list[str]:
+def existing_vendor_errors(target: Path, managed: set[str] | None = None) -> list[str]:
     """Return integrity errors for an existing lock, or [] when no lock exists."""
 
-    lock_path = target / ".agents" / "governance.lock.json"
+    lock_path = safe_destination(target, ".agents/governance.lock.json")
     if not lock_path.exists():
         return []
     if not lock_path.is_file():
@@ -185,7 +187,7 @@ def existing_vendor_errors(target: Path) -> list[str]:
     except (OSError, json.JSONDecodeError) as exc:
         return [f"cannot read existing governance lock: {exc}"]
 
-    files = lock.get("files")
+    files = lock.get("files") if isinstance(lock, dict) else None
     if not isinstance(files, list) or not files:
         return ["existing governance lock contains no files"]
 
@@ -205,6 +207,12 @@ def existing_vendor_errors(target: Path) -> list[str]:
         except ValueError as exc:
             errors.append(str(exc))
             continue
+        if (not isinstance(expected_sha, str) or not SHA_RE.fullmatch(expected_sha)
+                or type(expected_size) is not int or expected_size < 0):
+            errors.append(f"invalid previous file metadata: {relative}")
+            continue
+        if managed is not None:
+            managed.add(relative)
         if not path.is_file():
             errors.append(f"missing previously vendored file: {relative}")
             continue
@@ -276,7 +284,8 @@ def plan_vendor(
     if verify_source_revision:
         validate_source_checkout(root, source_commit, manifest)
 
-    existing_errors = existing_vendor_errors(target)
+    managed: set[str] = set()
+    existing_errors = existing_vendor_errors(target, managed)
     if existing_errors and not allow_dirty_vendored:
         detail = "\n".join(f"  - {error}" for error in existing_errors)
         raise ValueError(
@@ -292,6 +301,11 @@ def plan_vendor(
         relative = str(entry["path"])
         data = (root / relative).read_bytes()
         destination = safe_destination(target, relative)
+        # A new distribution entry may have the same path as a local file.
+        # Decide before executing any operation, including on upgrades.
+        if destination.exists() and relative not in managed:
+            if not destination.is_file() or destination.read_bytes() != data:
+                raise ValueError(f"unmanaged local path already in use: {relative}")
         action = "replace" if destination.exists() else "create"
         operations.append((relative, data, action))
         locked_files.append(

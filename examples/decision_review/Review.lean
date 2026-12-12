@@ -1,6 +1,6 @@
 import Std
 
-/-! Standalone examples of three decision models. Each is intentionally
+/-! Standalone examples of small decision models. Each is intentionally
     specialized to one question. Git reads and user outcomes need other tests. -/
 set_option autoImplicit false
 namespace DecisionReview
@@ -90,5 +90,39 @@ theorem quiet_period (s : Stage) (ok : ready s = true) :
     ¬ mayNotify s true ∧ mayNotify s false := by
   have ask := (prompt_iff s).mpr (by simpa [ready, and_assoc] using ok)
   simp [mayNotify, ask]
+
+/- A transfer is a sequence of newly visible revisions after a common
+   starting tree. A revision carries its resulting tree and a given mark.
+   The mark models the presence of a specified item, not a classifier. -/
+structure Revision where
+  tree : Nat
+  marked : Bool
+
+def latest (start : Nat) (history : List Revision) :=
+  history.foldl (fun _ step => step.tree) start
+
+def exposed (history : List Revision) : Bool :=
+  history.any (fun step => step.marked)
+
+/-- Even the initial and final trees together lose intermediate exposure.
+    The two histories also have equal length. -/
+theorem endpoints_insufficient (start : Nat) (policy : Nat → Nat → Bool) :
+    ¬ ∀ history : List Revision, policy start (latest start history) = exposed history := by
+  intro complete
+  have a : policy start start = false :=
+    complete [⟨start + 1, false⟩, ⟨start, false⟩]
+  have b : policy start start = true :=
+    complete [⟨start + 2, true⟩, ⟨start, false⟩]
+  simp [a] at b
+
+/-- If all newly visible revisions are enumerated and marked accurately,
+    composing two scans preserves the information for this one question. -/
+theorem exposure_append (a b : List Revision) :
+    exposed (a ++ b) = (exposed a || exposed b) := by
+  simp [exposed]
+
+theorem cannot_unexpose (a b : List Revision) (prior : exposed a = true) :
+    exposed (a ++ b) = true := by
+  simp [exposure_append, prior]
 
 end DecisionReview

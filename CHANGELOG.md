@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — 2.0.0-rc.10
+
+- Distribute the accepted repository quality baseline. Review actual reader
+  tasks, the affected documentation and the scope of publication. Preserve
+  emergency containment and local adoption boundaries.
+- Apply the accepted privacy rule to public and private changes. Add
+  name-free layout summaries and a local history review helper. Do not
+  replace differing local content outside the prior distribution lock.
+- Add a portable read-only Git layout inspector. Review thresholds are
+  advisory. There is no new route key, automatic adoption or release gate.
+
 ## Unreleased — 2.0.0-rc.9
 
 - Apply the existing model-guided practice to decisions by tools, people

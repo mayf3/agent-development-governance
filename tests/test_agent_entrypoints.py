@@ -76,6 +76,56 @@ class AgentEntrypoints(unittest.TestCase):
         self.assertIn("ready → returned → ready again", section)
         self.assertNotIn("](", section)
 
+    def test_installed_quality_links_and_commands(self):
+        guide = self.target / ".agents/protocol/REPOSITORY_QUALITY_V1.md"
+        for name in (".agents/README.md", ".agents/templates/CHANGE_BRIEF_TEMPLATE.md",
+                     ".agents/templates/REVIEW_RECORD_TEMPLATE.md",
+                     ".agents/skills/spec-governance/modes/PREFLIGHT.md",
+                     ".agents/skills/spec-governance/modes/REVIEW.md"):
+            with self.subTest(name=name):
+                links = re.findall(r"\]\(([^)]+REPOSITORY_QUALITY_V1.md)\)", self.installed(name))
+                self.assertEqual([(self.target / name).parent.joinpath(p).resolve() for p in links],
+                                 [guide.resolve()])
+        text = guide.read_text(encoding="utf-8")
+        for contract in ("CTR-RP-001", "CTR-RQ-001"):
+            self.assertIn(contract, text)
+        for tool in ("repository_layout.py", "review_transfer.py"):
+            program = ".agents/tools/" + tool
+            self.assertIn(program + " .", text)
+            self.assertIn(b"usage:", replay_consumers.python(self.target, program, "--help"))
+
+    def test_acceptance_requires_matching_provenance_and_content(self):
+        r = replay_consumers
+        sha = r.git(ROOT, "rev-parse", "HEAD")
+        manifest = (ROOT / r.MANIFEST).read_bytes()
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp)
+            r.git(target, "init", "-q", "-b", "main")
+            common = ("--source-commit", sha, "--target", temp, "--prepared-at", r.PREPARED,
+                      "--prepared-by", "fixture", "--apply")
+            verify = (".agents/tools/verify_governance.py", "--target", ".", "--require-accepted")
+            r.python(ROOT, "tools/vendor.py", *common)
+            proposed = r.bind_lock(target, sha, manifest, "proposed")
+            self.assertIn(b"adoption is not accepted", r.python(target, *verify, expected=1))
+            r.python(ROOT, "tools/vendor.py", *common, "--adoption-status", "accepted",
+                     "--accepted-at", r.PREPARED, "--accepted-by", "fixture-owner")
+            r.git(target, "add", "-A")
+            r.git(target, "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                  "commit", "-qm", "Simulate a local adoption")
+            self.assertEqual(r.git(target, "rev-parse", "HEAD"), r.git(target, "rev-parse", "main"))
+            accepted = r.bind_lock(target, sha, manifest, "accepted")
+            self.assertEqual(proposed["files"], accepted["files"])
+            r.python(target, *verify)
+            lock = target / r.LOCK
+            original = lock.read_bytes()
+            accepted["source_commit"] = "f" * 40
+            lock.write_text(json.dumps(accepted), encoding="utf-8")
+            with self.assertRaises(r.Regression):
+                r.bind_lock(target, sha, manifest, "accepted")
+            lock.write_bytes(original)
+            (target / ".agents/tools/repository_layout.py").write_bytes(b"# drift\n")
+            r.python(target, *verify, expected=1)
+
     def test_pr_choices_work_in_the_installed_route_cli(self):
         template = (ROOT / ".github/pull_request_template.md").read_text(encoding="utf-8")
         review = self.installed(".agents/templates/REVIEW_RECORD_TEMPLATE.md")

@@ -13,14 +13,46 @@ what we observed
 
 It is not a central product authority. A consumer adopts an exact immutable source revision and remains owner of its Product Direction, Architecture, Specs, acceptance actors, code, runtime, and operations.
 
+## Try a repository review
+
+Maintainers and Agents can start with a local Git checkout, Python 3.10+
+and Git 2.43+. No service or credentials are needed for this example.
+Run these commands from the checkout root.
+
+```sh
+python3 -IB .agents/tools/repository_layout.py . --head HEAD
+python3 -B tools/build_manifest.py --check
+```
+
+Pass the checkout root to each helper. Subdirectories and bare repositories
+are rejected to avoid selecting an unintended repository. Keep path listings local. Add `--counts-only` to omit filenames and
+revision identifiers. For a transfer between local commits, review incoming
+history with `python3 -IB .agents/tools/review_transfer.py . --base "$BASE"`.
+The helper highlights selected patterns and material it could not inspect.
+Human review of the actual transfer remains necessary for both private and
+public repositories. Keep personal information out of submissions.
+
+The first command prints JSON. Compare `head` with `git rev-parse HEAD`,
+open the listed README, and try a documented task. The second prints
+`distribution manifest is current` for an intact source checkout. A missing
+local commit or stale manifest needs investigation. Neither result evaluates
+the text or approves publication. For a before and after comparison, adoption
+limits, public release checks and recovery see the
+[repository quality guide](.agents/protocol/REPOSITORY_QUALITY_V1.md).
+[Contributing](CONTRIBUTING.md) covers validation and feedback.
+[License](LICENSE) covers this repository.
+
 ## Current status
 
 ```text
-DISTRIBUTION_VERSION = 2.0.0-rc.9
+DISTRIBUTION_VERSION = 2.0.0-rc.10
 GOVERNANCE_V1_SPEC_STATUS = accepted
 GOVERNANCE_V1_ACTIVE_ON_MAIN = yes
 MODEL_CONVERGENCE_SPEC_STATUS = accepted
 MODEL_CONVERGENCE_DISTRIBUTED = yes
+REPOSITORY_PRIVACY_SPEC_STATUS = accepted
+REPOSITORY_QUALITY_SPEC_STATUS = accepted
+REPOSITORY_QUALITY_DISTRIBUTED = yes (working candidate)
 MODEL_GUIDED_DEVELOPMENT_SPEC_STATUS = accepted
 MODEL_GUIDED_DEVELOPMENT_DISTRIBUTED = yes (working candidate)
 BOOTSTRAP_V0_STATUS = superseded
@@ -31,7 +63,7 @@ SEMANTIC_SPEC_VERIFIER = not_implemented
 SPEC_TRANSITION_VALIDATOR = implemented
 ROUTE_CONSISTENCY_VALIDATOR = implemented
 STABLE_RELEASE = v1.1.0
-WORKING_CANDIDATE = 2.0.0-rc.9
+WORKING_CANDIDATE = 2.0.0-rc.10
 WORKING_CANDIDATE_STABLE_PUBLICATION = NO
 ```
 
@@ -71,11 +103,12 @@ Complex work gets enough planning. Dangerous work gets stronger authorization, c
 ├── README.md
 ├── protocol/
 │   ├── SPEC_GOVERNANCE_V1.md
+│   ├── REPOSITORY_QUALITY_V1.md
 │   ├── SPEC_GOVERNANCE_V0.md        # historical compatibility
 │   └── SPEC_FORMAT_V0.md
 ├── skills/spec-governance/
 ├── schemas/governance-route.schema.json
-├── tools/validate_governance_route.py
+├── tools/{validate_governance_route.py,repository_layout.py,review_transfer.py}
 └── templates/
     ├── CHANGE_BRIEF_TEMPLATE.md
     ├── EXEC_PLAN_TEMPLATE.md
@@ -97,6 +130,11 @@ tools/{build_manifest.py,vendor.py,verify_vendor.py}
 
 ## Consumer model
 
+Review newly occupied paths before an upgrade. The installer stops before
+writing if an incoming managed file would replace a different local file
+outside the prior lock. Reconcile ownership in a separate local change and
+repeat the dry run. `--allow-dirty-vendored` covers tracked edits only.
+
 Consumers vendor an exact source commit and record preparation separately from local acceptance. Upstream movement cannot alter a consumer without a new consumer commit.
 
 ```json
@@ -111,15 +149,16 @@ Consumers vendor an exact source commit and record preparation separately from l
 
 The distribution identifier remains stable for compatibility; exact source commit and version carry revision identity.
 
-The published stable release is `v1.1.0`. The working candidate is `2.0.0-rc.9`; it is not a stable publication or consumer adoption. This candidate retains proportional review, concrete stopping-gap diagnosis, scoped blockers, and one current delivery record. It also distributes the accepted `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` practice through the self-contained grammar and existing change/review/conformance records. The major prerelease communicates the existing tightened structured-route input contract, not a rewrite of accepted Product Authority; the model-guidance addition introduces no new route schema or validator. Unchanged legacy routes still work; movement records and load-bearing-gap records need the additional diagnosis fields when resumed with this version. Historical records are not migrated. Consumers still pin an exact reviewed commit and complete their own local acceptance. `v1.0.0`, `v1.0.1`, `v1.0.2`, and `v1.0.3` remain immutable. `v1.0.1` contains the transition-validator preparation-state fix, `v1.0.2` closed the v1.0.1 publication-record gap, `v1.0.3` extends the transition validator to raw multi-generation successor chains and legacy historical records, and `v1.1.0` distributes the accepted `AGENT_MODEL_CONVERGENCE_V1` development obligation into the vendored grammar. `AGENT_OPERATIONAL_LAYER_V1` remains accepted but is not implemented by this release.
+The published stable release is `v1.1.0`. The working candidate is `2.0.0-rc.10`; it is not a stable publication or consumer adoption. This candidate retains proportional review, concrete stopping-gap diagnosis, scoped blockers, and one current delivery record. It also distributes the accepted `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` practice through the self-contained grammar and existing change/review/conformance records. The major prerelease communicates the existing tightened structured-route input contract, not a rewrite of accepted Product Authority; the model-guidance addition introduces no new route schema or validator. Unchanged legacy routes still work; movement records and load-bearing-gap records need the additional diagnosis fields when resumed with this version. Historical records are not migrated. Consumers still pin an exact reviewed commit and complete their own local acceptance. `v1.0.0`, `v1.0.1`, `v1.0.2`, and `v1.0.3` remain immutable. `v1.0.1` contains the transition-validator preparation-state fix, `v1.0.2` closed the v1.0.1 publication-record gap, `v1.0.3` extends the transition validator to raw multi-generation successor chains and legacy historical records, and `v1.1.0` distributes the accepted `AGENT_MODEL_CONVERGENCE_V1` development obligation into the vendored grammar. `AGENT_OPERATIONAL_LAYER_V1` remains accepted but is not implemented by this release.
 
 ## Model-guided development
 
 Use [decision examples](.agents/protocol/MODEL_CODE_CONFORMANCE_V1.md#reasoning-about-a-decision)
 to check an Agent's available information, the cost of optional clarification
 and when a reserved decision belongs in a person's queue. The
-[portable example](docs/changes/DECISION_REVIEW.md) pairs a Git mode counterexample
-with optional, machine-checked reasoning. The examples add no consumer dependency.
+[rc.9 example](docs/changes/DECISION_REVIEW.md) pairs a Git mode counterexample
+with optional, machine-checked reasoning. The [rc.10 review](docs/changes/REPOSITORY_QUALITY.md)
+extends it to incoming history. The examples add no consumer dependency.
 
 Source authority was accepted in [PR #24](https://github.com/mayf3/agent-development-governance/pull/24).
 The current candidate also makes requirement-to-model, model-to-Lean, and model-to-code traceability explicit in the Change Brief and ordinary Agent read
