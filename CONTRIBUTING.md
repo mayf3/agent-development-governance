@@ -9,7 +9,7 @@ This repository publishes governance rules that other repositories may vendor as
 3. Identify whether the work is `REUSE`, `AMEND`, `SUPERSEDE`, or `NEW`.
 4. Do not mix a normative governance change with unrelated tooling or product work.
 
-The bootstrap Spec is still `proposed`. Until it is independently reviewed and accepted, this repository is a candidate distribution rather than a stable authority release.
+The bootstrap Spec is `superseded`. [Governance V1](docs/specs/AGENT_DEVELOPMENT_GOVERNANCE_V1.md) is accepted on `main`. See the [Spec index](docs/specs/README.md) for lifecycle status and [current status](README.md#current-status) for stable publication, working candidate and implementation progress.
 
 ## Pull request boundaries
 
@@ -29,14 +29,13 @@ Tooling PRs must state whether they affect only distribution integrity or also c
 Run:
 
 ```bash
-python3 tools/build_manifest.py
 python3 tools/build_manifest.py --check
 python3 -m unittest discover -s tests -v
 python3 -m py_compile tools/*.py .agents/tools/*.py tests/*.py
 git diff --check
 ```
 
-After committing a candidate, exercise a real clean-checkout vendor round trip using the exact `HEAD` commit.
+If distributed inputs changed, regenerate the manifest with `python3 tools/build_manifest.py` and review the diff before committing. After committing, run `python3 tools/replay_consumers.py` from a full clone for clean-checkout vendor round trips at the exact `HEAD`. The [delivery preview](docs/guides/DELIVERY_REPLAY.md) explains the synthetic inputs and how to check a PR combination.
 
 ## Release discipline
 
@@ -44,6 +43,6 @@ After committing a candidate, exercise a real clean-checkout vendor round trip u
 - Stable tags are immutable.
 - A changed governance meaning receives a new release version.
 - Release notes identify normative changes separately from tooling or editorial changes.
-- A release is not stable until the bootstrap or superseding release authority is accepted by an authorized maintainer.
+- Stable publication requires the exact-Head review, authorized acceptance and release checks in the versioning policy.
 
 See `docs/releases/VERSIONING.md`.

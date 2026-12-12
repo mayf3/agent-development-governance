@@ -10,7 +10,7 @@ Syntax and lifecycle are governed by:
 
 ```text
 .agents/protocol/SPEC_FORMAT_V0.md
-.agents/protocol/SPEC_GOVERNANCE_V0.md
+.agents/protocol/SPEC_GOVERNANCE_V1.md
 ```
 
 Lifecycle:
@@ -21,7 +21,7 @@ proposed | accepted | superseded
 
 Implementation progress, verification coverage, runtime state, and conformance are separate dimensions and are not written into Spec lifecycle.
 
-Before non-mechanical implementation:
+At PREFLIGHT, check these conditions when reusing an existing Spec for implementation:
 
 ```text
 status in implementation base = accepted

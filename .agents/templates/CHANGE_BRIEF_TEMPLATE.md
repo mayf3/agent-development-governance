@@ -62,6 +62,11 @@ Use one sentence or references when sufficient; use only the applicable fields
 below. Unchanged behavior checks its existing assumptions/mapping. Editorial or
 cosmetic work skips this section rather than filling an empty form.
 
+For a changed [decision](../protocol/MODEL_CODE_CONFORMANCE_V1.md#reasoning-about-a-decision),
+use the existing model boundary to name the affected actor, available evidence,
+what is necessary, and what suffices under which premises. Include the normal,
+changed and restored cases. A capability comparison needs a fixed task and oracle.
+
 ```text
 AFFECTED_BEHAVIOR_AND_PROPERTY = <original outcome and properties at risk>
 MODEL_CHOICE = <exact existing model/property revision | minimum new/repaired model | no critical mechanism, with reason>

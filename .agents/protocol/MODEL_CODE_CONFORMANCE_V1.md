@@ -24,6 +24,62 @@ Keep these results separate and bind each to exact coordinates:
 These are independent dimensions, not a linear status ladder. Missing,
 unexecuted, partial, stale, or unavailable evidence remains `UNKNOWN`.
 
+### Reasoning about a decision
+
+Start with one decision that affects the promised outcome. Identify who can
+observe what **before** the choice, whose interests are at stake, who keeps
+authority, and which effects can be undone. Use the applicable rows together.
+Skip the exercise when no decision changes.
+
+| Question | Conditional inference | Project check |
+|---|---|---|
+| **Agent** — Can the tool distinguish histories requiring incompatible actions? | If every available observation agrees, a policy using them cannot always choose correctly. Additional evidence, a permitted fallback or a narrower promise may suffice. This does not establish a unique implementation. | Hold the summary fixed and flip the underlying result. After a lost response, compare no effect with one effect and a missing receipt. Count effects independently before choosing recovery. |
+| **Human** — Does the record support the intended inference? | The same final answer after one or three errors cannot distinguish a two-error threshold. The distinction matters only if the next decision changes. | Name a competing explanation. State a prediction, who bears the cost and what held-out observation would disconfirm it. Measure interruptions, time and outcomes separately. Keep unobserved intent unknown. |
+| **Joint** — Who owns the decision, when is it actionable, and what did they authorize? | For a pending decision reserved to a person with no prior answer, the J6 policy models a choice as ready exactly when it is their turn, materials are prepared and evidence is current. Use this equivalence only if these are jointly sufficient as well as necessary locally. Hold the item during rework. | Check ready → returned → ready again. Keep the request ID fixed while changing version, parameters, partial approval or revocation. Recheck each effect against the actual authorization at use time. |
+
+For example, an active quiet period can block an interruption even when all
+three readiness conditions hold. A project with that rule needs to represent
+permission to interrupt separately. Preserve the pending decision and recheck
+it when the quiet period ends.
+
+For an **optional** clarification between two already permitted alternatives,
+suppose one answer fully reveals one of two preferences. Let the nonnegative
+weights sum to W > 0, G be the weighted gain over the best fixed choice before
+asking, and c the cost per question in the same units. Asking strictly improves
+this model's objective exactly when W × c < G. Equality gives no strict gain.
+Do not use this comparison to bypass a reserved decision or infer real
+preferences from synthetic weights.
+
+**Trace one inference.** Pin the model revision, fully qualified declaration,
+statement and assumptions. A short theorem name can match different modules.
+Bind the actual observation and action to the implementation and environment.
+Mark each load-bearing premise supported, contradicted or unknown. State why
+the proposed conditions suffice within the claimed scope. Remove one at a time
+and check the expected failure and recovery. A counterexample to the mapping
+or to an empirical premise can leave a conditional theorem intact.
+
+**Review the result.** When independent review applies, give the reviewer the
+original decision and expected effects. Have them challenge a premise using a
+different case, including one legitimate success. Check the intended combination
+of changes against its actual baseline. Two isolated passes or a clean textual
+application cannot establish combined behavior. Preserve the original failure,
+the repaired outcome and any untested human or operational effects separately.
+
+**Retire a mechanism only on comparable evidence.** Try with and without one
+step on the same task, privileges, hard constraints and acceptance oracle.
+Include tool calls, retries, missed work and user effort. Restore the step on a
+violated constraint. Without a second capability level, report only the effect
+of removing the step. A more capable model may eliminate a redundant lookup
+when it already has the evidence. It cannot recover information absent from
+every available channel.
+
+Use an authorized local reference when available. Read its overview, reuse
+guide and regression cases at one revision, then check the actual definition.
+An inaccessible reference stays unverified. Keep local counterexamples with
+the owning project, including the failed premise, competing explanation,
+proposed narrower claim and a test that could refute it. No extra approval,
+tool installation or blanket proof requirement follows from this example.
+
 ## 2. Concrete-to-abstract refinement
 
 For critical stateful behavior, identify concrete state (C), abstract state
@@ -186,6 +242,27 @@ create a parallel approval workflow or block unrelated authorized work with
 optional formalization. The project's accepted Contracts and proof gates remain
 the authority for what is mandatory.
 
+
+### When a claim depends on a delivered artifact
+
+For a guarantee about compiled, packaged or installed behavior, identify
+the exact step the evidence covers. Reuse the existing conformance record.
+
+| Question | Evidence to inspect where material |
+|---|---|
+| What does the theorem guarantee? | Exact proposition, admitted inputs, numeric semantics, axioms and mapping to the original Contract |
+| Which source implements it? | Source and adapter revisions, observable effects, proof of refinement or the actual limits of a check or test |
+| Which artifact did that build produce? | Inputs, dependency and toolchain versions, flags, build receipt and output digest. Record any trusted translation step or separate proof of semantic preservation. |
+| What ran? | Actual loader or interpreter, arguments, installed artifact identity and relevant permissions, runtime snapshot, observed results and blind spots |
+
+For each relevant connection, keep the method (proof, check, test or
+assumption) separate from the outcome and its validity. Missing observations
+stay UNKNOWN. A passing test cannot discharge an unverified assumption.
+Re-evaluate dependent evidence when a flag, dependency, artifact, loader or
+environment changes. For example, a script can retain identical bytes and
+pass an interpreter test after losing direct execution permission. Exercise
+the promised entrypoint and challenge the check with a mismatched artifact.
+Do not infer product acceptance from any one of these links.
 
 ## 9. Reference toolchain (select by assurance need)
 

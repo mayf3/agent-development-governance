@@ -4,10 +4,14 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import re
+import stat
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -220,6 +224,51 @@ class DistributionToolsTest(unittest.TestCase):
 
             self.assertEqual("LOCAL RULES\n", local.read_text(encoding="utf-8"))
             self.assertEqual("LOCAL ENTRY\n", agents.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX script permissions")
+    def test_vendor_preserves_local_tool_modes_across_replacements(self) -> None:
+        relative = ".agents/tools/verify_governance.py"
+        data = (ROOT / relative).read_bytes()
+        for mode in (0o755, 0o550, 0o640, 0o1750):
+            for same_bytes in (True, False):
+                with self.subTest(mode=oct(mode), same_bytes=same_bytes), tempfile.TemporaryDirectory() as tmp:
+                    target = Path(tmp)
+                    script = target / relative
+                    script.parent.mkdir(parents=True)
+                    script.write_bytes(data if same_bytes else b"# previous version\n")
+                    script.chmod(mode)
+                    operations, _ = self.plan(target)
+                    vendor.apply_operations(target, operations)
+                    self.assertEqual(data, script.read_bytes())
+                    self.assertEqual(mode & 0o777, stat.S_IMODE(script.stat().st_mode))
+                    if mode == 0o755:
+                        subprocess.run([str(script), "--help"], cwd=target, check=True,
+                                       capture_output=True, timeout=15)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX script permissions")
+    def test_vendor_new_tool_does_not_inherit_source_execute_bits(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            operations, _ = self.plan(target)
+            vendor.apply_operations(target, operations)
+            script = target / ".agents/tools/verify_governance.py"
+            self.assertEqual(0, script.stat().st_mode & 0o111)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX script permissions")
+    def test_vendor_mode_failure_leaves_original_tool_in_place(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            relative = ".agents/tools/verify_governance.py"
+            script = target / relative
+            script.parent.mkdir(parents=True)
+            script.write_bytes(b"previous")
+            script.chmod(0o750)
+            with patch.object(os, "fchmod", side_effect=OSError("mode failure")):
+                with self.assertRaisesRegex(OSError, "mode failure"):
+                    vendor.apply_operations(target, [(relative, b"new", "replace")])
+            self.assertEqual(b"previous", script.read_bytes())
+            self.assertEqual(0o750, stat.S_IMODE(script.stat().st_mode))
+            self.assertEqual([script], list(script.parent.iterdir()))
 
     def test_adoption_metadata_rejects_false_acceptance(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

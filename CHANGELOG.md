@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased — 2.0.0-rc.9
+
+- Apply the existing model-guided practice to decisions by tools, people
+  and shared workflows. Include a paired counterexample and a recovery check
+  when relevant. Preserve existing authority, approval and proof boundaries.
+- Show Git mode differences separately from byte equality in the source
+  integration diagnostic. Keep existing exit codes and stable pins.
+
+## Unreleased — 2.0.0-rc.8
+
+- Preserve ordinary POSIX permissions of existing vendored Python tools
+  on replacement. Special bits are excluded. New files keep the existing
+  defaults. Fail replay on candidate permission drift.
+- Qualify build and launch observations in the existing model-to-code
+  guidance and record, with no new universal tool or approval stage.
+
+## Unreleased — 2.0.0-rc.7
+
+- Point new consumer indexes and the proposed adoption template at the
+  accepted V1 workflow and authority. Retain the V0 format and existing
+  consumer-owned indexes. Stable `v1.1.0` remains unchanged.
+- Separate route review from conformance in PR and record templates. Test
+  the installed instructions and route choices using the real distribution.
+- Report replay coverage and literal installed references, restrict child
+  process inputs and reject empty or incomplete comparisons.
+
 ## Unreleased — governance flow v9 (workbench-first)
 
 - Archive the two live production workflow baselines to eliminate orphan

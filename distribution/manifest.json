@@ -2,12 +2,12 @@
   "$schema": "urn:mayf3:agent-development-governance:distribution-manifest:v0",
   "schema_version": 1,
   "distribution": "development-governance-v0",
-  "version": "2.0.0-rc.6",
+  "version": "2.0.0-rc.9",
   "files": [
     {
       "path": ".agents/README.md",
-      "sha256": "d02bcccde77e16ce4c752e8496991bbe989018e31484f0377d60eec20ab9751e",
-      "size": 30030
+      "sha256": "f412cbd7ef0ebcbead7d1f16c25d3635f63effaf0d2d3f2bfd7732741825cf88",
+      "size": 30549
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V0.md",
@@ -21,8 +21,8 @@
     },
     {
       "path": ".agents/protocol/MODEL_CODE_CONFORMANCE_V1.md",
-      "sha256": "bbc275f067783b2c49bc0a5f9cba8fbe5b55d74a9fcc82371a92e6e6031ee46a",
-      "size": 25897
+      "sha256": "c7928c654a5d6ee26b410e78e282b23e9161f41bf2923bf8a78de6262a505920",
+      "size": 32000
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
@@ -111,13 +111,13 @@
     },
     {
       "path": ".agents/templates/GOVERNANCE_ADOPTION_SPEC_TEMPLATE.md",
-      "sha256": "c669aa53d0cee0e87cb6cb9b835acaf2f49c7227a80279cd8da56dbbec6d7578",
-      "size": 11645
+      "sha256": "35061a5e35b5c15118f94d5f86e8805b5e45972c17cc6471729774184d613f09",
+      "size": 11707
     },
     {
       "path": ".agents/templates/CHANGE_BRIEF_TEMPLATE.md",
-      "sha256": "31d8913cd3640fdcf7ca36c8b853e25428ad8bcb90fef99c7da4def89bf0028d",
-      "size": 8330
+      "sha256": "c834c244c7d31aa68d66b8ac75f8a32af520b9abf805c17c803cbbd98bdb0756",
+      "size": 8668
     },
     {
       "path": ".agents/templates/EXEC_PLAN_TEMPLATE.md",
@@ -136,13 +136,13 @@
     },
     {
       "path": ".agents/templates/REVIEW_RECORD_TEMPLATE.md",
-      "sha256": "9bd403159744400fc67deddc51a89bd4314ae0fc317742db68476bc8c0d89a13",
-      "size": 6870
+      "sha256": "0dc47c6f9147ee0342382c2b39185049eca12f127b21a0dd787b6fca9f65e91d",
+      "size": 7397
     },
     {
       "path": ".agents/templates/CONFORMANCE_RECORD_TEMPLATE.md",
-      "sha256": "36c112bfac227f4660a30d33b4f54368c671856f32c9e049abcbe0a89db12e09",
-      "size": 8169
+      "sha256": "47ced8596142577285965ea3eb57d5d0a02f5c75fbccaf23940e99eb6a841844",
+      "size": 9011
     },
     {
       "path": ".agents/templates/INVESTIGATION_RECORD_TEMPLATE.md",
