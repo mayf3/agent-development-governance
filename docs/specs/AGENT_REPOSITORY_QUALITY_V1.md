@@ -1,6 +1,6 @@
 ---
 spec_id: AGENT_REPOSITORY_QUALITY_V1
-status: proposed
+status: accepted
 spec_kind: implementation
 authority_level: governing_spec
 implementation_authority: contracts
@@ -17,7 +17,7 @@ owners:
 
 # AGENT_REPOSITORY_QUALITY_V1
 
-仓库质量与开源发布基线。状态：**proposed；尚未接受、实施或分发**。
+仓库质量与开源发布基线。**accepted**，本次接受的完整内容合入主线时生效。分发和消费者采纳另行核验。
 
 ## 1. Goal
 
@@ -280,14 +280,21 @@ CI MAY 检查内部链接、生成文档同步、构建、测试、最小示例�
 ## 13. Open questions
 
 ```text
-OPEN_OWNER_DECISIONS = NONE within the proposed rule design; exact-head acceptance remains pending
+OPEN_OWNER_DECISIONS = NONE
 NORMATIVE_TBD = NONE
-UNRESOLVED_AUTHORITY_CONFLICT = NONE identified in the bounded authoring review
+UNRESOLVED_AUTHORITY_CONFLICT = NONE
 PARTIAL_SUPERSESSION = NONE
-INDEPENDENT_REVIEW = NOT_PERFORMED
-DISTRIBUTION_IMPLEMENTATION = NOT_STARTED
-CONSUMER_ADOPTION = NOT_PERFORMED
-REPOSITORY_OR_RELEASE_CONFORMANCE = NOT_EVALUATED
+INDEPENDENT_REVIEW = ACCEPT
+REVIEWER_ID = govcheck (independent semantic review)
+REVIEWED_SPEC_COMMIT = 6da03a93b2ddd57366cc355528f3616c589c177b
+REVIEWED_BASE_COMMIT = 1562bcba3ee55c013477238e911ea642e2886918
+ACCEPTANCE_ACTOR = coordinator executing mayf3's explicit integration and merge authorization
+ACCEPTED_AT = 2026-12-12
+ACCEPTANCE_EFFECT = active on merge of the reviewed final content into main
+FINAL_HEAD_RECORD = PR #17, including the independent final delta check
+DISTRIBUTION_IMPLEMENTATION_AT_ACCEPTANCE = NOT_STARTED
+CONSUMER_ADOPTION_AT_ACCEPTANCE = NOT_PERFORMED
+REPOSITORY_OR_RELEASE_CONFORMANCE_AT_ACCEPTANCE = NOT_EVALUATED
 ```
 
 具体试点代码仓库、实现工具与各产品许可证/发布目标由后续获授权任务选择；不是本提案对其操作的预授权。来源表和作者情景不能作为独立语义审查证明。

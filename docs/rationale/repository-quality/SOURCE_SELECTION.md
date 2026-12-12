@@ -1,6 +1,6 @@
 # Repository quality: external reference selection
 
-状态：作者的非权威来源说明；不是外部认证、消费者采用记录或完整合规矩阵。配套 [proposed Spec](../../specs/AGENT_REPOSITORY_QUALITY_V1.md)。官方来源于 2026-09-15 通过只读网页查阅，以下为作者概括，不复制完整外部标准。
+状态：作者的非权威来源说明；不是外部认证、消费者采用记录或完整合规矩阵。配套 [源仓规范](../../specs/AGENT_REPOSITORY_QUALITY_V1.md)。官方来源于 2026-09-15 通过只读网页查阅，以下为作者概括，不复制完整外部标准。
 
 ## Sources and bounded mappings
 
@@ -21,6 +21,6 @@
 
 ## Adoption and release boundary
 
-这次只提出源仓标准；没有申请或获得任何 OpenSSF badge/OSPS level，也未评估任一消费者整仓合规。未来分发需按 `CTR-RQ-009` 提供消费者可取得的自足规则和来源说明，不将源仓 rationale 的路径作为隐藏依赖。
+本次源仓接受仅涉及标准；没有申请或获得任何 OpenSSF badge/OSPS level，也未评估任一消费者整仓合规。未来分发需按 `CTR-RQ-009` 提供消费者可取得的自足规则和来源说明，不将源仓 rationale 的路径作为隐藏依赖。
 
 完整外部合规、签名发布、SBOM、社区治理、贡献者协议或新 CI 强制门均需依据具体需要另行处理；已有本地义务不因本表“未引入”而被取消。
