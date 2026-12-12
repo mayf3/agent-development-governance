@@ -57,6 +57,9 @@ def review(repo, head, base):
             raise ValueError("expected a single commit")
         return oid.decode()
 
+    # Do not use a parent project's history for an uninitialized directory.
+    if git("rev-parse", "--show-prefix", "--is-inside-work-tree") != b"\ntrue\n":
+        raise ValueError("expected the root of the selected checkout")
     if git("rev-parse", "--is-shallow-repository").strip() != b"false":
         raise ValueError("incomplete local history")
     tip = commit(head)
@@ -117,7 +120,7 @@ def review(repo, head, base):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("repo", type=Path)
+    p.add_argument("repo", type=Path, help="root of the selected Git checkout")
     p.add_argument("--head", default="HEAD")
     scope = p.add_mutually_exclusive_group(required=True)
     scope.add_argument("--base", help="last commit already available to the recipient")
@@ -126,7 +129,7 @@ def main():
     try:
         result = review(args.repo, args.head, args.base)
     except (OSError, ValueError, subprocess.SubprocessError):
-        p.exit(2, "Cannot read the requested local history. Check objects, ancestry and Git availability.\n")
+        p.exit(2, "Cannot read the requested local history. Check checkout root, objects and ancestry.\n")
     print(json.dumps(result, indent=2))
     return int(bool(result["hints"] or result["uninspected"]))
 

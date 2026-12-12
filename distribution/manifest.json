@@ -26,8 +26,8 @@
     },
     {
       "path": ".agents/protocol/REPOSITORY_QUALITY_V1.md",
-      "sha256": "81c6f382dcac930ef8084a15c4304cf068303774e203d830e3f5678ed043b7bc",
-      "size": 12317
+      "sha256": "4b1c534564b62eb3c4ac3c8537dc52bc2779db86b44c07ba05b0fabd53ff3d76",
+      "size": 12459
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
@@ -66,13 +66,13 @@
     },
     {
       "path": ".agents/tools/repository_layout.py",
-      "sha256": "ca36bd69c27c9e2c17af5096646907528f2aca6423e25803455edeb55be0d284",
-      "size": 9184
+      "sha256": "58b5da30549e7c3afa435a339105d8ae6398408a3fbdb5979661015240e46a63",
+      "size": 9480
     },
     {
       "path": ".agents/tools/review_transfer.py",
-      "sha256": "629d84e7c250cb679676497d5b915898b557f3e5b436ff09c491c8dd915662b2",
-      "size": 5460
+      "sha256": "4648e21a4fa16513b7126432124a9291e7d8791a96af94034e5c5c38d67d0868",
+      "size": 5728
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",

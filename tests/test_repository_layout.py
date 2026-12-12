@@ -48,7 +48,7 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(audit.summarize(rows())["depth"], 0)
         self.assertEqual(rows(*(f"{i}.md" for i in range(5)))[0]["signals"], [])
 
-    def test_git_snapshot_ignores_uncommitted_content_and_subdir(self):
+    def test_git_snapshot_ignores_uncommitted_content_and_refuses_subdir(self):
         with tempfile.TemporaryDirectory() as folder:
             repo = Path(folder)
             sub = repo / "part"
@@ -65,7 +65,9 @@ class LayoutTests(unittest.TestCase):
             git("commit", "-qm", "fixture")
             (sub / "pending.md").touch()
             git("add", ".")
-            pin, entries = audit.snapshot(sub)
+            with self.assertRaisesRegex(ValueError, "root"):
+                audit.snapshot(sub)
+            pin, entries = audit.snapshot(repo)
             self.assertEqual(set(entries), {("首页.md", "100644"), ("part/main.py", "100644"),
                                             ("part", "040000")})
             self.assertEqual(audit.snapshot(repo, pin), (pin, entries))
@@ -112,7 +114,8 @@ class LayoutTests(unittest.TestCase):
         full = b"b" * 40
         tree = b"100644 blob " + full + b"\tfile\twith\nnewline.md\0"
         with patch.dict(os.environ, GIT_DIR="elsewhere", GIT_ALLOW_PROTOCOL="https"):
-            with patch.object(subprocess, "check_output", side_effect=[full + b"\n", tree]) as call:
+            answers = [b"\ntrue\n", full + b"\n", tree]
+            with patch.object(subprocess, "check_output", side_effect=answers) as call:
                 self.assertEqual(audit.snapshot("/repo")[1], [("file\twith\nnewline.md", "100644")])
         for req in call.call_args_list:
             self.assertNotIn("--no-lazy-fetch", req.args[0])

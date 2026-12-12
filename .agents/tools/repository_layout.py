@@ -24,7 +24,7 @@ SOURCE_EXTENSIONS = (".py", ".mjs", ".js", ".cjs", ".tsx", ".ts", ".jsx", ".kt",
 
 
 def snapshot(repo, revision="HEAD"):
-    """Resolve once, then list blobs and gitlinks without following symlinks."""
+    """Resolve once at a checkout root and list entries without following symlinks."""
     # Missing objects must fail locally, including on Git versions without
     # --no-lazy-fetch. Disallow all transports even for partial clones.
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -38,6 +38,9 @@ def snapshot(repo, revision="HEAD"):
 
     if not revision.strip():
         raise ValueError("a nonempty commit is required")
+    # Git can silently select a parent repository for an uninitialized project.
+    if git("rev-parse", "--show-prefix", "--is-inside-work-tree") != b"\ntrue\n":
+        raise ValueError("expected the root of the selected checkout")
     oid = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").decode().strip()
     if len(oid) not in (40, 64) or any(c not in "0123456789abcdef" for c in oid):
         raise ValueError("expected one full Git commit ID")
@@ -189,7 +192,7 @@ def counts(result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("repo", type=Path)
+    parser.add_argument("repo", type=Path, help="root of the selected Git checkout")
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--base", help="optional previous commit for a path-by-path comparison")
     parser.add_argument("--counts-only", action="store_true",
@@ -200,7 +203,7 @@ def main():
     except subprocess.CalledProcessError:
         parser.exit(2, "Cannot inspect local Git tree. Check the repository, revision and local objects.\n")
     except (subprocess.SubprocessError, OSError, ValueError):
-        parser.exit(2, "Cannot inspect Git tree. Check local data and Git availability.\n")
+        parser.exit(2, "Cannot inspect Git tree. Check checkout root, local data and Git availability.\n")
     json.dump(counts(result) if args.counts_only else result, sys.stdout, indent=2)
     print()
 

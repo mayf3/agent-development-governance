@@ -98,6 +98,20 @@ class TransferTest(unittest.TestCase):
         self.git("clone", "-q", "--depth=1", self.repo.as_uri(), str(shallow))
         self.transfer(2, "--full-history", repo=shallow)
 
+    def test_uninitialized_project_cannot_select_parent(self):
+        (self.repo / "parent").write_text("unrelated")
+        self.commit("parent content")
+        child = self.repo / "anonymous-fixture"
+        child.mkdir()
+        self.command("repository_layout.py", 2, "--counts-only", repo=child)
+        self.transfer(2, "--full-history", repo=child)
+        self.assertEqual(self.command("repository_layout.py", 0, "--counts-only")["files"], 1)
+        self.assertEqual(self.transfer(0, "--full-history")["commits"], 2)
+        self.git("-C", str(child), "init", "-q", "-b", "main")
+        self.git("-C", str(child), "commit", "--allow-empty", "-qm", "empty")
+        self.assertEqual(self.command("repository_layout.py", 0, "--counts-only", repo=child)["files"], 0)
+        self.assertEqual(self.transfer(0, "--full-history", repo=child)["commits"], 1)
+
     def test_name_free_layout_summary(self):
         folder = self.repo / "anonymous-fixture"
         folder.mkdir()

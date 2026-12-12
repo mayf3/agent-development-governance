@@ -24,7 +24,8 @@ python3 -IB .agents/tools/repository_layout.py . --head HEAD
 python3 -B tools/build_manifest.py --check
 ```
 
-Keep path listings local. Add `--counts-only` to omit filenames and
+Pass the checkout root to each helper. Subdirectories and bare repositories
+are rejected to avoid selecting an unintended repository. Keep path listings local. Add `--counts-only` to omit filenames and
 revision identifiers. For a transfer between local commits, review incoming
 history with `python3 -IB .agents/tools/review_transfer.py . --base "$BASE"`.
 The helper highlights selected patterns and material it could not inspect.
