@@ -2,12 +2,12 @@
   "$schema": "urn:mayf3:agent-development-governance:distribution-manifest:v0",
   "schema_version": 1,
   "distribution": "development-governance-v0",
-  "version": "1.0.3",
+  "version": "2.0.0-rc.9",
   "files": [
     {
       "path": ".agents/README.md",
-      "sha256": "1fff395516880b972d785ad898298a49d5ea8dbcc3dc031bebef23973b29906d",
-      "size": 13167
+      "sha256": "f412cbd7ef0ebcbead7d1f16c25d3635f63effaf0d2d3f2bfd7732741825cf88",
+      "size": 30549
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V0.md",
@@ -16,8 +16,13 @@
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V1.md",
-      "sha256": "0c6c6394c304a9690111ec4e0790d79ea2d9f9008b0c4bcc872b7aa069b4ee95",
-      "size": 12715
+      "sha256": "28c2053118669468253e2b88a8de9bddf68caf2fca34e9b261e6c0b9f5110414",
+      "size": 15943
+    },
+    {
+      "path": ".agents/protocol/MODEL_CODE_CONFORMANCE_V1.md",
+      "sha256": "c7928c654a5d6ee26b410e78e282b23e9161f41bf2923bf8a78de6262a505920",
+      "size": 32000
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
@@ -31,8 +36,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/PREFLIGHT.md",
-      "sha256": "de4c851e594ec0cc9266053c51839adcc9d5a3cd0f47236929ac051c12e0066c",
-      "size": 4242
+      "sha256": "394e5aaae58ae1b87afce978ecbc48929e5759d43a4031cffb754c6c9a6da1e2",
+      "size": 6190
     },
     {
       "path": ".agents/skills/spec-governance/modes/AUTHOR.md",
@@ -41,8 +46,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/REVIEW.md",
-      "sha256": "ed1a8078469e2908c6311269fb058ea8b5bd20a45c033d86a569c5b079b8afbd",
-      "size": 3208
+      "sha256": "1c2e285da8a50d39ed4c6362d26eeeeb48ababcc90d1d31ebea6b0b64abb9894",
+      "size": 6512
     },
     {
       "path": ".agents/skills/spec-governance/modes/COMPLIANCE.md",
@@ -56,13 +61,23 @@
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",
-      "sha256": "1f34e8fe1a52464a60893b4ef7ca1493aa14cac836fb1e940ec7a3c80859ce6a",
-      "size": 15168
+      "sha256": "5be5fae2ab02b87d1fc138e5da21f91f973b512e2198bcf5149a4ae03331b53e",
+      "size": 18577
+    },
+    {
+      "path": ".agents/tools/validate_verification_evidence.py",
+      "sha256": "992099ce39b06747b860b81970bafeae8699cd670344bef7642a92ea3fb4a5c3",
+      "size": 6364
     },
     {
       "path": ".agents/tools/validate_governance_route.py",
-      "sha256": "6efec5be27547c093aeb188643bd82c58ee1fbccbf91b898388d6dbd45d9d3f7",
-      "size": 22467
+      "sha256": "f7d78923b94d3593e48f229e19e8a549a592b07b8d820567e21c6691671787f5",
+      "size": 27448
+    },
+    {
+      "path": ".agents/tools/validate_conformance_record.py",
+      "sha256": "66f240b74e337eab199b7f841c069f0d995516388551bbcfda4f30430a361877",
+      "size": 24479
     },
     {
       "path": ".agents/schemas/distribution-manifest.schema.json",
@@ -81,8 +96,13 @@
     },
     {
       "path": ".agents/schemas/governance-route.schema.json",
-      "sha256": "b73e9d20e602a1071a0d2d56345c0fa672d4e7e7a2f84256726769ca8d9c4579",
-      "size": 10530
+      "sha256": "92fa23576d27f9ace1755169c5120f9f1f50a3547762cebc2c738877cba425b4",
+      "size": 18274
+    },
+    {
+      "path": ".agents/schemas/conformance-receipt.schema.json",
+      "sha256": "511e1c76582b371e4839bcb1e9416309085de0a40b312ce205a8bcad629e7a81",
+      "size": 6087
     },
     {
       "path": ".agents/templates/SPEC_TEMPLATE.md",
@@ -91,13 +111,13 @@
     },
     {
       "path": ".agents/templates/GOVERNANCE_ADOPTION_SPEC_TEMPLATE.md",
-      "sha256": "c669aa53d0cee0e87cb6cb9b835acaf2f49c7227a80279cd8da56dbbec6d7578",
-      "size": 11645
+      "sha256": "35061a5e35b5c15118f94d5f86e8805b5e45972c17cc6471729774184d613f09",
+      "size": 11707
     },
     {
       "path": ".agents/templates/CHANGE_BRIEF_TEMPLATE.md",
-      "sha256": "b7f87479a4b2c2c5bc3a34fd66631ff037cc3fbb9eb4bfa3cd68adb934398e20",
-      "size": 1592
+      "sha256": "c834c244c7d31aa68d66b8ac75f8a32af520b9abf805c17c803cbbd98bdb0756",
+      "size": 8668
     },
     {
       "path": ".agents/templates/EXEC_PLAN_TEMPLATE.md",
@@ -116,13 +136,13 @@
     },
     {
       "path": ".agents/templates/REVIEW_RECORD_TEMPLATE.md",
-      "sha256": "497159bbb38d8726dc149c27734620a3f7fc25a738880960b310125301bd5a49",
-      "size": 1737
+      "sha256": "0dc47c6f9147ee0342382c2b39185049eca12f127b21a0dd787b6fca9f65e91d",
+      "size": 7397
     },
     {
       "path": ".agents/templates/CONFORMANCE_RECORD_TEMPLATE.md",
-      "sha256": "bfc491210cf0754b818a48290a3ce07639ac0f301e3c891c3eea4fc0a4b0dbdd",
-      "size": 1848
+      "sha256": "47ced8596142577285965ea3eb57d5d0a02f5c75fbccaf23940e99eb6a841844",
+      "size": 9011
     },
     {
       "path": ".agents/templates/INVESTIGATION_RECORD_TEMPLATE.md",

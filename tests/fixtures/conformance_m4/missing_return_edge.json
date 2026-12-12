@@ -1,0 +1,19 @@
+{
+  "schema": "workflow-conformance-m4/v1",
+  "workflow_key": "global-stall-governance-recovery",
+  "definition_version": "v2-current",
+  "lean_binding": {
+    "primitives_main_sha": "0f1d70c7a31e6c4645711fd92ed2dac7ddb9e46f",
+    "lean_module": "ZeroOpsMerge.ReflexiveAutonomy",
+    "theorems": ["reflexive_unattended_bounded_completion"],
+    "axiom_audit": "propext, Quot.sound, Classical.choice",
+    "honest_boundary": "Lean validates the abstract bilevel state machine only; runtime extraction is not proven."
+  },
+  "root_binding": {"required": true, "key_fields": ["originWorkflowInstanceId"]},
+  "nodes": [
+    {"node_key": "step_3", "review_or_acceptance": true, "executor_hints": []}
+  ],
+  "edges": [
+    {"transition_key": "advance_3", "effect": "ADVANCE", "source_node": "step_3", "target_node": "done", "produces_evidence": true, "submission_schema": {"required": ["finalAcceptanceReceipt"]}}
+  ]
+}

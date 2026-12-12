@@ -1,0 +1,15 @@
+{
+  "schema": "workflow-conformance-m4/v1",
+  "workflow_key": "global-stall-governance-recovery",
+  "definition_version": "v9",
+  "lean_binding": {
+    "primitives_main_sha": "not-a-sha",
+    "lean_module": "ZeroOpsMerge.ReflexiveAutonomy",
+    "theorems": [],
+    "axiom_audit": "sorryAx tolerated here",
+    "honest_boundary": "trust me"
+  },
+  "root_binding": {"required": false, "key_fields": []},
+  "nodes": [],
+  "edges": []
+}

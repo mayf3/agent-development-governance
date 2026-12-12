@@ -20,12 +20,16 @@ Implementation progress, verification coverage, runtime state, and conformance a
 | `AGENT_OPERATIONAL_LAYER_V1` | accepted | implementation | contracts | Define bounded task Skills and a typed, non-normative repository-local Record corpus |
 | `AGENT_DEVELOPMENT_GOVERNANCE_V1` | accepted | implementation | contracts | Replace the single heavy non-mechanical route with independent Authority, Plan, and Assurance decisions while preserving V0 protections |
 | `AGENT_SIX_PACK_DELIVERY_PROFILE_V1` | accepted | implementation | contracts | Define a faithful six-role software-delivery profile with exact-commit handoffs, mutation hardening, and independent final QA |
+| [`AGENT_MULTI_REPO_SIX_PACK_HOST_V1`](AGENT_MULTI_REPO_SIX_PACK_HOST_V1.md) | accepted | implementation | contracts | Define shared worker pool hosting across repositories, bounded writes, lease recovery, and controller authority limits |
+| `AGENT_MODEL_CONVERGENCE_V1` | accepted | implementation | contracts | Define historical-model convergence and subtraction-first refactoring; distributed since v1.1.0, with consumer-local adoption still required |
+
+`AGENT_MODEL_CONVERGENCE_V1` is accepted source-repository authority on `main`; its distributed implementation shipped in v1.1.0. The [author scenario probes](../rationale/model-convergence/SCENARIO_REVIEW.md) and PR #16 acceptance discussion are historical provenance, not pending activation steps. Source acceptance, distribution publication, consumer adoption, and actual cleanup remain distinct.
 
 `AGENT_OPERATIONAL_LAYER_V1` is accepted and active on `main`.
 
 Its implementation progress, verification coverage, conformance, and release state remain separate from Spec lifecycle. PR #5 does not supersede, amend, implement, or silently reparent it.
 
-`AGENT_SIX_PACK_DELIVERY_PROFILE_V1` is accepted in this candidate branch as a child profile governed by the accepted Governance V1 and Operational Layer V1. It becomes active repository authority only after independent final-Head recheck and merge. This acceptance does not activate a six-Agent runtime, change consumers, or authorize product work; runtime implementation and consumer use remain separate governed tasks.
+`AGENT_SIX_PACK_DELIVERY_PROFILE_V1` is accepted source-repository authority on `main`, governed by Governance V1 and Operational Layer V1. That source acceptance does not activate a six-Agent runtime, change consumers, or authorize consumer product work; runtime implementation and consumer use remain separate.
 
 The `accepted` Governance V1 and `superseded` V0 rows describe the authority currently active on `main`. Governance V1 supersedes only V0 and carries the compatible Operational Layer forward without changing that authority's accepted frontmatter. Future Operational Layer implementation must re-run PREFLIGHT against the exact active Governance V1 and exact accepted Operational Layer revisions; any conflict or semantic parent change requires a separate authority action.
 
@@ -33,10 +37,50 @@ The `accepted` Governance V1 and `superseded` V0 rows describe the authority cur
 
 The one-time bootstrap exception is historical and ended when `AGENT_DEVELOPMENT_GOVERNANCE_BOOTSTRAP_V0` became accepted on `main`. It must not be reused for this or any later governance change.
 
-## Proposed repository-quality baseline
+## Proposed release and recovery assurance
 
 | Spec ID | Status | Kind | Implementation authority | Purpose |
 |---|---|---|---|---|
-| [`AGENT_REPOSITORY_QUALITY_V1`](AGENT_REPOSITORY_QUALITY_V1.md) | proposed | implementation | contracts | Define proportionate repository structure, truthful documentation, verifiable usage, and explicitly scoped open-source publication requirements |
+| [`AGENT_RELEASE_RECOVERY_ASSURANCE_V1`](AGENT_RELEASE_RECOVERY_ASSURANCE_V1.md) | proposed | implementation | contracts | Define bounded release-artifact, object-role, failure-prestate, test-dimension and recovery-evidence obligations |
 
-This is an independent docs-only proposal, not active distributed policy or an open-source certification. Source acceptance, distribution implementation, consumer-local exact-commit adoption, and repository/publication conformance remain separate. It neither changes nor depends on the unaccepted model-convergence proposal in PR #16. No existing authority, distribution, consumer, release, or production state is changed by adding this proposal.
+This independent docs-only proposal has [source excerpts and mappings](../rationale/release-recovery/SOURCE_MAPPING.md) and [non-authoritative author scenarios](../rationale/release-recovery/SCENARIO_REVIEW.md). It reuses accepted model-convergence obligations without editing them, and does not depend on or modify PR #17. Proposal, source acceptance, distribution implementation/release, consumer-local adoption, and real deployment/recovery verification remain separate. No distribution, consumer, or production behavior is activated by this authoring change.
+
+## Model-guided development
+
+| Spec ID | Status | Kind | Implementation authority | Purpose |
+|---|---|---|---|---|
+| [`AGENT_MODEL_GUIDED_DEVELOPMENT_V1`](AGENT_MODEL_GUIDED_DEVELOPMENT_V1.md) | accepted | implementation | contracts | Make proportional mathematical modeling, active reuse, suitable formal verification, implementation mapping, and counterexample feedback a continuing development practice |
+
+This independently reviewed docs-only authority preserves existing accepted authority and
+uses the [current delivery record](../changes/MODEL_GUIDED_DEVELOPMENT.md).
+It defines a development practice, not a new mathematical-primitive taxonomy or
+platform. Source acceptance is active on `main` since [PR #24](https://github.com/mayf3/agent-development-governance/pull/24),
+commit `fe778fdfb833c7e9575769ee536865d6a35701ce`. The distribution first included
+this practice in `2.0.0-rc.4`. See [current status](../../README.md#current-status)
+for the working candidate and stable release. Consumer adoption remains separate. Existing consumer pins,
+product requirements, and runtime remain unchanged.
+
+## M4 workflow conformance
+
+| Spec ID | Status | Kind | Implementation authority | Purpose |
+|---|---|---|---|---|
+| [`AGENT_WORKFLOW_CONFORMANCE_M4_V1`](AGENT_WORKFLOW_CONFORMANCE_M4_V1.md) | proposed | implementation | contracts | Declare four-layer asset isolation, workspace anti-zombie registries, R0–R3 risk admission, cross-workspace evidence chains, and three hard workflow-edge admission rules (non-null evidence schemas, mandatory review RETURN edges, no execution-bias hints) |
+
+The Spec remains proposed. [PR #37](https://github.com/mayf3/agent-development-governance/pull/37)
+added a [schema](../../.agents/schemas/workflow-conformance-m4.schema.json),
+[validator](../../.agents/tools/validate_workflow_conformance_m4.py) and
+[tests](../../tests/test_workflow_conformance_m4.py) in the source repository.
+The [distribution manifest](../../distribution/manifest.json) omits the M4 schema
+and validator. These source checks do not activate a consumer gate.
+
+## Repository quality
+
+| Spec ID | Status | Kind | Implementation authority | Purpose |
+|---|---|---|---|---|
+| [`AGENT_REPOSITORY_QUALITY_V1`](AGENT_REPOSITORY_QUALITY_V1.md) | proposed | implementation | contracts | Review repository responsibilities, documentation, verifiable use and the actual scope of public releases |
+
+The [reference mapping](../rationale/repository-quality/SOURCE_SELECTION.md)
+and [author scenarios](../rationale/repository-quality/SCENARIO_REVIEW.md)
+describe the design of the baseline. This proposal has no effect on consumers.
+Source acceptance, distribution, exact local adoption and evidence of successful
+use or release are separate decisions.

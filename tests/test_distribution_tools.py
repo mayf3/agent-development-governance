@@ -4,12 +4,18 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import re
+import stat
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+
+original_read_text = Path.read_text
 
 
 def load_module(name: str, path: Path):
@@ -54,6 +60,83 @@ class DistributionToolsTest(unittest.TestCase):
             (ROOT / "distribution/manifest.json").read_text(encoding="utf-8")
         )
         self.assertEqual(expected, actual)
+
+    def test_spec_index_matches_local_spec_frontmatter(self) -> None:
+        specs = ROOT / "docs/specs"
+        fields = ("spec_id", "status", "spec_kind", "implementation_authority")
+        expected = []
+        for source in sorted(specs.glob("*.md")):
+            if source.name == "README.md":
+                continue
+            frontmatter = re.match(r"\A---\n(.*?)\n---\n", source.read_text(encoding="utf-8"), re.S)
+            self.assertIsNotNone(frontmatter, source.name)
+            metadata = dict(re.findall(r"^(\w+): (.+)$", frontmatter[1], re.M))
+            expected.append(tuple(metadata[field] for field in fields))
+
+        rows = re.findall(
+            r"^\|\s*(?:\[)?`([^`]+)`(?:\]\(([^)]+)\))?\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|",
+            (specs / "README.md").read_text(encoding="utf-8"),
+            re.M,
+        )
+        # 带链接的索引行：链接目标必须真实存在，且该文件的 frontmatter
+        # spec_id 与行内 ID 一致。无链接的历史行保持既有兼容规则，不强制。
+        # 注：findall 对未参与的可选组返回空串（而非 None）。
+        for spec_id, target, *_rest in rows:
+            if not target:
+                continue
+            linked = specs / target
+            self.assertTrue(linked.is_file(), f"index link target missing: {target}")
+            linked_frontmatter = re.match(
+                r"\A---\n(.*?)\n---\n", linked.read_text(encoding="utf-8"), re.S
+            )
+            self.assertIsNotNone(linked_frontmatter, target)
+            linked_metadata = dict(
+                re.findall(r"^(\w+): (.+)$", linked_frontmatter[1], re.M)
+            )
+            self.assertEqual(
+                linked_metadata.get("spec_id"),
+                spec_id,
+                f"index link target does not carry the row's spec id: {target}",
+            )
+        self.assertCountEqual(
+            [(spec_id, status, kind, authority) for spec_id, _t, status, kind, authority in rows],
+            expected,
+        )
+
+    def test_spec_index_link_target_mismatch_is_detected(self) -> None:
+        """负控：索引行链接指向另一个 Spec 时必须被检出（防再次静默漂移）。"""
+        import tempfile
+        import unittest.mock
+
+        specs = ROOT / "docs/specs"
+        readme = specs / "README.md"
+        original = readme.read_text(encoding="utf-8")
+        first_link = re.search(
+            r"^\| \[`([^`]+)`\]\(([^)]+)\)", original, re.M
+        )
+        if first_link is None:
+            self.skipTest("index has no linked rows to mutate")
+        row_id, row_target = first_link.group(1), first_link.group(2)
+        other = next(
+            name
+            for name in sorted(p.name for p in specs.glob("*.md"))
+            if name not in {row_target, "README.md"}
+        )
+        mutated = original.replace(
+            f"]({row_target})", f"]({other})", 1
+        )
+        self.assertNotEqual(mutated, original)
+        with unittest.mock.patch.object(
+            Path, "read_text",
+            autospec=True,
+            side_effect=lambda self, *a, **k: (
+                mutated if str(self) == str(readme) else original_read_text(self, *a, **k)
+            ),
+        ):
+            with self.assertRaises(AssertionError):
+                self.test_spec_index_matches_local_spec_frontmatter()
+
+
 
     def test_manifest_includes_mode_router_and_local_verifier(self) -> None:
         manifest = build_manifest.build_manifest(ROOT)
@@ -141,6 +224,51 @@ class DistributionToolsTest(unittest.TestCase):
 
             self.assertEqual("LOCAL RULES\n", local.read_text(encoding="utf-8"))
             self.assertEqual("LOCAL ENTRY\n", agents.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX script permissions")
+    def test_vendor_preserves_local_tool_modes_across_replacements(self) -> None:
+        relative = ".agents/tools/verify_governance.py"
+        data = (ROOT / relative).read_bytes()
+        for mode in (0o755, 0o550, 0o640, 0o1750):
+            for same_bytes in (True, False):
+                with self.subTest(mode=oct(mode), same_bytes=same_bytes), tempfile.TemporaryDirectory() as tmp:
+                    target = Path(tmp)
+                    script = target / relative
+                    script.parent.mkdir(parents=True)
+                    script.write_bytes(data if same_bytes else b"# previous version\n")
+                    script.chmod(mode)
+                    operations, _ = self.plan(target)
+                    vendor.apply_operations(target, operations)
+                    self.assertEqual(data, script.read_bytes())
+                    self.assertEqual(mode & 0o777, stat.S_IMODE(script.stat().st_mode))
+                    if mode == 0o755:
+                        subprocess.run([str(script), "--help"], cwd=target, check=True,
+                                       capture_output=True, timeout=15)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX script permissions")
+    def test_vendor_new_tool_does_not_inherit_source_execute_bits(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            operations, _ = self.plan(target)
+            vendor.apply_operations(target, operations)
+            script = target / ".agents/tools/verify_governance.py"
+            self.assertEqual(0, script.stat().st_mode & 0o111)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX script permissions")
+    def test_vendor_mode_failure_leaves_original_tool_in_place(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            relative = ".agents/tools/verify_governance.py"
+            script = target / relative
+            script.parent.mkdir(parents=True)
+            script.write_bytes(b"previous")
+            script.chmod(0o750)
+            with patch.object(os, "fchmod", side_effect=OSError("mode failure")):
+                with self.assertRaisesRegex(OSError, "mode failure"):
+                    vendor.apply_operations(target, [(relative, b"new", "replace")])
+            self.assertEqual(b"previous", script.read_bytes())
+            self.assertEqual(0o750, stat.S_IMODE(script.stat().st_mode))
+            self.assertEqual([script], list(script.parent.iterdir()))
 
     def test_adoption_metadata_rejects_false_acceptance(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -322,6 +450,60 @@ class DistributionToolsTest(unittest.TestCase):
             "README.md",
         ):
             self.assertIn(version, (ROOT / relative).read_text(encoding="utf-8"))
+
+    def test_vendored_surface_is_self_contained(self) -> None:
+        """Distributed files must not depend on source-only authority paths."""
+        forbidden = ("docs/specs/AGENT_", "docs/guides/")
+        for entry in build_manifest.build_manifest(ROOT)["files"]:
+            text = (ROOT / entry["path"]).read_text(encoding="utf-8")
+            for marker in forbidden:
+                self.assertNotIn(
+                    marker,
+                    text,
+                    f"{entry['path']} references source-only path {marker}; the "
+                    "vendored surface must stay self-contained",
+                )
+
+    def test_model_convergence_surface_is_distributed_and_conditional(self) -> None:
+        """The convergence obligation ships in the vendored surface, applied conditionally."""
+        grammar = (ROOT / ".agents/README.md").read_text(encoding="utf-8")
+        preflight = (
+            ROOT / ".agents/skills/spec-governance/modes/PREFLIGHT.md"
+        ).read_text(encoding="utf-8")
+        review = (
+            ROOT / ".agents/skills/spec-governance/modes/REVIEW.md"
+        ).read_text(encoding="utf-8")
+        for name, text in (
+            ("grammar", grammar),
+            ("PREFLIGHT", preflight),
+            ("REVIEW", review),
+        ):
+            self.assertIn("TEMPORARY_BRIDGE", text, f"{name} lacks dispositions")
+            self.assertIn("exit condition", text, f"{name} lacks bridge exits")
+        for name, text in (("grammar", grammar), ("PREFLIGHT", preflight)):
+            self.assertIn(
+                "legacy state stores", text, f"{name} lacks the trigger set"
+            )
+        self.assertIn("multiple independently maintained executable models", grammar)
+        self.assertIn("no global census", preflight)
+        self.assertIn("OLD_EXECUTION_PATH_RETIRED", review)
+        self.assertIn("RECOVERY_DOES_NOT_REVIVE_OLD_PATH", review)
+        conditional = (
+            "# Remaining fields are required only when MODEL_CONVERGENCE_APPLICABLE = YES"
+        )
+        for name, relative in (
+            ("Change Brief", ".agents/templates/CHANGE_BRIEF_TEMPLATE.md"),
+            ("Review Record", ".agents/templates/REVIEW_RECORD_TEMPLATE.md"),
+        ):
+            text = (ROOT / relative).read_text(encoding="utf-8")
+            self.assertIn("MODEL_CONVERGENCE_APPLICABLE = YES | NO", text)
+            self.assertIn(conditional, text, f"{name} fields are not conditional")
+        self.assertIn(
+            "RETIRE", (ROOT / ".agents/templates/CHANGE_BRIEF_TEMPLATE.md").read_text(encoding="utf-8")
+        )
+        record = (ROOT / ".agents/templates/REVIEW_RECORD_TEMPLATE.md").read_text(encoding="utf-8")
+        self.assertIn("NEW_PATH_USABLE", record)
+        self.assertIn("NON_REVIVAL_EVIDENCE", record)
 
 
 if __name__ == "__main__":

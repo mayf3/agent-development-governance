@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -332,25 +333,34 @@ def plan_vendor(
     return operations, lock
 
 
-def atomic_write(destination: Path, data: bytes) -> None:
+def atomic_write(destination: Path, data: bytes, *, mode: int | None = None) -> None:
     if destination.is_symlink():
         raise OSError(f"refusing to replace symlink: {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as handle:
-        temporary = Path(handle.name)
-        handle.write(data)
-        handle.flush()
-        os.fsync(handle.fileno())
+    temporary = tempfile.NamedTemporaryFile(dir=destination.parent, delete=False)
     try:
-        os.replace(temporary, destination)
+        with temporary as handle:
+            handle.write(data)
+            handle.flush()
+            if mode is not None:
+                os.fchmod(handle.fileno(), mode)
+            os.fsync(handle.fileno())
+        os.replace(temporary.name, destination)
     finally:
-        if temporary.exists():
-            temporary.unlink()
+        Path(temporary.name).unlink(missing_ok=True)
 
 
 def apply_operations(target: Path, operations: list[tuple[str, bytes, str]]) -> None:
-    for relative, data, _action in operations:
-        atomic_write(safe_destination(target, relative), data)
+    for relative, data, action in operations:
+        destination = safe_destination(target, relative)
+        mode = None
+        if os.name == "posix" and action == "replace" and Path(relative).match(".agents/tools/*.py"):
+            # The consumer owns script permissions. Never transfer special bits to new code.
+            previous = (target / relative).lstat().st_mode
+            if not stat.S_ISREG(previous):
+                raise OSError(f"expected a regular tool file: {relative}")
+            mode = previous & 0o777
+        atomic_write(destination, data, mode=mode)
 
 
 def main(argv: list[str] | None = None) -> int:
