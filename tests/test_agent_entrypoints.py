@@ -1,5 +1,6 @@
 """Follow the consumer's installed instructions and the PR's review choices."""
 import json
+import os
 import re
 import subprocess
 import sys
@@ -93,6 +94,49 @@ class AgentEntrypoints(unittest.TestCase):
             program = ".agents/tools/" + tool
             self.assertIn(program + " .", text)
             self.assertIn(b"usage:", replay_consumers.python(self.target, program, "--help"))
+
+    def test_installed_branch_probe_tracks_reuse_and_reversion(self):
+        index = self.installed(".agents/README.md")
+        guide = self.installed(".agents/protocol/REPOSITORY_QUALITY_V1.md")
+        title = "合仓前先试一条业务路径"
+        self.assertIn("protocol/REPOSITORY_QUALITY_V1.md#" + title, index)
+        self.assertIn("### " + title, guide)
+        probe = ["git", "--no-replace-objects", "merge-base", "--is-ancestor"]
+        prefix = 'GIT_ALLOW_PROTOCOL="" GIT_NO_LAZY_FETCH=1 '
+        self.assertIn(prefix + " ".join(probe) + ' "$TIP" "$BASE"', guide)
+
+        with tempfile.TemporaryDirectory() as work:
+            env = {"HOME": work, "PATH": os.environ["PATH"], "GIT_CONFIG_NOSYSTEM": "1",
+                   "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1"}
+
+            def run(*cmd, check=True):
+                return subprocess.run(cmd, cwd=work, env=env, check=check, text=True,
+                                      capture_output=True, timeout=15)
+
+            def git(*args):
+                return run("git", "-c", "user.name=Fixture", "-c", "user.email=git@example.invalid",
+                           *args).stdout.strip()
+
+            git("init", "-q", "-b", "main")
+            entry = Path(work, "entry")
+            for value in ("initial", "delivered"):
+                entry.write_text(value, encoding="utf-8")
+                git("add", "entry")
+                git("commit", "-qm", value)
+            git("branch", "topic")
+            delivered = git("rev-parse", "topic")
+            git("revert", "--no-edit", delivered)
+            base = git("rev-parse", "HEAD")
+            run(*probe, delivered, base)
+            self.assertEqual(entry.read_text(encoding="utf-8"), "initial")
+
+            # Reuse the name with the very same final tree on a sibling commit.
+            tip = git("commit-tree", "HEAD^{tree}", "-p", delivered, "-m", "new work")
+            git("update-ref", "refs/heads/topic", tip, delivered)
+            self.assertEqual(git("rev-parse", "topic^{tree}"), git("rev-parse", "HEAD^{tree}"))
+            self.assertEqual(run(*probe, tip, base, check=False).returncode, 1)
+            self.assertGreater(run(*probe, "missing", base, check=False).returncode, 1)
+            self.assertEqual(git("rev-parse", "topic"), tip)
 
     def test_acceptance_requires_matching_provenance_and_content(self):
         r = replay_consumers

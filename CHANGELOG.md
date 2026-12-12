@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2.0.0-rc.11
+
+- Add consolidation examples to the repository quality guide. Separate
+  common maintenance from public access and authority to write state.
+  Exercise branch reuse, rollback, restart and queued retry with synthetic
+  counterexamples. Keep existing acceptance and operation boundaries.
+
 ## Unreleased — 2.0.0-rc.10
 
 - Distribute the accepted repository quality baseline. Review actual reader
