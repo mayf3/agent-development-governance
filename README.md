@@ -156,8 +156,9 @@ The published stable release is `v1.1.0`. The working candidate is `2.0.0-rc.10`
 Use [decision examples](.agents/protocol/MODEL_CODE_CONFORMANCE_V1.md#reasoning-about-a-decision)
 to check an Agent's available information, the cost of optional clarification
 and when a reserved decision belongs in a person's queue. The
-[portable example](docs/changes/DECISION_REVIEW.md) pairs a Git mode counterexample
-with optional, machine-checked reasoning. The examples add no consumer dependency.
+[rc.9 example](docs/changes/DECISION_REVIEW.md) pairs a Git mode counterexample
+with optional, machine-checked reasoning. The [rc.10 review](docs/changes/REPOSITORY_QUALITY.md)
+extends it to incoming history. The examples add no consumer dependency.
 
 Source authority was accepted in [PR #24](https://github.com/mayf3/agent-development-governance/pull/24).
 The current candidate also makes requirement-to-model, model-to-Lean, and model-to-code traceability explicit in the Change Brief and ordinary Agent read

@@ -1,5 +1,9 @@
 # A portable review of decisions and distribution changes
 
+This record describes rc.9 and its seven declarations. See the
+[rc.10 review](REPOSITORY_QUALITY.md) for the current audit and three
+additional claims about history.
+
 The repository owner requested a reviewable governance update covering Agent
 tools, human choices and joint decisions. The implementation scope here is
 local source, examples and isolated tests. Publication, adoption, approval,

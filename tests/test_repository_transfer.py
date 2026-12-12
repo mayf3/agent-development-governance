@@ -66,6 +66,33 @@ class TransferTest(unittest.TestCase):
         self.assertTrue(changed["human_review_required"])
         self.assertEqual(self.transfer(1, "--full-history")["commits"], 3)
 
+    def test_exclude_unresolved_material_and_rebuild_from_reviewed_base(self):
+        draft = self.repo / "anonymous-fixture"
+        draft.write_text("sample" + "@contact.test")
+        flagged = self.commit("synthetic original")
+        self.assertEqual(self.transfer(1, "--base", self.base)["hints"], {"blob_contact": 1})
+        self.git("checkout", "-qb", "fresh", self.base)
+        draft.write_text("synthetic role")
+        clean = self.commit("isolated replacement")
+        result = self.transfer(0, "--base", self.base, "--head", clean)
+        self.assertTrue(result["human_review_required"])
+        self.assertEqual(result["blobs"], 1)
+        # A separately transferred ref would still expose its own history.
+        self.assertEqual(self.transfer(1, "--base", self.base, "--head", flagged)["hints"],
+                         {"blob_contact": 1})
+
+    def test_pattern_review_can_miss_a_unique_combination(self):
+        pairs = [("slot-a", "group-a"), ("slot-a", "group-b"), ("slot-b", "group-a")]
+        chosen = pairs[0]
+        for index, item in enumerate(chosen):
+            self.assertEqual(sum(p[index] == item for p in pairs), 2)
+        self.assertEqual(pairs.count(chosen), 1)
+        (self.repo / "anonymous-fixture").write_text(json.dumps(chosen))
+        self.commit("synthetic attributes only")
+        result = self.transfer(0, "--base", self.base)
+        self.assertFalse(result["hints"])
+        self.assertTrue(result["human_review_required"])
+
     def test_merge_parent_path_message_and_resolution(self):
         self.git("checkout", "-qb", "side")
         sample = self.repo / ("anonymous-fixture" + "@contact.test")
