@@ -1,7 +1,7 @@
 # Development Grammar V1
 
 ```text
-GRAMMAR_VERSION = 2.0.0-rc.6
+GRAMMAR_VERSION = 2.0.0-rc.9
 GOVERNING_AUTHORITY = AGENT_DEVELOPMENT_GOVERNANCE_V1
 STATUS = accepted
 ENFORCEMENT_LEVEL = manual_policy_plus_deterministic_integrity
@@ -194,6 +194,14 @@ fabricated / materially distorted / falsely claimed execution -> FALSE_EVIDENCE
 Secret values are not exposed to prove reviewability.
 
 ## Model-guided development
+
+When a decision changes, use the [decision examples](protocol/MODEL_CODE_CONFORMANCE_V1.md#reasoning-about-a-decision)
+to distinguish Agent observations, human preferences and joint authority.
+Check the smallest pair of cases that needs different actions, then recovery.
+
+For guarantees about a delivered artifact, follow the [build and launch
+guidance](protocol/MODEL_CODE_CONFORMANCE_V1.md#when-a-claim-depends-on-a-delivered-artifact).
+Keep build provenance, preservation of behavior and actual execution distinct.
 
 Actively build, reuse, and improve mathematical models to guide development.
 This practice implements `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` within the existing

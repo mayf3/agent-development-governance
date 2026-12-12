@@ -55,9 +55,9 @@ This independently reviewed docs-only authority preserves existing accepted auth
 uses the [current delivery record](../changes/MODEL_GUIDED_DEVELOPMENT.md).
 It defines a development practice, not a new mathematical-primitive taxonomy or
 platform. Source acceptance is active on `main` since [PR #24](https://github.com/mayf3/agent-development-governance/pull/24),
-commit `fe778fdfb833c7e9575769ee536865d6a35701ce`. The `2.0.0-rc.4` working
-candidate carries its self-contained distribution implementation; stable
-publication and consumer-local adoption remain separate. Existing consumer pins,
+commit `fe778fdfb833c7e9575769ee536865d6a35701ce`. The distribution first included
+this practice in `2.0.0-rc.4`. See [current status](../../README.md#current-status)
+for the working candidate and stable release. Consumer adoption remains separate. Existing consumer pins,
 product requirements, and runtime remain unchanged.
 
 ## M4 workflow conformance
@@ -66,7 +66,9 @@ product requirements, and runtime remain unchanged.
 |---|---|---|---|---|
 | [`AGENT_WORKFLOW_CONFORMANCE_M4_V1`](AGENT_WORKFLOW_CONFORMANCE_M4_V1.md) | proposed | implementation | contracts | Declare four-layer asset isolation, workspace anti-zombie registries, R0–R3 risk admission, cross-workspace evidence chains, and three hard workflow-edge admission rules (non-null evidence schemas, mandatory review RETURN edges, no execution-bias hints) |
 
-This docs-only proposal extends the accepted Model-Code Conformance V1 protocol with a
-workflow-domain declaration schema, validator, and fixtures. It does not modify accepted
-authority, does not activate consumer behavior, and binds Lean baselines to the merged
-`mayf3/primitives` main by measured SHA.
+The Spec remains proposed. [PR #37](https://github.com/mayf3/agent-development-governance/pull/37)
+added a [schema](../../.agents/schemas/workflow-conformance-m4.schema.json),
+[validator](../../.agents/tools/validate_workflow_conformance_m4.py) and
+[tests](../../tests/test_workflow_conformance_m4.py) in the source repository.
+The [distribution manifest](../../distribution/manifest.json) omits the M4 schema
+and validator. These source checks do not activate a consumer gate.

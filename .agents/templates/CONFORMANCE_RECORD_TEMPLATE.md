@@ -1,5 +1,10 @@
 # Conformance Record
 
+Here `REVIEW_SCOPE` selects the Contracts in the matrix. Record a Head
+recheck separately as `review.scope` in the [Review Record](REVIEW_RECORD_TEMPLATE.md).
+For example, affected Contracts use `AFFECTED` even when a receipt-only
+Head change calls for `DELTA` review.
+
 ## Bound tuple
 
 ```text
@@ -18,6 +23,11 @@ RECEIPT = <reference | NOT_APPLICABLE>
 ```
 
 ## Affected-surface justification
+
+For [decisions](../protocol/MODEL_CODE_CONFORMANCE_V1.md#reasoning-about-a-decision)
+map the fully qualified property and its premises to code. In the matrix point
+to the counterexample and recovery, measured runtime evidence and any separate
+human acceptance. Keep missing observations explicit.
 
 - affected Contracts:
 - directly dependent accepted invariants:
@@ -84,6 +94,8 @@ Each load-bearing result names `EVD-*` relations with source Observations, targe
 | Initial correspondence | concrete initial states and abstract initial states | |
 | Step simulation | proof or bounded test/trace method, exact scope (state + side effects) | |
 | Observation mapping | event schema, projection and persisted observations | |
+| Build or packaging (when relied on) | source → build recipe, flags, dependencies → artifact digest, translation assumptions | |
+| Actual launch (when relied on) | installed digest, relevant mode, loader/arguments, environment, observed effect and negative control | |
 | Trace validation | raw trace hash, schema, code/model revisions, validator revision | |
 | Model-based tests | oracle revision, seed, replay corpus, `samples_run` / `antecedent_hits`, fault coverage | |
 | Proposition type-binding | frozen `ExpectedClaim_*`, bound `@Theorem`, `claim_relation = EXACT_MATCH`, transitive axioms (zero `sorryAx`) | |

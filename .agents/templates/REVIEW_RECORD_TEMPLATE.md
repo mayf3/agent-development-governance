@@ -2,6 +2,11 @@
 
 Current structured decisions use route schema v2; legacy inspection is not a readiness result.
 
+Here `REVIEW_SCOPE` maps to the route's `review.scope` for this Head.
+A receipt-only change can use `DELTA` with a final Head recheck.
+Record which Contracts were covered in the [Conformance Record](CONFORMANCE_RECORD_TEMPLATE.md),
+where `AFFECTED` is a matrix choice.
+
 ## Coordinates
 
 ```text
@@ -100,6 +105,9 @@ For behavior changes, review the modeling assessment proportionally; skip empty
 forms for editorial/cosmetic work. Reference existing records where sufficient:
 
 - affected behavior, model/property revision and critical-mechanism coverage;
+- for an affected [decision](../protocol/MODEL_CODE_CONFORMANCE_V1.md#reasoning-about-a-decision),
+  challenge a premise independently when required. Check the intended integrated
+  version, recovery, who was interrupted and the scope of any authorization;
 - assumptions, reachable normal/failure cases, actual atomicity and external
   effects; no target guarantee hidden as an unverified premise;
 - verification choice and actual scope; deferred proof retains its reason,

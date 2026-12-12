@@ -37,11 +37,22 @@ CONFORMANCE_RESULT =
 IMPLEMENTATION_READY_TO_MERGE =
 ```
 
-Link executed Observations and qualified Evidence; a test filename alone is not Evidence.
+Link executed Observations and qualified Evidence. Identify skipped or unknown
+checks. For changed Agent instructions, show a failing example and its replay
+where available. If the evaluator changed too, explain what independently
+establishes the expected result.
 
 ## Review / acceptance binding
 
+The conformance scope above selects Contracts. The route field below selects
+the review needed for this Head. For example, a receipt-only Head change can
+use `DELTA` with `AFFECTED` conformance. Recheck the final Head.
+
 ```text
+review.scope = NONE | DELTA | FULL
+review.scope_reason =
+review.impact_evidence =
+review.full_review_basis = INITIAL_REVIEW | ACCEPTED_FULL_GATE | UNBOUNDED_IMPACT  (FULL only)
 REVIEW_TARGET_HEAD =
 BASE_HEAD =
 CURRENT_BASE_HEAD =
