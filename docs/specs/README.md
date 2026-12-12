@@ -72,3 +72,15 @@ added a [schema](../../.agents/schemas/workflow-conformance-m4.schema.json),
 [tests](../../tests/test_workflow_conformance_m4.py) in the source repository.
 The [distribution manifest](../../distribution/manifest.json) omits the M4 schema
 and validator. These source checks do not activate a consumer gate.
+
+## Repository quality
+
+| Spec ID | Status | Kind | Implementation authority | Purpose |
+|---|---|---|---|---|
+| [`AGENT_REPOSITORY_QUALITY_V1`](AGENT_REPOSITORY_QUALITY_V1.md) | accepted | implementation | contracts | Review repository responsibilities, documentation, verifiable use and the actual scope of public releases |
+
+The [reference mapping](../rationale/repository-quality/SOURCE_SELECTION.md)
+and [author scenarios](../rationale/repository-quality/SCENARIO_REVIEW.md)
+describe the design of the baseline. The accepted source rule takes effect on merge to main.
+Source acceptance, distribution, exact local adoption and evidence of successful
+use or release are separate decisions.
