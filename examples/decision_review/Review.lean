@@ -125,4 +125,49 @@ theorem cannot_unexpose (a b : List Revision) (prior : exposed a = true) :
     exposed (a ++ b) = true := by
   simp [exposure_append, prior]
 
+/- A closed example with exactly three eligible sources of a write target.
+   Each Bool means "selects the retired writer". Restart reloads a saved
+   target. Retry sends a previously queued request with its stored target.
+   We observe attempts even if the receiver refuses the request. -/
+inductive WriteStep where
+  | submit
+  | restart
+  | retry
+
+structure Targets where
+  live : Bool
+  saved : Bool
+  queued : Bool
+
+def attemptsOld (s : Targets) : List WriteStep → Bool
+  | [] => false
+  | .submit :: rest => s.live || attemptsOld s rest
+  | .restart :: rest => attemptsOld {s with live := s.saved} rest
+  | .retry :: rest => s.queued || attemptsOld s rest
+
+/-- A successful check of the fresh path alone cannot certify retirement. -/
+theorem fresh_path_insufficient :
+    attemptsOld ⟨false, true, false⟩ [.submit] = false ∧
+    attemptsOld ⟨false, true, false⟩ [.restart, .submit] = true ∧
+    attemptsOld ⟨false, false, true⟩ [.submit] = false ∧
+    attemptsOld ⟨false, false, true⟩ [.retry] = true := by
+  decide
+
+/-- In this model, three short probes completely characterize the absence
+    of retired attempts on every finite trace. -/
+theorem retirement_iff (s : Targets) :
+    (∀ trace, attemptsOld s trace = false) ↔
+    attemptsOld s [.submit] = false ∧
+    attemptsOld s [.restart, .submit] = false ∧
+    attemptsOld s [.retry] = false := by
+  constructor
+  · intro all
+    exact ⟨all _, all _, all _⟩
+  · rcases s with ⟨live, saved, queued⟩
+    simp only [attemptsOld, Bool.or_false]
+    rintro ⟨rfl, rfl, rfl⟩ trace
+    induction trace with
+    | nil => rfl
+    | cons step rest ih => cases step <;> exact ih
+
 end DecisionReview

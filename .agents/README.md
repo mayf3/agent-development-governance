@@ -1,7 +1,7 @@
 # Development Grammar V1
 
 ```text
-GRAMMAR_VERSION = 2.0.0-rc.10
+GRAMMAR_VERSION = 2.0.0-rc.11
 GOVERNING_AUTHORITY = AGENT_DEVELOPMENT_GOVERNANCE_V1
 STATUS = accepted
 ENFORCEMENT_LEVEL = manual_policy_plus_deterministic_integrity
@@ -209,6 +209,11 @@ instruction. Review the actual exposed scope for first publication or external
 release. Keep urgent authorized containment immediate and record its follow-up.
 A count, a prepared lock or a passing build cannot grant release authority.
 Unrelated backlog does not expand a bounded change.
+
+For consolidation, separate source ownership, supported entrypoints and state
+writers. The [handoff examples](protocol/REPOSITORY_QUALITY_V1.md#合仓前先试一条业务路径)
+cover retries, recovery and reused branch names. An ancestry check alone cannot
+establish adoption or authorize archival.
 
 ## Model-guided development
 

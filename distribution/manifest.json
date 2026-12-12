@@ -2,12 +2,12 @@
   "$schema": "urn:mayf3:agent-development-governance:distribution-manifest:v0",
   "schema_version": 1,
   "distribution": "development-governance-v0",
-  "version": "2.0.0-rc.10",
+  "version": "2.0.0-rc.11",
   "files": [
     {
       "path": ".agents/README.md",
-      "sha256": "dbdcd4845337d67b1fd0057f640cd5a79dee27869c9024766af8d8158d5719de",
-      "size": 31511
+      "sha256": "18ca831c93c43f0834c89b298724cc237308033c36f44868ab9f213b80f3af3c",
+      "size": 31813
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V0.md",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".agents/protocol/REPOSITORY_QUALITY_V1.md",
-      "sha256": "4b1c534564b62eb3c4ac3c8537dc52bc2779db86b44c07ba05b0fabd53ff3d76",
-      "size": 12459
+      "sha256": "9efb5394bc97225cddd488ca137bc993e86f58db3aeb9ffe064f64514663b656",
+      "size": 15282
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
