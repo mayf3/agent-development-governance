@@ -1,0 +1,250 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{fontspec}
+\usepackage{babel}
+\babelprovide[import, main]{chinese}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24, 78, 119}
+\definecolor{accent}{RGB}{30, 110, 92}
+\definecolor{warn}{RGB}{166, 61, 64}
+\definecolor{softbg}{RGB}{244, 247, 250}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={跨工作台与工作流接力互联架构：数学建模、形式化证明与分阶段验证规范 v1.0}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\headheight}{14pt}
+\sloppy
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}跨工作台与工作流接力互联规范 v1.0}
+\fancyhead[R]{\small\color{gray}本地多 Agent 平台架构兜底}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheoremstyle{zhstyle}{6pt}{6pt}{}{}{\bfseries\color{primary}}{：}{0.4em}{}
+\theoremstyle{zhstyle}
+\newtheorem{definition}{定义}
+\newtheorem{theorem}{定理}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{softbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1：}\hspace{0.3em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-10mm}\textbf{\Large 跨工作台与工作流接力互联架构}\\[4pt]
+\large 数学建模、形式化证明与五阶段渐进式验证规范（v1.0）}
+\author{本地多 Agent 平台（\texttt{svc-workflow} / \texttt{portal:18900} / \texttt{publish:18770}）}
+\date{2026 年 12 月 20 日（UTC+8）}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\takeaway{核心目标}{本规范针对“20 个本地工作台 + 多条内容/治理工作流 + 多平台外发（YouTube/B站/公众号/喜马拉雅/RSS）”的复杂互联系统，建立星型总线与跨工作流接力的严格数学模型，证明外发零越界、接力无风暴、双向同步最终一致、血缘全可溯及人工待办零遗漏核心定理，并给出 Stage 0 至 Stage 4 可量化门禁验证方案。}
+
+\section{问题定义与四层星型互联架构}
+
+设本地平台包含 $M=20$ 个注册工作台集合 $\mathcal{W}$，划分为四个逻辑域：内容生产域 $\mathcal{W}_{\text{prod}} = \{17231\text{（写作）},\, 8776\text{（播客）},\, 8300\text{（视频）},\, 8190\text{（Comfy）}\}$、唯一外发枢纽 $w_{\text{pub}} = 18770$（含本地 Postiz $4007$、\texttt{biliup}、公众号原生 API、RSS 与喜马拉雅 Adapter）、知识沉淀域 $w_{\text{wiki}} = 8000$、以及治理与总控域 $\{18900\text{（Portal）},\, 8795\text{（wf-observer）},\, 18768\text{（驾驶舱）}\}$。
+
+若在工作台之间做点对点硬连，耦合边数将以 $O(|\mathcal{W}|^2)$ 爆炸，且工作流终态彼此孤立。本架构采用\textbf{四层星型互联}：
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{统一产物信封（UAE）}：消除异构 ID，跨工作台仅传递带加密指纹与血缘的标准化信封。
+  \item \textbf{声明式工作流接力器（Workflow Relay）}：保持原子工作流小而稳，通过无环路由表自动串联下游工作流。
+  \item \textbf{双向硬桥接 + Outbox 对账}：工作台操作同步推进 \texttt{svc-workflow} 状态，消灭旁路孤儿脚本。
+  \item \textbf{单一人类驾驶舱}：将分散在工作流、发布中心与审稿台的人工决策统一汇聚到 $18768$。
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=7mm and 9mm,
+  box/.style={rectangle, rounded corners=3pt, draw=primary, fill=softbg, minimum width=24mm, minimum height=9mm, align=center, font=\small},
+  hub/.style={rectangle, rounded corners=4pt, draw=accent, line width=1pt, fill=accent!10, minimum width=30mm, minimum height=10mm, align=center, font=\small\bfseries},
+  gate/.style={rectangle, rounded corners=3pt, draw=warn, line width=1pt, fill=warn!10, minimum width=28mm, minimum height=9mm, align=center, font=\small\bfseries},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=primary},
+  fb/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=accent}
+]
+  \node[box] (art) {写作审稿台\\17231};
+  \node[box, below=6mm of art] (pod) {播客台 V2\\8776};
+  \node[box, below=6mm of pod] (vid) {视频/Comfy\\8300 / 8190};
+
+  \node[hub, right=14mm of pod] (wf) {工作流引擎与接力器\\\texttt{svc-workflow} + Relay};
+  \node[gate, right=14mm of wf] (pub) {唯一发布中心\\18770（人工审批门）};
+
+  \node[box, above=9mm of wf] (cockpit) {人类驾驶舱 18768\\待审批 / 卡点统一入口};
+  \node[box, below=9mm of wf] (wiki) {知识库与观测\\8000 / 8795 / HR 自治};
+
+  \node[box, right=11mm of pub, yshift=8mm] (yt) {YouTube / X\\Postiz 4007};
+  \node[box, right=11mm of pub, yshift=-8mm] (cn) {B站 / 公众号\\RSS / 喜马拉雅};
+
+  \draw[arr] (art.east) -- (wf.west);
+  \draw[arr] (pod.east) -- (wf.west);
+  \draw[arr] (vid.east) -- (wf.west);
+  \draw[arr] (wf.east) -- node[above, font=\scriptsize]{UAE 信封} (pub.west);
+  \draw[arr] (pub.east) -- (yt.west);
+  \draw[arr] (pub.east) -- (cn.west);
+
+  \draw[fb] (pub.north) |- node[pos=0.75, above, font=\scriptsize]{待审批队列} (cockpit.east);
+  \draw[fb] (wf.north) -- node[right, font=\scriptsize]{\texttt{HUMAN\_REQUIRED}} (cockpit.south);
+  \draw[fb] (cockpit.west) -| node[pos=0.25, above, font=\scriptsize]{审稿/拍板回写} (art.north);
+
+  \draw[fb] (pub.south) |- node[pos=0.75, below, font=\scriptsize]{T+7 数据 / 证据回读} (wiki.east);
+  \draw[fb] (wiki.north) -- node[right, font=\scriptsize]{选题反哺 / L2-L3 治理} (wf.south);
+\end{tikzpicture}%
+}
+\caption{四层星型互联与双向闭环拓扑：所有外发统一收口至 18770，所有跨工作流流转受控于 Relay 与 UAE 契约。}
+\end{figure}
+
+\section{形式化数学模型}
+
+\begin{definition}[统一产物信封空间 $\mathcal{E}$]
+任意跨工作台流转产物定义为一个五元组
+\[
+  e = (\mathrm{aid},\, \kappa,\, \Lambda,\, u,\, h) \in \mathcal{E},
+\]
+其中 $\mathrm{aid}$ 为全局唯一标识；产物类型 $\kappa \in \mathcal{K} = \{\text{thought},\allowbreak\, \text{article},\allowbreak\, \text{podcast},\allowbreak\, \text{video},\allowbreak\, \text{release},\allowbreak\, \text{metrics}\}$；血缘四元组 $\Lambda = (\mathrm{root}, \mathrm{parent}, \omega, \nu)$ 记录根源 ID、父产物 ID、所属工作流实例 $\omega$ 及节点访问 $\nu$；$u \in \mathrm{LocalURL}(\mathcal{W})$ 为本地深链；$h = \mathrm{SHA256}(\mathrm{canon}(\mathrm{payload})) \in \{0,1\}^{256}$ 为规范化载荷摘要。
+\end{definition}
+
+\begin{definition}[原子工作流与跨工作流接力图]
+每类原子工作流 $\tau \in \mathcal{T}$ 为符合 \texttt{svc-workflow} v3 规范的有限 DAG $G_\tau = (V_\tau, E_\tau)$，其中节点集 $V_\tau = V_\tau^{\text{TASK}} \cup V_\tau^{\text{TERM}}$，迁移效果封闭于集合 $\{\text{ADVANCE},\allowbreak\, \text{RETURN},\allowbreak\, \text{TERMINATE}\}$。跨工作流接力系统定义为一个带权有向图 $G_R = (\mathcal{T}, R)$，边集划分为前向生产边与受控反馈边：
+\[
+  R = R_{\text{fwd}} \;\sqcup\; R_{\text{fb}}, \qquad r = (\tau_s, \tau_d, \pi_r, \delta_r) \in R,
+\]
+其中 $\pi_r : \mathcal{E} \to \{0,1\}$ 为强校验守卫（要求 UAE 合法且摘要匹配），$\delta_r \ge 0$ 为延迟时间。对每次接力触发，定义确定性幂等键
+\[
+  \iota(\omega_s, r) = \mathrm{SHA256}\!\left(\omega_s \,\|\, r.\mathrm{id} \,\|\, e.h\right),
+\]
+接力器维护持久化已触发集合 $\mathcal{I} \subseteq \{0,1\}^{256}$，仅当 $\pi_r(e)=1 \land \iota(\omega_s,r)\notin \mathcal{I}$ 时原子写入 $\mathcal{I}$ 并创建下游实例 $\omega_d$。
+\end{definition}
+
+\begin{definition}[发布审批门与双向同步偏差势函数]
+记统一收口的外部平台集合为
+\[
+  \mathcal{P} = \{\text{youtube},\, \text{bilibili},\, \text{wechat},\, \text{ximalaya},\, \text{rss},\, \text{manual}\},
+\]
+对任意平台 $p \in \mathcal{P}$，定义审批谓词
+\[
+  A(\mathrm{rid}, h, p) = 1 \iff \exists\,\text{未撤销的人工批准记录 } (\mathrm{rid}, h', p, \mathrm{user\_confirmed}=\mathrm{true}) \text{ 且 } h' = h。
+\]
+针对工作台写操作与工作流状态推进之间的异步窗口，定义系统\textbf{跨层同步偏差势函数}：
+\[
+  \Phi(t) \;=\; N_{\text{orphan\_pkg}}(t) \;+\; N_{\text{unacked\_wf}}(t) \;+\; N_{\text{stale\_verify}}(t) \;\in\; \mathbb{N}_0,
+\]
+其中三项分别表示“已落 Outbox 但尚未在 $18770$ 建包的产物数”、“$18770$ 已建包但尚未回写 \texttt{svc-workflow} 推进的节点数”、“已外发拿到 \texttt{remote\_url} 但尚未结单 \texttt{verify} 的任务数”。
+\end{definition}
+
+\section{核心安全性与收敛性定理证明}
+
+\begin{theorem}[外发安全与零旁路不变性]
+若系统满足：(1) 所有外部平台适配器唯一收敛于 $w_{\text{pub}}=18770$（无旁路外发脚本）；(2) $18770$ 发布执行前强制校验 $A(\mathrm{rid}, h, p)=1$，否则 fail-closed 返回 HTTP \texttt{409}；则对任意时间 $t \ge 0$ 与任意平台 $p \in \mathcal{P}$，不存在未经对应内容摘要人工批准的外部发布副作用 $\mathrm{Emit}(e,p)$；且一旦批准后产物被篡改（$e \to e'$ 且 $e'.h \neq e.h$），审批门自动重锁。
+\end{theorem}
+
+\begin{proof}
+对执行轨迹长度 $k$ 施以数学归纳。基态 $k=0$ 无任何外发事件，命题平凡成立。假设前 $k$ 步满足不变式。在第 $k+1$ 步，由条件 (1)，唯一能产生外部网络写请求的组件为 $w_{\text{pub}}$ 的 \texttt{publish\_release} 路径。调用该路径时，系统实时重算包目录的规范化摘要 $h_{\text{live}}$ 并校验 $A(\mathrm{rid}, h_{\text{live}}, p)=1$。若未批准或已撤销，函数返回 \texttt{409} 且不调用任何平台 Adapter；若产物被篡改，由 SHA-256 抗碰撞性几乎必然有 $h_{\text{live}} \neq h_{\text{approved}}$，导致 $A=0$ 从而拒绝执行。归纳得证。
+\end{proof}
+
+\begin{theorem}[跨工作流接力无风暴与有限终止性]
+若前向接力子图 $G_{\text{fwd}}=(\mathcal{T}, R_{\text{fwd}})$ 为最大路径深度 $D_{\max} \le 3$、最大出度 $\Delta_{\text{out}}$ 的有向无环图，反馈边 $r \in R_{\text{fb}}$ 均满足冷却延迟 $\delta_r \ge T_{\text{fb}}$ 且单周期配额不超过 $B_{\text{fb}}$，并启用持久化幂等集 $\mathcal{I}$。则：
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item 任意单个根产物 $e_0$ 触发的前向工作流级联总数严格有界且有限时间终止：
+  \[
+    N_{\text{cascade}}(e_0) \;\le\; \sum_{d=0}^{D_{\max}} \Delta_{\text{out}}^d \;<\; \infty；
+  \]
+  \item 任意次数的重复轮询、进程崩溃重启或重复回调，对同一 $(\omega_s, r, e.h)$ 至多创建 \textbf{1} 个下游实例（精确一次）；
+  \item 在任意时间窗 $[0, T]$ 内，反馈闭环引发的新增工作流总数不超过 $\lfloor T / T_{\text{fb}} \rfloor \cdot B_{\text{fb}}$，绝不发生自激振荡。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+因 $G_{\text{fwd}}$ 无环，存在拓扑秩函数 $\rho : \mathcal{T} \to \{0,1,\dots,D_{\max}\}$ 使得每条边 $(\tau_s, \tau_d) \in R_{\text{fwd}}$ 满足 $\rho(\tau_d) \ge \rho(\tau_s)+1$。故任意从 $e_0$ 出发的派生树高度不超过 $D_{\max}$，第 $d$ 层节点数至多为 $\Delta_{\text{out}}^d$，求和即得 $N_{\text{cascade}}$ 上界，且每条原子工作流本身为有界 DAG，故前向级联必然在有限步终止。对于 (2)，幂等键 $\iota(\omega_s,r)$ 由不可变三元组确定，写入 $\mathcal{I}$ 在本地 SQLite/PostgreSQL 唯一索引下具有原子性，重复触发必命中 $\iota \in \mathcal{I}$ 而被幂等吸收。对于 (3)，由鸽巢原理，长度为 $T$ 的时间窗内至多包含 $\lfloor T / T_{\text{fb}} \rfloor$ 个不重叠冷却期，每期配额上限为 $B_{\text{fb}}$，故总反馈触发数严格受控。
+\end{proof}
+
+\begin{theorem}[双向同步 Outbox-Reconciler 最终一致性]
+设上游工作台（$17231/8776/8300$）与发布中心（$18770$）在执行跨系统状态变更前，先在本地事务中写入持久化 Outbox 记录，且后台对账器（Reconciler）使用幂等键 $\iota_{\text{pub}}, \iota_{\text{ack}}$ 按周期重放未确认记录。则在任意位置发生进程崩溃并恢复后，只要本地服务最终可达，偏差势函数 $\Phi(t)$ 在每次成功对账后严格单调递减，并在至多 $\Phi(0)$ 次成功对账步内收敛至 $\Phi(t^*)=0$，且不产生重复发布包或重复节点推进。
+\end{theorem}
+
+\begin{proof}
+考虑跨系统操作 $A \to B$ 的三个可能崩溃点：
+(i) \textbf{写 Outbox 前崩溃}：两系统均未变更，$\Phi$ 保持不变；
+(ii) \textbf{写 Outbox 后、调用目标 $B$ 前崩溃}：$\Phi$ 增加 $1$，恢复后对账器读到未确认 Outbox 条目并重放至 $B$，目标 $B$ 执行成功后标记确认，$\Phi$ 减 $1$；
+(iii) \textbf{$B$ 已执行但写确认前崩溃}：恢复后对账器携带同一幂等键重放，$B$ 识别重复键直接返回既有结果（无重复副作用），对账器补写确认，$\Phi$ 减 $1$。
+由于 $\Phi(t) \in \mathbb{N}_0$ 有下界 $0$ 且每次有效重放至少使 $\Phi$ 严格减 $1$，故必在 $\le \Phi(0)$ 步内收敛至 $\Phi=0$。
+\end{proof}
+
+\begin{theorem}[血缘完整性与驾驶舱零遗漏守恒]
+(1) 若所有跨工作台入库接口在收到缺失 $\Lambda$ 或摘要不匹配的信封时均拒绝返回 HTTP \texttt{422}，则全局产物血缘图 $G_{\text{lin}}(t)$ 必为有根森林（无环且无悬空孤儿节点），任意外发 URL 与 T+7 数据均可唯一回溯至初始选题/随想。
+(2) 若驾驶舱 $18768$ 通过只读直查聚合三源待办集，则任意时刻人工待拍板队列严格满足守恒律：
+\[
+  |\mathcal{Q}_{\text{human}}(t)| \;=\; |\mathcal{Q}_{\text{wf}}^{\text{HR}}(t)| \;+\; |\mathcal{Q}_{\text{pub}}^{\text{PKG}}(t)| \;+\; |\mathcal{Q}_{\text{rev}}^{\text{PEND}}(t)|,
+\]
+任意待审批或卡死任务均在至多一个轮询周期 $\Delta_{\text{poll}}$ 内显现，且仅当源系统权威状态迁出待处理态时消失。
+\end{theorem}
+
+\begin{proof}
+对 (1)，按信封创建时间全序，任意子产物严格晚于其父产物（$t(\mathrm{parent}) < t(\mathrm{child})$），故不可能形成有向环；HTTP \texttt{422} 校验保证了每个非根节点的父引用在入库前已存在，从而 $G_{\text{lin}}(t)$ 构成有根森林。对 (2)，三源权威谓词（\texttt{HUMAN\_REQUIRED}、\texttt{PACKAGED}、\texttt{REVIEW\_PENDING}）作用域互不相交，驾驶舱仅作无状态只读投影而不缓存覆盖权威状态，故投影与权威集合之间存在一一对应，延迟上界由轮询周期 $\Delta_{\text{poll}}$ 决定。
+\end{proof}
+
+\section{五阶段渐进式验证与硬门禁方案（Stage 0 -- Stage 4）}
+
+为防止“一次性全量改造导致系统雪崩”，每个阶段必须先通过可自动化执行的\textbf{硬退出门禁（Exit Gate）}，方可进入下一阶段。
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{23mm} Y Y Y@{}}
+\toprule
+\textbf{阶段} & \textbf{验证目标与范围} & \textbf{必做验证动作（含故障注入）} & \textbf{硬退出门禁（全满足方放行）} \\
+\midrule
+\textbf{Stage 0}\newline 静态与性质验证 & 契约、DAG 与定理 1--4 离线校验 & 运行离线校验器：校验 UAE Schema、\texttt{relay-rules.json} 无环且 $D_{\max}\le 3$、100 轮随机崩溃/重试性质测试 & 0 Schema 错误；0 环路；100\% 性质测试通过；0 密钥泄露 \\
+\addlinespace[4pt]
+\textbf{Stage 1}\newline 局部硬桥接与故障注入 & $17231/8776/8300$ 与 $18770$ 及工作流双向回写 & (a) 联调 \texttt{build-video} 与本地 token；(b) 建包后强杀进程验证 Outbox 对账；(c) 同请求重放 3 次；(d) 批准后篡改测 \texttt{409} & 0 次 \texttt{401}/\texttt{5xx}；重放仅建 1 包；崩溃后 $\Phi \to 0$；篡改必返 \texttt{409} \\
+\addlinespace[4pt]
+\textbf{Stage 2}\newline 黄金样板线私有闭环 & 单线 E2E：播客/视频 $\to 18770 \to$ YouTube（Postiz $4007$） & 绑定 YouTube 频道，以私有可见性跑通建包 $\to$ 人工确认 $\to$ 上传 $\to$ \texttt{reconcile} 回读 URL $\to$ 自动回写 \texttt{verify} & 拿到真实私有视频 URL；工作流零手工 CLI 自动结单；血缘全可溯 \\
+\addlinespace[4pt]
+\textbf{Stage 3}\newline 接力器影子试运行与切流 & \texttt{workflow-relay} 上线 + 旁路收口（喜马拉雅/旧任务） & 先以影子模式空跑 48 小时核对拟触发列表；再逐边切活（内容 $\to$ 发布 $\to$ T+7 复盘）；喜马拉雅迁入 $18770$ 并下线旧任务 & 48h 影子期 0 误触发、0 重复派发、0 环路；旧旁路任务清零 \\
+\addlinespace[4pt]
+\textbf{Stage 4}\newline 驾驶舱收口与 7 天稳态观测 & $18768$ 总控汇聚 + \texttt{HR L2/L3} 无人值守自治 & 三源待办汇聚至 $18768$，重启 \texttt{HR L2/L3}，连续 7 天观测治理势能 $V(t)$ 与同步偏差 $\Phi(t)$ & 连续 7 天 $V(t)=0$、$\Phi(t)=0$；0 未授权外发；$\mathcal{Q}_{\text{human}}$ 零漏单 \\
+\bottomrule
+\end{tabularx}
+\caption{五阶段渐进式验证矩阵：每一阶段均有可复现的故障注入测试与量化放行条件。}
+\end{table}
+
+\section{与既有自治治理规范的协同边界}
+
+本互联规范与既有《无人值守自治治理规范 v1》（Lyapunov 势能 $V(x_t, \theta_k)$）构成\textbf{正交双势能兜底}：
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{业务互联势能 $\Phi(t)$} 监控“工作台 $\leftrightarrow$ 发布中心 $\leftrightarrow$ 工作流”的实时同步一致性，由 Outbox Reconciler 在秒/分钟级快时间尺度自动清零；
+  \item \textbf{系统治理势能 $V(t)$} 监控“L0 基建健康、Agent 配置漂移、长期卡死与未落地”，由 HR L2/L3 在小时级慢时间尺度按定理 1--4 自治修复；
+  \item 当某条业务链路连续超过 2 次对账失败（$\Phi$ 无法自愈）时，自动向 \texttt{wf-observer:8795} 抛出结构化告警，转化为一张标准治理单进入 $V(t)$ 闭环，形成完整的\textbf{“业务自愈 $\to$ 自治治理 $\to$ 人工兜底”三级防御纵深}。
+\end{itemize}
+
+\end{document}

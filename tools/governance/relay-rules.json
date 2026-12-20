@@ -1,0 +1,81 @@
+{
+  "schema_version": "relay-rules.v1",
+  "default_shadow_mode": true,
+  "max_forward_depth": 3,
+  "rules": [
+    {
+      "id": "article_to_publish",
+      "edge_type": "forward",
+      "source_workflow": "article-production",
+      "target_workflow": "publish-cdw",
+      "artifact_kinds": [
+        "article"
+      ],
+      "min_delay_sec": 0,
+      "enabled": true,
+      "description": "文章定稿后自动进入 18770 发布中心建包待审批"
+    },
+    {
+      "id": "podcast_to_publish",
+      "edge_type": "forward",
+      "source_workflow": "editorial-desk",
+      "target_workflow": "publish-cdw",
+      "artifact_kinds": [
+        "podcast"
+      ],
+      "min_delay_sec": 0,
+      "enabled": true,
+      "description": "播客成片完成后自动进入 18770 建包（YouTube/B站/RSS/喜马拉雅）"
+    },
+    {
+      "id": "podcast_to_video_clips",
+      "edge_type": "forward",
+      "source_workflow": "editorial-desk",
+      "target_workflow": "video-production",
+      "artifact_kinds": [
+        "podcast"
+      ],
+      "min_delay_sec": 0,
+      "enabled": true,
+      "description": "播客终态自动派生短视频/切片制作任务至 8300"
+    },
+    {
+      "id": "video_to_publish",
+      "edge_type": "forward",
+      "source_workflow": "video-production",
+      "target_workflow": "publish-cdw",
+      "artifact_kinds": [
+        "video"
+      ],
+      "min_delay_sec": 0,
+      "enabled": true,
+      "description": "视频成片通过 build-video 进入 18770 发布中心"
+    },
+    {
+      "id": "publish_to_t7_review",
+      "edge_type": "feedback",
+      "source_workflow": "publish-cdw",
+      "target_workflow": "content-t7-review",
+      "artifact_kinds": [
+        "release"
+      ],
+      "min_delay_sec": 604800,
+      "budget_per_epoch": 2,
+      "enabled": true,
+      "description": "发布拿到真实 remote_url 7 天后自动拉起数据复盘"
+    },
+    {
+      "id": "t7_review_to_editorial_pool",
+      "edge_type": "feedback",
+      "source_workflow": "content-t7-review",
+      "target_workflow": "editorial-desk",
+      "artifact_kinds": [
+        "metrics"
+      ],
+      "min_delay_sec": 604800,
+      "budget_per_epoch": 2,
+      "enabled": true,
+      "description": "7 天高表现数据沉淀至 llm-wiki:8000 并反哺下周选题"
+    }
+  ]
+}
