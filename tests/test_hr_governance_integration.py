@@ -84,6 +84,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
             sorted(res["checked_files"]),
             [
                 "GovernanceClosureAndSoD.lean",
+                "TriggerAndEventLiveness.lean",
                 "WorkbenchFactoryAndLiveness.lean",
                 "WorkflowSupervision.lean",
             ],
@@ -203,6 +204,18 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         smoke_res = smoke.run_self_test()
         self.assertEqual(smoke_res["self_test"], "PASS")
 
+
+    def test_knowledge_curation_template_and_trigger_liveness(self):
+        tpl_path = REPO_ROOT / "tools" / "governance" / "workflow-templates" / "knowledge_curation_v1.json"
+        tpl = json.loads(tpl_path.read_text(encoding="utf-8"))
+        self.assertEqual(tpl["definition_key"], "knowledge_curation_v1")
+        self.assertEqual(tpl["semantic_model_version"], 3)
+        self.assertGreaterEqual(len(tpl["nodes"]), 9)
+        self.assertGreaterEqual(len(tpl["transitions"]), 12)
+        node_keys = {n["node_key"] for n in tpl["nodes"]}
+        for t in tpl["transitions"]:
+            self.assertIn(t["source_node_key"], node_keys)
+            self.assertIn(t["target_node_key"], node_keys)
 
 if __name__ == "__main__":
     unittest.main()
