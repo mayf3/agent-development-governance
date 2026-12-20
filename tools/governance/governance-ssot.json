@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0.0",
-  "updated_at": "2026-12-20T16:30:00+08:00",
+  "schema_version": "1.1.0",
+  "updated_at": "2026-12-20T17:58:00+08:00",
   "policy": {
     "weights": {
       "stall": 3,
@@ -20,12 +20,26 @@
     "forbidden_legacy_ports": [3100, 5174]
   },
   "workbenches": {
-    "portal": { "port": 18900, "auth": "none", "role": "unified-local-portal" },
-    "article-review-platform": { "port": 17231, "auth": "none", "role": "writing-and-daily-thoughts" },
-    "publish": { "port": 18770, "auth": "x-distribution-token-file", "token_file": "/Users/yanfenma/workspace/project/publish/var/api-token", "human_gate": true },
-    "podcast-workbench": { "port": 8776, "auth": "none", "role": "podcast-production" },
-    "video-workbench": { "port": 8300, "auth": "none", "role": "video-production" },
-    "wf-observer": { "port": 8795, "auth": "none", "role": "read-only-observability" }
+    "portal": { "port": 18900, "auth": "none", "role": "unified-local-portal", "domain": "governance" },
+    "article-review-platform": { "port": 17231, "auth": "none", "role": "writing-and-daily-thoughts", "domain": "content" },
+    "publish": { "port": 18770, "auth": "x-distribution-token-file", "token_file": "/Users/yanfenma/workspace/project/publish/var/api-token", "human_gate": true, "domain": "content" },
+    "podcast-workbench-v2": { "port": 8776, "auth": "none", "role": "podcast-production", "domain": "content" },
+    "video-workbench": { "port": 8300, "auth": "none", "role": "video-production", "domain": "content" },
+    "comfy-production": { "port": 8190, "auth": "none", "role": "comfyui-media-production", "domain": "content" },
+    "wf-observer": { "port": 8795, "auth": "none", "role": "read-only-observability", "domain": "governance" },
+    "personal-cowork-review": { "port": 18776, "auth": "none", "role": "multi-repo-code-review", "domain": "engineering" },
+    "ikuuu-traffic-monitor": { "port": 18791, "auth": "none", "role": "proxy-traffic-monitor", "domain": "engineering" },
+    "llm-wiki": { "port": 8000, "auth": "none", "role": "local-knowledge-base", "domain": "knowledge" },
+    "personal-cognition-audit": { "port": 7781, "auth": "none", "role": "cognition-audit", "domain": "knowledge" },
+    "personal-workbench": { "port": 18768, "auth": "none", "role": "personal-assistant-workbench", "domain": "efficiency" },
+    "live-conversation-copilot": { "port": 18821, "auth": "none", "role": "live-copilot", "domain": "interactive" },
+    "hardware-workbench": { "port": 8135, "auth": "none", "role": "diy-hardware-lab", "domain": "hardware" },
+    "podcast-topic-search": { "port": null, "auth": "none", "role": "podcast-topic-index", "domain": "content" },
+    "podcast-annual-workbench": { "port": null, "auth": "none", "role": "podcast-annual-modeling", "domain": "content" },
+    "ai-academic-podcast-map": { "port": null, "auth": "none", "role": "public-readonly-map", "domain": "content" },
+    "adc-v2": { "port": null, "auth": "none", "role": "rd-delivery-console", "domain": "engineering" },
+    "architecture-portal": { "port": null, "auth": "none", "role": "system-architecture-portal", "domain": "engineering" },
+    "disk-audit-workbench": { "port": null, "auth": "none", "role": "disk-audit", "domain": "engineering" }
   },
   "agents": {
     "agt_blog-agent": {
@@ -45,33 +59,73 @@
     },
     "agt_daily-thought-agent": {
       "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_f2a6606689691fd7f0a7c7078a0bf2e9",
-      "required_skills": ["article-review-platform"],
-      "workbenches": ["article-review-platform"]
+      "required_skills": ["article-review-platform", "workbench-ops"],
+      "workbenches": ["article-review-platform", "llm-wiki"]
     },
     "agt_podcast-producer-agent": {
       "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_516baf0ca1dee279bd080ec1e929bac0",
       "required_skills": ["workbench-ops"],
-      "workbenches": ["podcast-workbench", "publish"]
+      "workbenches": ["podcast-workbench-v2", "publish", "podcast-topic-search"]
     },
     "agt_research-agent": {
       "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_099bde440b2e9a09fcacbca420568439",
       "required_skills": ["workbench-ops"],
-      "workbenches": ["podcast-workbench"]
+      "workbenches": ["podcast-workbench-v2", "llm-wiki"]
     },
     "agt_build-in-public-agent": {
       "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_95bd40ab17712fe0f3a7cf7eb6f4e24a",
       "required_skills": ["workbench-ops"],
-      "workbenches": ["publish"]
+      "workbenches": ["publish", "podcast-workbench-v2"]
     },
     "agt_video-producer": {
       "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_e4d910c36b0e85aeb2c7857e7b81bfab",
       "required_skills": ["workbench-ops"],
-      "workbenches": ["video-workbench", "publish"]
+      "workbenches": ["video-workbench", "comfy-production", "publish"]
+    },
+    "agt_content-ops-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_acace5ba1fd1c15a91eeedf6a2d4c998",
+      "required_skills": ["article-review-platform", "workbench-ops"],
+      "workbenches": ["article-review-platform", "publish"]
     },
     "agt_hr-agent": {
       "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_a5e904510bbf4b983d6cd97b9f7bbb74",
       "required_skills": ["workbench-ops"],
       "workbenches": ["wf-observer", "portal"]
+    },
+    "agt_cto-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_e2eb9438a42c96498d6df89c283a46a5",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["wf-observer", "portal", "personal-cowork-review", "ikuuu-traffic-monitor", "adc-v2", "architecture-portal"]
+    },
+    "agt_itops-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_53a977b9dc9e50a350d95b70c6e4631d",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["portal", "wf-observer", "ikuuu-traffic-monitor", "disk-audit-workbench"]
+    },
+    "agt_arch-reviewer": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_2869be92de1eac6deeb49d8253f717f0",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["personal-cowork-review", "architecture-portal"]
+    },
+    "agt_qa-reviewer": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_19f1a53670b6a00437a8c400a37ad2ed",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["wf-observer", "personal-cowork-review"]
+    },
+    "agt_agent-dev-engineer": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_cbf2d9e1823c72f033b1a6096922c501",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["adc-v2", "wf-observer"]
+    },
+    "agt_skill-engineer-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_ddee1a74b160d0fd81d0bacb5dad7fd4",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["portal", "wf-observer"]
+    },
+    "agt_efficiency-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_c6fa97d6255912b25a277e25441f6c11",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["personal-workbench", "publish"]
     }
   },
   "workflows": [
@@ -90,7 +144,7 @@
       "definition_id_prefix": "9182c271",
       "domain_owner": "agt_article-publisher-agent",
       "scheduler_jobs": ["Podcast Editorial Desk daily"],
-      "target_workbenches": ["podcast-workbench", "publish"],
+      "target_workbenches": ["podcast-workbench-v2", "publish"],
       "status": "migrated"
     },
     {
@@ -99,8 +153,40 @@
       "definition_id_prefix": "single_platform_dist_v1",
       "domain_owner": "agt_podcast-producer-agent",
       "scheduler_jobs": ["每日播客选题与稿件生产"],
-      "target_workbenches": ["podcast-workbench", "publish"],
+      "target_workbenches": ["podcast-workbench-v2", "publish"],
       "status": "pending_governance_migration"
+    }
+  ],
+  "expandable_scheduler_jobs": [
+    {
+      "job_name": "Skill 每日优化巡检（03:00）",
+      "agent": "agt_skill-engineer-agent",
+      "current_status": "enabled",
+      "target_expansion": "Audit required_skills from governance-ssot.json and run verify_governance_patch.py static hygiene check"
+    },
+    {
+      "job_name": "每2小时工作列表推进与清账",
+      "agent": "agt_efficiency-agent",
+      "current_status": "enabled",
+      "target_expansion": "Surface pending 18770 PACKAGED releases awaiting human approval and tripped HUMAN_GATE escalations into personal-workbench (18768)"
+    },
+    {
+      "job_name": "每日摘要检查 - 滚动7天 raw/distilled 补生成",
+      "agent": "agt_daily-thought-agent",
+      "current_status": "enabled",
+      "target_expansion": "Sync distilled daily thoughts to article-review-platform (17231) and llm-wiki (8000)"
+    },
+    {
+      "job_name": "daily-life-state-thought-dissection-v2",
+      "agent": "agt_ceo-agent",
+      "current_status": "enabled",
+      "target_expansion": "Land daily cognitive dissection snapshots into personal-cognition-audit (7781)"
+    },
+    {
+      "job_name": "HR L2 阻塞诊断层 & HR L3 修复执行层",
+      "agent": "agt_hr-agent",
+      "current_status": "disabled",
+      "target_expansion": "Re-enable with L0 circuit-breaker guard via 8795 /api/workbench-health, B_max=2, K_max=2, and CTO Debug routing"
     }
   ]
 }
