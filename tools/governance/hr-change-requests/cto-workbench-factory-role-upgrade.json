@@ -9,6 +9,9 @@
     "affectedFiles": [
       "AGENTS.md"
     ],
-    "changeDetails": "在 agt_cto-agent 的 AGENTS.md 中仅追加以下 6 行精简规范入口（不粘贴全文，确保 AGENTS.md 总行数 <= 150 行）：\n\n## 本地工作台开发与升级规范（Workbench Factory V1）\n- 新建或改造任何本地工作台前，必须先阅读治理仓库 `docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md`。\n- 统一复用共享底座 `packages/workbench-bridge/`（同步脚本 + 锁文件），禁止各工作台私自重写跨台投递或重试逻辑。\n- 入场 7 道硬红线：仅绑本机（127.0.0.1）、发消息先落盘 Outbox 防丢、对外发布必经人工审批（409 门禁不可绕过）、重复调用幂等、无法自愈自动转个人工作台兜底、跑通底座验收脚本、升级不破坏原有能力。\n- 工作台或工作流治理逻辑变更前，须同步通过 `formal/WorkflowSupervision.lean` 与 `formal/WorkbenchFactoryAndLiveness.lean` 检查（0 sorry）。"
-  }
+    "changeDetails": "在 agt_cto-agent 的 AGENTS.md 中仅追加以下 6 行精简规范入口（不粘贴全文，确保 AGENTS.md 总行数 <= 150 行）：\n\n## 本地工作台开发与升级规范（Workbench Factory V1）\n- 新建或改造任何本地工作台前，必须先阅读治理仓库 `docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md`。\n- 统一复用共享底座 `packages/workbench-bridge/`（同步脚本 + 锁文件），禁止各工作台私自重写跨台投递或重试逻辑。\n- 入场 7 道硬红线：仅绑本机（127.0.0.1）、发消息先落盘 Outbox 防丢、对外发布必经人工审批（409 门禁不可绕过）、重复调用幂等、无法自愈自动转个人工作台兜底、跑通底座验收脚本、升级不破坏原有能力。\n- 工作台或工作流治理逻辑变更前，须同步通过 `formal/WorkflowSupervision.lean` 与 `formal/WorkbenchFactoryAndLiveness.lean` 检查（0 sorry）。",
+    "targetPrincipalId": "4e5a4578-0645-4133-bd35-b80e453dfee9"
+  },
+  "domainId": "cdb96dbf-8560-461a-a769-7afb8e438628",
+  "definitionVersionId": "127e0560-0a76-4c6e-9288-7adb00af6ac6"
 }

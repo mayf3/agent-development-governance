@@ -165,9 +165,21 @@ def submit_role_upgrade(packet: dict[str, Any], dry_run: bool = True) -> dict[st
         base_url = f"http://{host}:{port}"
 
     endpoint = f"{base_url}/internal/v1/workflow-instances"
+    domain_id = str(packet.get("domainId") or os.environ.get("SVC_WORKFLOW_DOMAIN_ID", "")).strip()
+    version_id = str(packet.get("definitionVersionId") or os.environ.get("SVC_WORKFLOW_DEFINITION_VERSION_ID", "")).strip()
+    if not domain_id or not version_id:
+        raise RuntimeError(
+            "packet must carry domainId and definitionVersionId (the frozen "
+            "create-instance contract does not resolve definitionKey server-side)"
+        )
+    context_payload = dict(packet["input"])
+    context_payload.setdefault("targetPrincipalId", "")
     body = {
-        "definitionKey": packet["workflow_definition_key"],
-        "input": packet["input"],
+        "domainId": domain_id,
+        "definitionVersionId": version_id,
+        "externalReference": packet["idempotency_key"],
+        "metadata": {"source": "hr_governance_integration", "workflowDefinitionKey": packet["workflow_definition_key"]},
+        "contextPayload": context_payload,
     }
 
     if dry_run:
