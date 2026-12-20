@@ -11,12 +11,16 @@
         "agent-development-governance",
         "personal"
       ],
-      "status": "IN_PROGRESS",
+      "status": "CLOSED",
       "implementation": [
         "agent-development-governance/tools/governance/human_cockpit_aggregator.py",
         "personal/personal_agent/server.py (GET /api/human-cockpit/inbox)"
       ],
-      "verification_cmd": "python3 -m unittest tests.test_supervision_gaps -v"
+      "verification_cmd": "python3 -m unittest tests.test_supervision_gaps -v",
+      "closed_commits": [
+        "personal@4b313a5",
+        "agent-development-governance@071c562"
+      ]
     },
     {
       "gap_id": "GAP-2",
@@ -26,12 +30,16 @@
         "agent-development-governance",
         "wf-observer"
       ],
-      "status": "CLOSED_IN_BASE",
+      "status": "CLOSED",
       "implementation": [
         "agent-development-governance/tools/governance/circuit_breaker.py",
         "wf-observer/src/web-server.mjs (GET /api/circuit-breaker)"
       ],
-      "verification_cmd": "python3 -m unittest tests.test_supervision_gaps -v"
+      "verification_cmd": "python3 -m unittest tests.test_supervision_gaps -v",
+      "closed_commits": [
+        "wf-observer@7c83141",
+        "agent-development-governance@071c562"
+      ]
     },
     {
       "gap_id": "GAP-3",
@@ -56,10 +64,12 @@
         "article-review-platform",
         "podcast-workbench-v2"
       ],
-      "status": "OPEN",
+      "status": "CLOSED",
       "completed_consumers": [
-        "publish (18770)",
-        "video-workbench (8300)"
+        "publish (18770, c0c9854)",
+        "video-workbench (8300)",
+        "article-review-platform (17231, 9f52933)",
+        "podcast-workbench-v2 (8776)"
       ],
       "verification_cmd": "python3 packages/workbench-bridge/sync_bridge.py --check"
     }
