@@ -1,7 +1,7 @@
 {
   "definition_key": "knowledge_curation_v1",
   "display_name": "知识自动策展与分级审核流程 v1",
-  "description": "将工程实证、排障复盘与随想自动沉淀进 knowledgeOS 的多节点闭环流程：脱敏入库 -> 去重关联 -> 独立 QA 交叉核验（严守写者不自审） -> 红黄绿分级分流（绿灯本机自动预编、黄灯攒批每周人工勾选、红灯自动隔离） -> 教材就绪度检测。",
+  "description": "将工程实证、排障复盘与随想自动沉淀进 knowledgeOS 的多节点闭环流程：脱敏入库 -> 去重关联 -> 独立 QA 交叉核验（严守写者不自审） -> 本机预编与红黄绿分流（绿灯本机静默完结、黄灯或申请 public 攒入每周人工勾选、红灯自动隔离） -> 教材就绪度检测。",
   "recommended_domain": "knowledge-os",
   "semantic_model_version": 3,
   "json_schema_dialect": "https://json-schema.org/draft/2020-12",
@@ -85,7 +85,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "严守职责分离（核验者不得与入库/整理者相同）。逐项核查：① 是否具备真实原件与行号出处；② 是否彻底脱敏无密钥残留；③ 是否与现有已审核知识矛盾。给出 green / yellow / red 分级结论。",
+      "instructions": "严守职责分离（核验者不得与入库/整理者相同）。逐项核查：① 是否具备真实原件与行号出处；② 是否彻底脱敏无密钥残留；③ 是否与现有已审核知识矛盾。给出 green / yellow 分级结论；若缺出处退回重整，若疑似泄密或严重冲突走红灯隔离。",
       "primary_advance_transition_key": "qa_passed",
       "metadata": {
         "role_slot": "reviewer",
@@ -95,40 +95,25 @@
       }
     },
     {
-      "node_key": "risk_triage_route",
-      "display_name": "红黄绿风险分流",
+      "node_key": "auto_compile_local",
+      "display_name": "本机预编与红黄绿分流",
       "order_index": 3,
       "node_type": "TASK",
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "按独立核验结果分流：若为硬证据且仅限 local（green）→ 自动本机预编归档；若为主观随想或申请升为 public（yellow）→ 攒入每周人工勾选批审；若缺出处/疑似泄密/冲突（red）→ 自动隔离。",
-      "primary_advance_transition_key": "route_green_auto",
-      "metadata": {
-        "role_slot": "curator",
-        "preferred_agent": "agt_knowledge-curator-agent"
-      }
-    },
-    {
-      "node_key": "auto_compile_local",
-      "display_name": "绿灯本机自动预编",
-      "order_index": 4,
-      "node_type": "TASK",
-      "assignee_ref_type": "DOMAIN_OWNER",
-      "fixed_principal_id": null,
-      "assignee_input_key": null,
-      "instructions": "仅限 --access local：归档实证并生成 09-Wiki 预编译摘要写入本周汇总报告，严禁擅自将权限提升为 public。",
-      "primary_advance_transition_key": "local_compiled",
+      "instructions": "仅限 --access local 生成 09-Wiki 预编译摘要并检查教材就绪度（严禁擅自升为 public）。若 QA 分级为 green 且仅限 local，直接走 TERMINATE 静默完结不打扰本人；若为 yellow（主观随想或申请升为 public），推进至每周批量勾选审批节点。",
+      "primary_advance_transition_key": "queue_weekly_human_batch",
       "metadata": {
         "role_slot": "curator",
         "preferred_agent": "agt_knowledge-curator-agent",
-        "silent_no_human_interrupt": true
+        "silent_no_human_interrupt_for_green": true
       }
     },
     {
       "node_key": "weekly_human_batch_gate",
-      "display_name": "每周批量勾选审批（黄灯池）",
-      "order_index": 5,
+      "display_name": "每周批量勾选审批（黄灯/公开池）",
+      "order_index": 4,
       "node_type": "TASK",
       "assignee_ref_type": "WORKFLOW_CREATOR",
       "fixed_principal_id": null,
@@ -146,7 +131,7 @@
     {
       "node_key": "check_tutorial_readiness",
       "display_name": "教材就绪度检测",
-      "order_index": 6,
+      "order_index": 5,
       "node_type": "TASK",
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
@@ -163,7 +148,7 @@
     {
       "node_key": "completed",
       "display_name": "知识策展闭环完成",
-      "order_index": 7,
+      "order_index": 6,
       "node_type": "TERMINAL",
       "assignee_ref_type": null,
       "fixed_principal_id": null,
@@ -177,7 +162,7 @@
     {
       "node_key": "quarantined",
       "display_name": "红灯异常隔离",
-      "order_index": 8,
+      "order_index": 7,
       "node_type": "TERMINAL",
       "assignee_ref_type": null,
       "fixed_principal_id": null,
@@ -191,7 +176,7 @@
     {
       "node_key": "human_required",
       "display_name": "协助超时转人工介入",
-      "order_index": 9,
+      "order_index": 8,
       "node_type": "TERMINAL",
       "assignee_ref_type": null,
       "fixed_principal_id": null,
@@ -257,9 +242,9 @@
     },
     {
       "transition_key": "qa_passed",
-      "display_name": "核验完成进入风险分流",
+      "display_name": "核验通过进入本机预编与分流",
       "source_node_key": "independent_qa_review",
-      "target_node_key": "risk_triage_route",
+      "target_node_key": "auto_compile_local",
       "transition_effect": "ADVANCE",
       "submission_schema": {
         "type": "object",
@@ -306,42 +291,10 @@
       "metadata": {}
     },
     {
-      "transition_key": "route_green_auto",
-      "display_name": "绿灯走本机自动预编",
-      "source_node_key": "risk_triage_route",
-      "target_node_key": "auto_compile_local",
-      "transition_effect": "ADVANCE",
-      "submission_schema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["triage_reason"],
-        "properties": {
-          "triage_reason": { "type": "string", "minLength": 1 }
-        }
-      },
-      "metadata": {}
-    },
-    {
-      "transition_key": "route_yellow_batch",
-      "display_name": "黄灯攒入每周批量审批",
-      "source_node_key": "risk_triage_route",
-      "target_node_key": "weekly_human_batch_gate",
-      "transition_effect": "ADVANCE",
-      "submission_schema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["triage_reason"],
-        "properties": {
-          "triage_reason": { "type": "string", "minLength": 1 }
-        }
-      },
-      "metadata": {}
-    },
-    {
-      "transition_key": "route_red_quarantine",
-      "display_name": "红灯直接隔离",
-      "source_node_key": "risk_triage_route",
-      "target_node_key": "quarantined",
+      "transition_key": "sla_escalate",
+      "display_name": "协助超时自动升级人工",
+      "source_node_key": "independent_qa_review",
+      "target_node_key": "human_required",
       "transition_effect": "TERMINATE",
       "submission_schema": {
         "type": "object",
@@ -354,17 +307,51 @@
       "metadata": {}
     },
     {
-      "transition_key": "local_compiled",
-      "display_name": "本机预编完成检测教材门槛",
+      "transition_key": "green_local_completed",
+      "display_name": "绿灯仅本机预编静默完结",
       "source_node_key": "auto_compile_local",
-      "target_node_key": "check_tutorial_readiness",
+      "target_node_key": "completed",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["wiki_preview_path", "tutorial_ready"],
+        "properties": {
+          "wiki_preview_path": { "type": "string", "minLength": 1 },
+          "tutorial_ready": { "type": "boolean" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "queue_weekly_human_batch",
+      "display_name": "黄灯或申请公开攒入每周批审",
+      "source_node_key": "auto_compile_local",
+      "target_node_key": "weekly_human_batch_gate",
       "transition_effect": "ADVANCE",
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["wiki_preview_path"],
+        "required": ["wiki_preview_path", "triage_reason"],
         "properties": {
-          "wiki_preview_path": { "type": "string", "minLength": 1 }
+          "wiki_preview_path": { "type": "string", "minLength": 1 },
+          "triage_reason": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "compile_red_quarantine",
+      "display_name": "预编阶段发现异常红灯隔离",
+      "source_node_key": "auto_compile_local",
+      "target_node_key": "quarantined",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": {
+          "reason": { "type": "string", "minLength": 1 }
         }
       },
       "metadata": {}
@@ -403,6 +390,22 @@
       "metadata": {}
     },
     {
+      "transition_key": "batch_quarantine",
+      "display_name": "审批驳回隔离",
+      "source_node_key": "weekly_human_batch_gate",
+      "target_node_key": "quarantined",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": {
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
       "transition_key": "curation_completed",
       "display_name": "完成策展与教材门槛检查",
       "source_node_key": "check_tutorial_readiness",
@@ -415,22 +418,6 @@
         "properties": {
           "tutorial_ready": { "type": "boolean" },
           "topic_source_count": { "type": "integer", "minimum": 1 }
-        }
-      },
-      "metadata": {}
-    },
-    {
-      "transition_key": "sla_escalate",
-      "display_name": "协助超时自动升级人工",
-      "source_node_key": "independent_qa_review",
-      "target_node_key": "human_required",
-      "transition_effect": "TERMINATE",
-      "submission_schema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["reason"],
-        "properties": {
-          "reason": { "type": "string", "minLength": 1 }
         }
       },
       "metadata": {}

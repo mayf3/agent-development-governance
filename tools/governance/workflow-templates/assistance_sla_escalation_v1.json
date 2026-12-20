@@ -1,13 +1,14 @@
 {
   "definition_key": "assistance_sla_escalation_v1",
   "display_name": "协助单 SLA 超时升级流 v1",
-  "description": "归属 HR 治理域的跨领域防连环卡死兜底流程：监控所有 OPEN 状态协助单，若超出独立 SLA 上限仍无解锁者回应，强制升级至个人工作台人类队列，杜绝元流程饥饿。",
+  "description": "归属 HR 治理域的跨领域平台级兜底巡检流程（各业务 Domain 保持轻薄、仅做权限与归属隔离）：统一监控所有 OPEN 状态协助单，已解决直接结束，未解决经一次温和催办（若已超时则直接穿透）后强制升级至个人工作台人类队列，杜绝元流程饥饿。",
   "recommended_domain": "hr-governance",
   "semantic_model_version": 3,
   "json_schema_dialect": "https://json-schema.org/draft/2020-12",
   "validator_version": "2020-12",
   "metadata": {
     "tier": "L2_liveness_watchdog",
+    "scope": "platform_cross_domain",
     "default_sla_hours": 4,
     "lean_proof_ref": "formal/GovernanceClosureAndSoD.lean"
   },
@@ -31,20 +32,20 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "调用只读接口确认协助单当前状态。已解决则直接关闭；未超 SLA 则发送一次温和催办；已超 SLA 立即进入强制升级人类节点。",
-      "primary_advance_transition_key": "escalate_to_human",
+      "instructions": "调用只读接口确认协助单当前状态：若已解决则直接走 TERMINATE 结束；若仍未解决则推进至催办/超时判别节点（携带是否已超 SLA 标记）。",
+      "primary_advance_transition_key": "proceed_to_nudge_or_escalate",
       "metadata": { "role_slot": "hr_watchdog", "preferred_agent": "agt_hr-agent" }
     },
     {
       "node_key": "gentle_nudge",
-      "display_name": "未超时催办解锁者",
+      "display_name": "催办解锁者或超时穿透升级",
       "order_index": 1,
       "node_type": "TASK",
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "向目标 resolver 发送一次唤醒提醒，严禁代其他 assignee 提交业务 transition。下一轮巡检继续核查是否超时。",
-      "primary_advance_transition_key": "nudge_resolved",
+      "instructions": "若未超 SLA，向目标 resolver 发送一次唤醒提醒（严禁代其他 assignee 提交业务 transition）；若催办后对方已解决则走 TERMINATE 结束；若已超 SLA 或催办后仍无回应，立即推进至强制升级人类节点。",
+      "primary_advance_transition_key": "escalate_to_human",
       "metadata": { "role_slot": "hr_watchdog", "preferred_agent": "agt_hr-agent" }
     },
     {
@@ -90,7 +91,7 @@
       "display_name": "对方已回应直接结束",
       "source_node_key": "check_sla_status",
       "target_node_key": "completed",
-      "transition_effect": "ADVANCE",
+      "transition_effect": "TERMINATE",
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
@@ -100,23 +101,40 @@
       "metadata": {}
     },
     {
-      "transition_key": "send_nudge",
-      "display_name": "未超时进入催办",
+      "transition_key": "proceed_to_nudge_or_escalate",
+      "display_name": "仍未解决进入催办与超时判别",
       "source_node_key": "check_sla_status",
       "target_node_key": "gentle_nudge",
       "transition_effect": "ADVANCE",
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["remaining_hours"],
-        "properties": { "remaining_hours": { "type": "number", "minimum": 0 } }
+        "required": ["remaining_hours", "sla_breached"],
+        "properties": {
+          "remaining_hours": { "type": "number", "minimum": 0 },
+          "sla_breached": { "type": "boolean" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "nudge_resolved",
+      "display_name": "催办后对方已解决",
+      "source_node_key": "gentle_nudge",
+      "target_node_key": "completed",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["resolution_note"],
+        "properties": { "resolution_note": { "type": "string", "minLength": 1 } }
       },
       "metadata": {}
     },
     {
       "transition_key": "escalate_to_human",
-      "display_name": "已超时强制升级人类",
-      "source_node_key": "check_sla_status",
+      "display_name": "已超时或催办无回应强制升级人类",
+      "source_node_key": "gentle_nudge",
       "target_node_key": "human_escalation_gate",
       "transition_effect": "ADVANCE",
       "submission_schema": {
@@ -127,34 +145,6 @@
           "elapsed_hours": { "type": "number", "minimum": 0 },
           "reason": { "type": "string", "minLength": 1 }
         }
-      },
-      "metadata": {}
-    },
-    {
-      "transition_key": "nudge_resolved",
-      "display_name": "催办后对方已解决",
-      "source_node_key": "gentle_nudge",
-      "target_node_key": "completed",
-      "transition_effect": "ADVANCE",
-      "submission_schema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["resolution_note"],
-        "properties": { "resolution_note": { "type": "string", "minLength": 1 } }
-      },
-      "metadata": {}
-    },
-    {
-      "transition_key": "nudge_timeout_escalate",
-      "display_name": "催办后仍超时升级人类",
-      "source_node_key": "gentle_nudge",
-      "target_node_key": "human_escalation_gate",
-      "transition_effect": "ADVANCE",
-      "submission_schema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["reason"],
-        "properties": { "reason": { "type": "string", "minLength": 1 } }
       },
       "metadata": {}
     },
