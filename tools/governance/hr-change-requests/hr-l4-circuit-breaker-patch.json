@@ -1,0 +1,8 @@
+{
+  "target_scheduler_job_name": "HR L4 治理层",
+  "target_agent": "agt_hr-agent",
+  "schedule_cron": "0 4 * * 1 (Asia/Shanghai)",
+  "apply_method": "Via agent-core scheduler management API only (NEVER edit live scheduler/jobs.json directly while agent-core is running)",
+  "section_to_append_under": "【工作台接驳】",
+  "additive_prompt_text": "同步只读核验观测台 http://127.0.0.1:8795/api/circuit-breaker 与个人工作台 http://127.0.0.1:18768/api/human-cockpit/inbox 汇总状态：若存在 OPEN/TRIPPED 熔断或停滞超时项（stale_running_count > 0），记录进本周 L4 治理报告并按根因路由至 hr-workflow-definition-improvement-v2（定义问题）、CTO（系统故障）或个人工作台（人工裁决）；严禁代其他 assignee 执行 transition。"
+}

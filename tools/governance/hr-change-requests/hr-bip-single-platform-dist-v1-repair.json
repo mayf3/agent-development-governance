@@ -1,0 +1,27 @@
+{
+  "workflow_definition_key": "hr_bip_definition_repair_v1",
+  "idempotency_key": "hr-bip-repair-single-platform-dist-v1-18770-20261220",
+  "target_workflow_definition_key": "single_platform_dist_v1",
+  "current_version": "v7",
+  "target_version": "v8",
+  "summary": "为 single_platform_dist_v1 补齐 18770 发布台建包条件、端点路由与 409 人工门禁收敛动作",
+  "reason": "2026-12-20 治理审计确认 single_platform_dist_v1 v7 虽有 waiting_authorization 人工门禁，但缺少 18770 发布台建包前置条件、接口路由说明（build-article / build-video / build）及 409 APPROVAL_REQUIRED 终止等待规则，导致运行时指令与工作流定义存在脱节。",
+  "required_definition_changes": [
+    {
+      "area": "package_build_gate",
+      "spec": "在进入 waiting_authorization 前增加 18770 建包与校验前置条件：文章类调用 POST http://127.0.0.1:18770/api/releases/build-article、视频类调用 /build-video、通用/播客调用 /build，并通过 POST http://127.0.0.1:18770/api/releases/validate 校验返回 PACKAGED。"
+    },
+    {
+      "area": "http_409_terminal_wait",
+      "spec": "明确若下游返回 409 APPROVAL_REQUIRED，节点不得重试或报障，必须直接落入 waiting_authorization 状态并将 release_id 投影至个人工作台（18768 /api/human-cockpit/inbox）等待人工确认。"
+    },
+    {
+      "area": "secret_and_role_guard",
+      "spec": "执行说明中禁止 curl -v/--trace 及明文回显 X-Distribution-Token，且限定仅发布角色或显式授权节点可触发 18770 建包。"
+    },
+    {
+      "area": "lean_proof_admission",
+      "spec": "定义升级验收前须运行 python3 tools/governance/hr_governance_integration.py --check-proofs，确认 WorkflowSupervision.lean 与 WorkbenchFactoryAndLiveness.lean 保持 0 sorry / 0 custom axiom。"
+    }
+  ]
+}

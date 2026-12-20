@@ -21,6 +21,9 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         packet = json.loads(packet_path.read_text(encoding="utf-8"))
         errors = hgi.validate_role_upgrade_packet(packet, existing_agents_md_lines=120)
         self.assertEqual(errors, [])
+        self.assertTrue(packet.get("domainId"))
+        self.assertTrue(packet.get("definitionVersionId"))
+        self.assertTrue(packet["input"].get("targetPrincipalId"))
 
     def test_rejects_agents_md_line_cap_overflow(self):
         packet_path = (
@@ -81,7 +84,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
             ["WorkbenchFactoryAndLiveness.lean", "WorkflowSupervision.lean"],
         )
 
-    def test_dry_run_submission(self):
+    def test_dry_run_submission_matches_frozen_contract(self):
         packet_path = (
             REPO_ROOT
             / "tools"
@@ -92,8 +95,36 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         packet = json.loads(packet_path.read_text(encoding="utf-8"))
         out = hgi.submit_role_upgrade(packet, dry_run=True)
         self.assertEqual(out["mode"], "dry_run")
-        self.assertEqual(out["payload"]["definitionKey"], "agent-role-upgrade-v1")
-        self.assertEqual(out["payload"]["input"]["targetAgentId"], "agt_cto-agent")
+        payload = out["payload"]
+        self.assertEqual(
+            set(payload.keys()),
+            {"domainId", "definitionVersionId", "externalReference", "metadata", "contextPayload"},
+        )
+        self.assertEqual(payload["domainId"], packet["domainId"])
+        self.assertEqual(payload["definitionVersionId"], packet["definitionVersionId"])
+        self.assertEqual(payload["externalReference"], packet["idempotency_key"])
+        self.assertEqual(payload["contextPayload"]["targetAgentId"], "agt_cto-agent")
+        self.assertEqual(
+            payload["contextPayload"]["targetPrincipalId"],
+            packet["input"]["targetPrincipalId"],
+        )
+
+    def test_round2_hardening_and_repair_packets_exist_and_are_complete(self):
+        req_dir = REPO_ROOT / "tools" / "governance" / "hr-change-requests"
+
+        r2 = json.loads((req_dir / "hr-round2-agents-md-hardening-pack.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(r2["four_hardening_rules"]), 4)
+        self.assertEqual(len(r2["target_agents"]), 7)
+        self.assertEqual(r2["hygiene_cap"]["AGENTS.md_max_lines"], 150)
+
+        repair = json.loads((req_dir / "hr-bip-single-platform-dist-v1-repair.json").read_text(encoding="utf-8"))
+        self.assertEqual(repair["workflow_definition_key"], "hr_bip_definition_repair_v1")
+        self.assertEqual(repair["target_workflow_definition_key"], "single_platform_dist_v1")
+        self.assertGreaterEqual(len(repair["required_definition_changes"]), 4)
+
+        l4_patch = json.loads((req_dir / "hr-l4-circuit-breaker-patch.json").read_text(encoding="utf-8"))
+        self.assertEqual(l4_patch["target_scheduler_job_name"], "HR L4 治理层")
+        self.assertIn("/api/circuit-breaker", l4_patch["additive_prompt_text"])
 
 
 if __name__ == "__main__":

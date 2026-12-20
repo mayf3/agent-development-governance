@@ -1,0 +1,90 @@
+{
+  "pack_id": "hr-round2-agents-md-hardening-20261220",
+  "workflow_definition_key": "agent-role-upgrade-v1",
+  "domainId": "cdb96dbf-8560-461a-a769-7afb8e438628",
+  "definitionVersionId": "127e0560-0a76-4c6e-9288-7adb00af6ac6",
+  "source_review": "/Users/yanfenma/workspace/project/artifacts/governance-20261220-agents-md/independent-review-gemini.md",
+  "canonical_skill_ref": "openclaw-skills/skills/workbench-ops/SKILL.md (main)",
+  "hygiene_cap": {
+    "AGENTS.md_max_lines": 150,
+    "forbid_hardcoded_skill_sha": [
+      "ac4372d"
+    ]
+  },
+  "four_hardening_rules": [
+    {
+      "id": "R1_TOKEN_OPERATIONAL_ANTI_LEAK",
+      "rule": "严禁 curl -v / --trace 及 cat/echo 打印 token 到 stdout/stderr 或报错日志；仅允许运行时静默注入请求头。"
+    },
+    {
+      "id": "R2_PUBLISH_ENDPOINT_ROUTING_AND_FULL_URL",
+      "rule": "明确 18770 路由：文章走 POST http://127.0.0.1:18770/api/releases/build-article，视频走 /build-video，通用/播客走 /build；validate 写全 http://127.0.0.1:18770/api/releases/validate。"
+    },
+    {
+      "id": "R3_HTTP_409_TERMINAL_HUMAN_WAIT",
+      "rule": "收到 409 APPROVAL_REQUIRED 属于正常人工审批门禁，必须立即终止发布动作并转个人工作台（18768）等待人类确认，严禁自动重试或绕过。"
+    },
+    {
+      "id": "R4_ROLE_SCOPE_GUARD_AND_NO_PINNED_SHA",
+      "rule": "审稿/随想等非发布角色仅在显式授予发布职责时方可调用 18770 建包；统一引用 openclaw-skills main 分支的 skills/workbench-ops/SKILL.md，移除硬编码 ac4372d。"
+    }
+  ],
+  "target_agents": [
+    {
+      "targetAgentId": "agt_blog-agent",
+      "role_class": "content_author",
+      "current_lines": 101,
+      "changeType": "redefine",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "移除 ac4372d 硬编码，改指向 openclaw-skills main 的 skills/workbench-ops/SKILL.md（v2.1）；补充 R1/R2/R3 三条精简约束，总行数保持 <= 150。"
+    },
+    {
+      "targetAgentId": "agt_build-in-public-agent",
+      "role_class": "publisher",
+      "current_lines": 128,
+      "changeType": "redefine",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "移除 ac4372d 硬编码，改指向 workbench-ops/SKILL.md（main）；补齐 R1/R2/R3 操作约束，总行数保持 <= 150。"
+    },
+    {
+      "targetAgentId": "agt_daily-thought-agent",
+      "role_class": "non_publisher_thought",
+      "current_lines": 36,
+      "changeType": "redefine",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "移除 ac4372d 硬编码；明确仅在显式获授发布职责时方可调用 18770 建包（R4），其余细则引用 workbench-ops/SKILL.md（main），总行数保持 <= 150。"
+    },
+    {
+      "targetAgentId": "agt_article-publisher-agent",
+      "role_class": "publisher",
+      "current_lines": 107,
+      "changeType": "redefine",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "移除 ac4372d 硬编码；补齐 R1/R2（文章走 build-article、全路径 validate）/R3（409 立即停并转人工），总行数保持 <= 150。"
+    },
+    {
+      "targetAgentId": "agt_writing-style-analyst-agent",
+      "role_class": "non_publisher_reviewer",
+      "current_lines": 134,
+      "changeType": "redefine",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "移除 ac4372d 硬编码；明确审稿角色默认禁止越权调用 18770 建包（R4），细则指向 workbench-ops/SKILL.md（main），总行数保持 <= 150。"
+    },
+    {
+      "targetAgentId": "agt_content-ops-agent",
+      "role_class": "content_ops",
+      "current_lines": 124,
+      "changeType": "redefine",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "待 7e17a5f2 闭环后执行：移除 ac4372d 硬编码；补齐 R1/R2/R3 精简约束并指向 workbench-ops/SKILL.md（main），总行数保持 <= 150。"
+    },
+    {
+      "targetAgentId": "agt_podcast-producer-agent",
+      "role_class": "publisher",
+      "current_lines": 144,
+      "changeType": "redefine",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "当前 144 行仅余 6 行：将冗长 18770 细则收口为指向 openclaw-skills main 的 workbench-ops/SKILL.md（v2.1，含 build/build-article 路由与 R1-R3），同时把行数压回 <= 140。"
+    }
+  ]
+}
