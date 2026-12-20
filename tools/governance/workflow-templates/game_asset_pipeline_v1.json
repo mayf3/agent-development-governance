@@ -1,0 +1,191 @@
+{
+  "definition_key": "game_asset_pipeline_v1",
+  "display_name": "游戏素材生产与版权质检流 v1",
+  "description": "配合 game-workbench 与 pixel-game-lab 的游戏素材生产线：素材规格单 -> 生成/绘制与规范切图 -> 独立版权与画风一致性 QA（严守 SoD） -> Godot 导入冒烟与入库登记，确保素材不乱、风格统一、版权干净。",
+  "recommended_domain": "game-dev",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L1_game_assets",
+    "target_workbench": "game-workbench",
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["game_project", "asset_type", "style_guide_ref", "license_policy"],
+    "properties": {
+      "game_project": { "type": "string", "minLength": 1 },
+      "asset_type": { "type": "string", "enum": ["sprite_sheet", "tileset", "ui_icon", "bgm", "sfx"] },
+      "style_guide_ref": { "type": "string", "minLength": 1 },
+      "license_policy": { "type": "string", "enum": ["original_generated", "cc0", "cc_by_attributed"] }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "asset_brief",
+      "display_name": "确认素材规格与像素/采样参数",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "明确分辨率、网格像素尺寸（如 16x16 / 32x32）、调色板约束或音频采样率与循环点要求。",
+      "primary_advance_transition_key": "brief_ready",
+      "metadata": { "role_slot": "designer", "preferred_agent": "agt_game-designer" }
+    },
+    {
+      "node_key": "produce_asset",
+      "display_name": "生成或制作素材并按目录规范导出",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "产出原始文件与透明底切图/无爆音音频，附带来源与版权声明元数据。",
+      "primary_advance_transition_key": "asset_produced",
+      "metadata": { "role_slot": "artist", "preferred_agent": "agt_game-asset-agent" }
+    },
+    {
+      "node_key": "license_and_style_qa",
+      "display_name": "独立画风一致性与版权核验",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "严守职责分离（核验者不得与制作者相同）。检查画风是否贴合项目调色板、透明通道/帧对齐是否无锯齿、版权来源是否清晰可商用。",
+      "primary_advance_transition_key": "qa_approved",
+      "metadata": { "role_slot": "reviewer", "preferred_agent": "agt_qa-reviewer", "sod_must_differ_from": "produce_asset" }
+    },
+    {
+      "node_key": "godot_import_smoke",
+      "display_name": "Godot 导入冒烟与素材库登记",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "在 pixel-game-lab 跑一次导入校验，确认无加载报错后登记到 game-workbench 素材清单。",
+      "primary_advance_transition_key": "asset_registered",
+      "metadata": { "role_slot": "builder", "preferred_agent": "agt_game-dev-agent" }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "素材已质检入库可用",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    },
+    {
+      "node_key": "rejected_license_risk",
+      "display_name": "版权不清直接驳回",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "rejected" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "brief_ready",
+      "display_name": "规格确认进入制作",
+      "source_node_key": "asset_brief",
+      "target_node_key": "produce_asset",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["spec_summary"],
+        "properties": { "spec_summary": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "asset_produced",
+      "display_name": "提交独立画风与版权核验",
+      "source_node_key": "produce_asset",
+      "target_node_key": "license_and_style_qa",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["asset_paths", "license_source"],
+        "properties": {
+          "asset_paths": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "license_source": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "qa_approved",
+      "display_name": "质检通过进入 Godot 导入冒烟",
+      "source_node_key": "license_and_style_qa",
+      "target_node_key": "godot_import_smoke",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reviewer_id", "style_match"],
+        "properties": {
+          "reviewer_id": { "type": "string", "minLength": 1 },
+          "style_match": { "type": "boolean" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "qa_return_rework",
+      "display_name": "画风或切图不达标退回重做",
+      "source_node_key": "license_and_style_qa",
+      "target_node_key": "produce_asset",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["feedback"],
+        "properties": { "feedback": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "qa_reject_license",
+      "display_name": "版权风险直接驳回",
+      "source_node_key": "license_and_style_qa",
+      "target_node_key": "rejected_license_risk",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": { "reason": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "asset_registered",
+      "display_name": "导入无报错完成入库",
+      "source_node_key": "godot_import_smoke",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["manifest_entry_id"],
+        "properties": { "manifest_entry_id": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    }
+  ]
+}

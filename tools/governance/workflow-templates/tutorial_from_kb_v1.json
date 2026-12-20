@@ -1,0 +1,228 @@
+{
+  "definition_key": "tutorial_from_kb_v1",
+  "display_name": "知识库转实战教材与多端分发流 v1",
+  "description": "把 knowledgeOS 里已达标（>=3 份不同日期实证 + 可验证脚本/证明）的主题沉淀为结构化实战教材：门槛核验 -> 章节大纲 -> 引用溯源成稿 -> 独立事实与代码核验（严守 SoD） -> 打包至 18770 等待人工放行（绝不绕过 409 门禁）。",
+  "recommended_domain": "knowledge-os",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L2_tutorial_production",
+    "canonical_kb": "knowledgeOS",
+    "canonical_vault_path": "/Users/yanfenma/workspace/project/knowledge-vault",
+    "min_distinct_date_sources": 3,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["topic_slug", "target_audience", "source_card_ids", "output_format"],
+    "properties": {
+      "topic_slug": { "type": "string", "minLength": 1 },
+      "target_audience": { "type": "string", "minLength": 1 },
+      "source_card_ids": { "type": "array", "items": { "type": "string" }, "minItems": 3 },
+      "output_format": { "type": "string", "enum": ["markdown_series", "handbook_pdf", "course_module"] }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "verify_kb_readiness",
+      "display_name": "核验知识库教材准入门槛",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "显式读取 /Users/yanfenma/workspace/project/knowledge-vault/02-Knowledge，核实所列条目均已过审（agent_qa_verified 或 human_verified），具备至少 3 份不同日期的实证原件与可运行验证脚本，严禁无出处凭空编造教材。",
+      "primary_advance_transition_key": "readiness_confirmed",
+      "metadata": { "role_slot": "curator", "preferred_agent": "agt_knowledge-curator-agent" }
+    },
+    {
+      "node_key": "draft_outline",
+      "display_name": "生成实战教材大纲",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "基于已审核条目规划清晰的学习路径、每章实操实验与对应 knowledgeOS 条目编号映射表。",
+      "primary_advance_transition_key": "outline_ready",
+      "metadata": { "role_slot": "author", "preferred_agent": "agt_course-community-agent" }
+    },
+    {
+      "node_key": "write_grounded_chapters",
+      "display_name": "带出处溯源撰写正文与实操步骤",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "逐章撰写教材内容，每个关键论点与命令示例都必须挂载 knowledgeOS 条目 ID 与实测结果，脱敏清除所有私钥与内部单号。",
+      "primary_advance_transition_key": "draft_ready",
+      "metadata": { "role_slot": "author", "preferred_agent": "agt_course-community-agent" }
+    },
+    {
+      "node_key": "independent_fact_check",
+      "display_name": "独立 QA 事实与可复现性核验",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "严守职责分离（核验者不得与作者相同）。核对所有引用出处、命令可复现性与脱敏清洁度；不达标则退回重写。",
+      "primary_advance_transition_key": "fact_check_passed",
+      "metadata": { "role_slot": "reviewer", "preferred_agent": "agt_qa-reviewer", "sod_must_differ_from": "write_grounded_chapters" }
+    },
+    {
+      "node_key": "package_for_publish_gate",
+      "display_name": "打包送 18770 等待人工放行",
+      "order_index": 4,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "将核验通过的教材打包送入 18770 发布台并保持在待审批态（409 APPROVAL_REQUIRED），由本人在 18768/18770 决定是否公开发布或先留作内部参考。",
+      "primary_advance_transition_key": "packaged_for_owner",
+      "metadata": { "human_gate": true, "role_slot": "owner", "publish_gate_port": 18770 }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "教材成稿并完成放行交接",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    },
+    {
+      "node_key": "deferred_insufficient_evidence",
+      "display_name": "证据不足暂缓出教材",
+      "order_index": 6,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "deferred" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "readiness_confirmed",
+      "display_name": "实证齐全进入大纲设计",
+      "source_node_key": "verify_kb_readiness",
+      "target_node_key": "draft_outline",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verified_card_count", "distinct_dates"],
+        "properties": {
+          "verified_card_count": { "type": "integer", "minimum": 3 },
+          "distinct_dates": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "readiness_not_met",
+      "display_name": "素材不足暂缓立项",
+      "source_node_key": "verify_kb_readiness",
+      "target_node_key": "deferred_insufficient_evidence",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["missing_items"],
+        "properties": { "missing_items": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "outline_ready",
+      "display_name": "大纲就绪进入正文撰写",
+      "source_node_key": "draft_outline",
+      "target_node_key": "write_grounded_chapters",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["chapter_count", "outline_path"],
+        "properties": {
+          "chapter_count": { "type": "integer", "minimum": 1 },
+          "outline_path": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "draft_ready",
+      "display_name": "成稿提交独立 QA 核验",
+      "source_node_key": "write_grounded_chapters",
+      "target_node_key": "independent_fact_check",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["draft_path", "cited_card_ids"],
+        "properties": {
+          "draft_path": { "type": "string", "minLength": 1 },
+          "cited_card_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "fact_check_passed",
+      "display_name": "事实核验通过送打包待审",
+      "source_node_key": "independent_fact_check",
+      "target_node_key": "package_for_publish_gate",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reviewer_id", "secret_scan_clean"],
+        "properties": {
+          "reviewer_id": { "type": "string", "minLength": 1 },
+          "secret_scan_clean": { "type": "boolean" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "fact_check_return",
+      "display_name": "出处有误退回重写",
+      "source_node_key": "independent_fact_check",
+      "target_node_key": "write_grounded_chapters",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["feedback"],
+        "properties": { "feedback": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "packaged_for_owner",
+      "display_name": "完成打包交接人工决策",
+      "source_node_key": "package_for_publish_gate",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifact_path", "publish_decision"],
+        "properties": {
+          "artifact_path": { "type": "string", "minLength": 1 },
+          "publish_decision": { "type": "string", "enum": ["approved_to_publish", "local_only_archived"] }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}

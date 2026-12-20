@@ -1,7 +1,7 @@
 {
   "definition_key": "knowledge_curation_v1",
   "display_name": "知识自动策展与两级审核流程 v1",
-  "description": "将工程实证、排障复盘与随想自动沉淀进 knowledgeOS 的多节点闭环流程：脱敏入库 -> 去重关联 -> 独立 QA 交叉核验（严守写者不自审） -> Agent 互审自动过审并编译本机 Wiki（标记 review_tier=agent_qa_verified, human_verified=false，仅限 --access local，平时零打扰） -> 仅当申请 --access public 或显式要求人类复核时进入人类确认节点（标记 review_tier=human_verified, human_verified=true，方便按状态随时筛选）。",
+  "description": "将工程实证、排障复盘与随想自动沉淀进 knowledgeOS 的多节点闭环流程：强制显式指定 --vault /Users/yanfenma/workspace/project/knowledge-vault 防串库；脱敏入库 -> 去重关联 -> 独立 QA 交叉核验（严守写者不自审） -> Agent 互审自动过审并 reindex（写入 review_tier=agent_qa_verified, human_verified=false，仅限 --access local，平时零打扰） -> 仅当申请 --access public 或显式要求人类复核时进入人类确认节点（写入 review_tier=human_verified, human_verified=true，方便按状态一键筛选）。",
   "recommended_domain": "knowledge-os",
   "semantic_model_version": 3,
   "json_schema_dialect": "https://json-schema.org/draft/2020-12",
@@ -9,6 +9,8 @@
   "metadata": {
     "tier": "L2_knowledge_automation",
     "canonical_kb": "knowledgeOS",
+    "canonical_vault_path": "/Users/yanfenma/workspace/project/knowledge-vault",
+    "canonical_state_path": "/Users/yanfenma/workspace/project/.knowledge-os-state",
     "review_tiers": ["agent_qa_verified", "human_verified"],
     "default_local_reviewer": "agt_qa-reviewer",
     "assistance_sla_hours": 4,
@@ -31,7 +33,7 @@
       },
       "domain": {
         "type": "string",
-        "enum": ["technology", "personal", "business", "game"]
+        "enum": ["technology", "research", "podcast", "education", "personal", "family", "diy"]
       },
       "requested_access": {
         "type": "string",
@@ -58,7 +60,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "脱敏去除密钥、令牌、私密路径与内部单号，确认无明文凭证后调用 knowledge-os ingest（默认强制 --access local）生成待审候选。",
+      "instructions": "脱敏去除密钥、令牌、私密路径与内部单号，确认无明文凭证后，显式传入 --vault /Users/yanfenma/workspace/project/knowledge-vault --state /Users/yanfenma/workspace/project/.knowledge-os-state 执行 knowledge-os ingest（默认强制 --access local）生成待审候选，严禁省略 --vault 误写默认库。",
       "primary_advance_transition_key": "ingested",
       "metadata": {
         "role_slot": "curator",
@@ -74,7 +76,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "对照 knowledgeOS 现有 09-Wiki 条目执行去重、归类主题标签、建立来源引用关系，并显式标出与旧知识潜在冲突之处。",
+      "instructions": "对照指定 Vault 现有 02-Knowledge 条目执行去重、归类主题标签、建立来源引用关系，并显式标出与旧知识潜在冲突之处。",
       "primary_advance_transition_key": "curated",
       "metadata": {
         "role_slot": "curator",
@@ -101,13 +103,13 @@
     },
     {
       "node_key": "auto_approve_and_compile_local",
-      "display_name": "Agent 互审自动过审与本机编译",
+      "display_name": "Agent 互审自动过审与本机索引重建",
       "order_index": 3,
       "node_type": "TASK",
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "仅限 --access local：由独立 QA 角色执行 knowledge-os approve --reviewer agt_qa-reviewer 与 wiki sync，写入可筛选状态 review_tier=agent_qa_verified、human_verified=false（严禁擅自升为 public）。若仅需本机入库且未请求人类复核，直接走 TERMINATE 静默完结不打扰本人；若申请 --access public 或显式要求人类复核，推进至人类确认节点。",
+      "instructions": "仅限 --access local：显式传入 --vault /Users/yanfenma/workspace/project/knowledge-vault --state /Users/yanfenma/workspace/project/.knowledge-os-state，由独立 QA 角色执行 knowledge-os approve --reviewer agt_qa-reviewer --review-tier agent_qa_verified 并执行 reindex（如已启用 v2 则同步 wiki sync），写入可筛选字段 review_tier=agent_qa_verified、human_verified=false（严禁擅自升为 public）。若仅需本机入库且未请求人类复核，直接走 TERMINATE 静默完结不打扰本人；若申请 --access public 或显式要求人类复核，推进至人类确认节点。",
       "primary_advance_transition_key": "request_human_endorsement",
       "metadata": {
         "role_slot": "reviewer",
@@ -125,7 +127,7 @@
       "assignee_ref_type": "WORKFLOW_CREATOR",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "仅承接申请 --access public 或显式标记需要人类复核的高价值条目。确认后打上 review_tier=human_verified、human_verified=true 标签（便于后续一键筛选出人类也审核通过的条目），并按需开放 --access public。超过 72 小时未处理自动延期休眠，不标红催促。",
+      "instructions": "仅承接申请 --access public 或显式标记需要人类复核的高价值条目。确认后执行 --reviewer owner --review-tier human_verified，打上 review_tier=human_verified、human_verified=true 标签（便于随时一键筛选出人类也审核通过的条目），并执行 reindex。超过 72 小时未处理自动延期休眠，不标红催促。",
       "primary_advance_transition_key": "human_endorsed",
       "metadata": {
         "human_gate": true,
@@ -144,7 +146,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "检查当前主题是否已满足教材准入门槛（至少 3 份不同日期的已审核实证原件 + 1 份可运行校验脚本或 Lean 4 证明，并区分 agent_qa_verified 与 human_verified 数量）。达标则在周报标记 tutorial_ready。",
+      "instructions": "检查当前主题是否已满足教材准入门槛（至少 3 份不同日期的已审核实证原件 + 1 份可运行校验脚本或 Lean 4 证明，并区分 agent_qa_verified 与 human_verified 数量）。达标则在周报标记 tutorial_ready 并可触发 tutorial_from_kb_v1。",
       "primary_advance_transition_key": "curation_completed",
       "metadata": {
         "role_slot": "curator",
@@ -250,7 +252,7 @@
     },
     {
       "transition_key": "qa_passed",
-      "display_name": "核验通过进入自动过审与本机编译",
+      "display_name": "核验通过进入自动过审与本机索引重建",
       "source_node_key": "independent_qa_review",
       "target_node_key": "auto_approve_and_compile_local",
       "transition_effect": "ADVANCE",
@@ -323,12 +325,12 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["approved_by", "review_tier", "human_verified", "wiki_synced"],
+        "required": ["approved_by", "review_tier", "human_verified", "reindexed"],
         "properties": {
           "approved_by": { "type": "string", "minLength": 1 },
           "review_tier": { "type": "string", "const": "agent_qa_verified" },
           "human_verified": { "type": "boolean", "const": false },
-          "wiki_synced": { "type": "boolean" }
+          "reindexed": { "type": "boolean" }
         }
       },
       "metadata": {}

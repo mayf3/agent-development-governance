@@ -1,0 +1,29 @@
+{
+  "request_id": "cto-wb-req-workflow-workbench-v1-20261221",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "shared_sdk": "packages/workbench-bridge/",
+  "workbench_name": "workflow-workbench",
+  "display_name": "工作流可视化与进度控制台（基于 wf-observer 8795 升级）",
+  "target_binding": "127.0.0.1",
+  "target_port": 8795,
+  "upgrade_existing_repo": "/Users/yanfenma/workspace/project/wf-observer",
+  "core_problem": "当前已有 10+ 条跨领域工作流模板在运行，但用户只能通过命令行快照或零散文字汇报了解进度，缺乏一个直观可视化面板来一眼看到所有工作流跑到了哪个节点、谁在卡住、哪些在等人类拍板、SLA 还剩多久。",
+  "mvp_scope": [
+    "在现有 wf-observer（127.0.0.1:8795，严格只读 PG + 强制脱敏）之上升级 UI，不另起重复烟囱。",
+    "工作流全局总览看板：按 Domain、状态（运行中 / 等人类确认 / 超时卡住 / 已完成）和模板类型筛选，展示每个实例的进度条与当前停留节点。",
+    "单实例可视化流程图与时间线：以节点连线图（高亮已完成 / 当前节点 / 退回回环 / 终态）+ 步骤耗时轴呈现每条流程的真实推进轨迹。",
+    "SLA 倒计时与熔断红黄绿灯面板：直接消费 /api/circuit-breaker 与协助单超时状态，标出即将超时的卡点。",
+    "人工门禁一键直达：对处于人类确认节点的实例，提供直达个人工作台（18768）对应待办卡片的只读跳转链接（保持观测台本身 100% 零写操作、不破坏只读安全边界）。",
+    "更新总门户（18900）workbench.manifest.json 并确保 LaunchAgent com.wf-observer.web 重启后立即可访问。"
+  ],
+  "mandatory_7_gates": [
+    "仅绑 127.0.0.1 本机回环地址，零公网暴露",
+    "保留 wf-observer 现有只读 PG 事务锁与 redactDeep 强制脱敏（写操作仅通过跳转个人工作台 18768 触发）",
+    "涉及对外发布或人工门禁的审批必须走个人工作台/发布台人工确认，观测台绝不绕过审批",
+    "所有查询接口与前端轮询严格幂等、无副作用",
+    "观测服务自身异常或拉取失败超限自动通过熔断信号上报个人工作台（18768）",
+    "跑通 wf-observer 既有 22+ 项测试、selftest 只读锁实证与共享底座验收",
+    "升级后保持既有 /api/runs、/api/timeline、/api/circuit-breaker 与 MCP 只读工具全部不回退"
+  ]
+}

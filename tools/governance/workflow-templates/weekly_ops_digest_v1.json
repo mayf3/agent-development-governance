@@ -1,0 +1,126 @@
+{
+  "definition_key": "weekly_ops_digest_v1",
+  "display_name": "每周全局复盘与知识/流程巡检流 v1",
+  "description": "由定时触发器每周自动启动的轻量全局巡检流：读取 wf-observer（8795）熔断与卡单指标 -> 统计 knowledgeOS 本周新增与达标可出教材主题 -> 生成一页纸周报投递至个人工作台（18768），72 小时未看自动休眠归档、绝不刷屏打扰。",
+  "recommended_domain": "hr-governance",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L1_weekly_digest",
+    "trigger_type": "periodic_weekly",
+    "auto_defer_hours": 72,
+    "lean_proof_ref": "formal/TriggerAndEventLiveness.lean"
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["week_label", "observer_base_url", "vault_path"],
+    "properties": {
+      "week_label": { "type": "string", "minLength": 1 },
+      "observer_base_url": { "type": "string", "minLength": 1 },
+      "vault_path": { "type": "string", "minLength": 1 }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "collect_observer_metrics",
+      "display_name": "拉取 wf-observer 运行与熔断指标",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "调用只读接口（/api/runs、/api/circuit-breaker、/api/t7）汇总本周完成单数、卡住超时单数与协助单 SLA 履约率。",
+      "primary_advance_transition_key": "observer_collected",
+      "metadata": { "role_slot": "ops", "preferred_agent": "agt_hr-agent" }
+    },
+    {
+      "node_key": "collect_kb_and_backlog",
+      "display_name": "统计知识库增量与探索积压",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "统计 /Users/yanfenma/workspace/project/knowledge-vault 本周 agent_qa_verified 与 human_verified 增量、达标可出教材（tutorial_ready）主题，以及待拍板探索卡片数量。",
+      "primary_advance_transition_key": "kb_collected",
+      "metadata": { "role_slot": "curator", "preferred_agent": "agt_knowledge-curator-agent" }
+    },
+    {
+      "node_key": "synthesize_and_deliver",
+      "display_name": "生成一页纸周报投递至 18768",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "用通俗易懂的一页纸格式汇总本周成果、最多 3 个最值得关注的卡点与下周建议，投递至个人工作台（18768），超时未看自动归档不标红。",
+      "primary_advance_transition_key": "digest_delivered",
+      "metadata": { "role_slot": "ops", "preferred_agent": "agt_hr-agent", "target_cockpit_port": 18768 }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "周报已生成并投递",
+      "order_index": 3,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "observer_collected",
+      "display_name": "流程指标采集完成",
+      "source_node_key": "collect_observer_metrics",
+      "target_node_key": "collect_kb_and_backlog",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["completed_runs", "stalled_runs"],
+        "properties": {
+          "completed_runs": { "type": "integer", "minimum": 0 },
+          "stalled_runs": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "kb_collected",
+      "display_name": "知识与积压统计完成",
+      "source_node_key": "collect_kb_and_backlog",
+      "target_node_key": "synthesize_and_deliver",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["new_agent_verified", "new_human_verified", "tutorial_ready_topics"],
+        "properties": {
+          "new_agent_verified": { "type": "integer", "minimum": 0 },
+          "new_human_verified": { "type": "integer", "minimum": 0 },
+          "tutorial_ready_topics": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "digest_delivered",
+      "display_name": "周报已投递个人工作台",
+      "source_node_key": "synthesize_and_deliver",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["digest_path"],
+        "properties": { "digest_path": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    }
+  ]
+}
