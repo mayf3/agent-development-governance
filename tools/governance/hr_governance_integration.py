@@ -5,9 +5,16 @@ Provides:
 1. Strict validation of `agent-role-upgrade-v1` change request packets, including
    HR L4's AGENTS.md hygiene cap (<= 150 lines total, compact reference snippet).
 2. Read-only HR L4 circuit-breaker inspection helper (against wf-observer).
-3. Lean 4 proof gate verification for `hr-workflow-definition-improvement-v2`.
-4. Safe, zero-secret CLI to dry-run or submit an `agent-role-upgrade-v1` packet
-   using environment-supplied SVC_WORKFLOW_BASE_URL and SVC_WORKFLOW_ACCESS_TOKEN.
+3. Lean 4 proof gate verification across all 3 formal proof modules:
+   - WorkflowSupervision.lean
+   - WorkbenchFactoryAndLiveness.lean
+   - GovernanceClosureAndSoD.lean
+4. Runtime checkers aligned with GovernanceClosureAndSoD.lean:
+   - Assistance-case SLA anti-starvation check
+   - Separation of duties & bounded (<= 1 hop) delegation check
+   - AGENTS.md compression semantic conservation check (<= 150 lines & 0 invariant loss)
+5. Safe, zero-secret CLI to dry-run or submit an `agent-role-upgrade-v1` packet
+   matching svc-workflow's frozen CreateWorkflowInstanceRequest contract.
 """
 
 from __future__ import annotations
@@ -34,6 +41,7 @@ ALLOWED_CHANGE_TYPES = frozenset({
 REQUIRED_INPUT_FIELDS = ("targetAgentId", "changeType", "changeSummary", "reason")
 HR_L4_AGENTS_MD_MAX_LINES = 150
 MAX_SNIPPET_LINES = 12
+MAX_DELEGATION_HOPS = 1
 
 
 def validate_role_upgrade_packet(
@@ -79,7 +87,6 @@ def validate_role_upgrade_packet(
         if not isinstance(details, str) or not details.strip():
             errors.append("input.changeDetails is required when AGENTS.md is affected")
         else:
-            # Count lines of the snippet after the first blank line (or total lines)
             parts = details.split("\n\n", 1)
             snippet = parts[1] if len(parts) == 2 else details
             snippet_lines = [ln for ln in snippet.splitlines() if ln.strip()]
@@ -119,11 +126,86 @@ def evaluate_circuit_breaker_snapshot(snapshot: dict[str, Any]) -> dict[str, Any
     }
 
 
+def check_assistance_sla(
+    elapsed_hours: float,
+    sla_hours: float = 4.0,
+    status: str = "OPEN",
+) -> dict[str, Any]:
+    """Runtime check matching GovernanceClosureAndSoD.assistance_case_bounded_wait."""
+    st = status.upper()
+    if sla_hours <= 0:
+        raise ValueError("sla_hours must be > 0")
+    if st in ("RESOLVED", "ESCALATED_TO_HUMAN", "HUMAN_REQUIRED"):
+        return {"status": st, "must_escalate_to_human": False, "remaining_hours": 0.0}
+    remaining = max(0.0, round(sla_hours - elapsed_hours, 2))
+    must_escalate = elapsed_hours >= sla_hours
+    return {
+        "status": "ESCALATED_TO_HUMAN" if must_escalate else "OPEN",
+        "must_escalate_to_human": must_escalate,
+        "remaining_hours": remaining,
+    }
+
+
+def check_separation_of_duties(
+    owner: str,
+    effective_author: str,
+    reviewer: str,
+    ticket_scope: str,
+    delegation: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Runtime check matching GovernanceClosureAndSoD.no_self_approval & delegation bounds."""
+    violations: list[str] = []
+    if not effective_author or not reviewer:
+        violations.append("effective_author and reviewer must both be disclosed")
+    elif effective_author == reviewer:
+        violations.append(f"self-approval forbidden: effective_author == reviewer ({effective_author})")
+
+    if effective_author != owner:
+        if not isinstance(delegation, dict):
+            violations.append("non-owner edit requires an explicit delegation grant")
+        else:
+            if not delegation.get("active", False):
+                violations.append("delegation grant is not active")
+            if delegation.get("delegator") != owner:
+                violations.append("delegation.delegator must match ticket owner")
+            if delegation.get("delegatee") != effective_author:
+                violations.append("delegation.delegatee must match effective_author")
+            if delegation.get("scope") != ticket_scope:
+                violations.append("delegation.scope does not match ticket_scope")
+            if int(delegation.get("hop_depth", 99)) > MAX_DELEGATION_HOPS:
+                violations.append(
+                    f"delegation hop_depth exceeds max non-transitive bound ({MAX_DELEGATION_HOPS})"
+                )
+
+    return {"admitted": len(violations) == 0, "violations": violations}
+
+
+def check_config_compression_conservation(
+    line_count: int,
+    local_rules: list[str],
+    shared_rules: list[str],
+    required_rules: list[str],
+    max_lines: int = HR_L4_AGENTS_MD_MAX_LINES,
+) -> dict[str, Any]:
+    """Runtime check matching GovernanceClosureAndSoD.compression_preserves_hygiene_and_invariants."""
+    effective = set(local_rules) | set(shared_rules)
+    missing = [r for r in required_rules if r not in effective]
+    within_lines = line_count <= max_lines
+    return {
+        "admitted": within_lines and len(missing) == 0,
+        "within_line_limit": within_lines,
+        "line_count": line_count,
+        "max_lines": max_lines,
+        "missing_required_rules": missing,
+    }
+
+
 def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
-    """Verify required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
+    """Verify all 3 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
     required_files = [
         repo_root / "formal" / "WorkflowSupervision.lean",
         repo_root / "formal" / "WorkbenchFactoryAndLiveness.lean",
+        repo_root / "formal" / "GovernanceClosureAndSoD.lean",
     ]
     findings: list[str] = []
     checked: list[str] = []
@@ -136,7 +218,6 @@ def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
             findings.append(f"Missing required Lean 4 proof file: {fp.name}")
             continue
         text = fp.read_text(encoding="utf-8")
-        # Strip block comments (/- ... -/) and line comments (-- ...) before checking
         no_comments = re.sub(r"/-.*?-/", "", text, flags=re.DOTALL)
         no_comments = re.sub(r"--.*", "", no_comments)
         if sorry_re.search(no_comments):
@@ -166,7 +247,9 @@ def submit_role_upgrade(packet: dict[str, Any], dry_run: bool = True) -> dict[st
 
     endpoint = f"{base_url}/internal/v1/workflow-instances"
     domain_id = str(packet.get("domainId") or os.environ.get("SVC_WORKFLOW_DOMAIN_ID", "")).strip()
-    version_id = str(packet.get("definitionVersionId") or os.environ.get("SVC_WORKFLOW_DEFINITION_VERSION_ID", "")).strip()
+    version_id = str(
+        packet.get("definitionVersionId") or os.environ.get("SVC_WORKFLOW_DEFINITION_VERSION_ID", "")
+    ).strip()
     if not domain_id or not version_id:
         raise RuntimeError(
             "packet must carry domainId and definitionVersionId (the frozen "
@@ -178,7 +261,10 @@ def submit_role_upgrade(packet: dict[str, Any], dry_run: bool = True) -> dict[st
         "domainId": domain_id,
         "definitionVersionId": version_id,
         "externalReference": packet["idempotency_key"],
-        "metadata": {"source": "hr_governance_integration", "workflowDefinitionKey": packet["workflow_definition_key"]},
+        "metadata": {
+            "source": "hr_governance_integration",
+            "workflowDefinitionKey": packet["workflow_definition_key"],
+        },
         "contextPayload": context_payload,
     }
 

@@ -7,6 +7,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "tools" / "governance"))
 
 import hr_governance_integration as hgi
+import verify_publish_18770_smoke as smoke
 
 
 class TestHrGovernanceIntegration(unittest.TestCase):
@@ -76,13 +77,86 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         self.assertEqual(tripped["tripped_keys"], ["wf-b"])
         self.assertEqual(tripped["stale_running_count"], 2)
 
-    def test_lean_proof_gate_passes_on_repo(self):
+    def test_lean_proof_gate_passes_on_all_three_modules(self):
         res = hgi.check_lean_proof_gate(REPO_ROOT)
         self.assertTrue(res["passed"], f"Unexpected findings: {res}")
         self.assertEqual(
             sorted(res["checked_files"]),
-            ["WorkbenchFactoryAndLiveness.lean", "WorkflowSupervision.lean"],
+            [
+                "GovernanceClosureAndSoD.lean",
+                "WorkbenchFactoryAndLiveness.lean",
+                "WorkflowSupervision.lean",
+            ],
         )
+
+    def test_assistance_sla_forces_human_escalation_on_timeout(self):
+        under = hgi.check_assistance_sla(elapsed_hours=2.5, sla_hours=4.0, status="OPEN")
+        self.assertFalse(under["must_escalate_to_human"])
+        self.assertEqual(under["status"], "OPEN")
+
+        breached = hgi.check_assistance_sla(elapsed_hours=5.8, sla_hours=4.0, status="OPEN")
+        self.assertTrue(breached["must_escalate_to_human"])
+        self.assertEqual(breached["status"], "ESCALATED_TO_HUMAN")
+
+    def test_separation_of_duties_and_bounded_delegation(self):
+        # Writer self-approval must be rejected
+        self_approve = hgi.check_separation_of_duties(
+            owner="agt_blog-agent",
+            effective_author="agt_blog-agent",
+            reviewer="agt_blog-agent",
+            ticket_scope="blog-agents-md",
+        )
+        self.assertFalse(self_approve["admitted"])
+
+        # Valid 1-hop delegation with independent reviewer must pass
+        valid_del = hgi.check_separation_of_duties(
+            owner="agt_blog-agent",
+            effective_author="agt_build-in-public-agent",
+            reviewer="agt_hr-agent",
+            ticket_scope="blog-agents-md",
+            delegation={
+                "active": True,
+                "delegator": "agt_blog-agent",
+                "delegatee": "agt_build-in-public-agent",
+                "scope": "blog-agents-md",
+                "hop_depth": 1,
+            },
+        )
+        self.assertTrue(valid_del["admitted"])
+
+        # Transitive 2-hop delegation must be rejected
+        hop2 = hgi.check_separation_of_duties(
+            owner="agt_blog-agent",
+            effective_author="agt_other",
+            reviewer="agt_hr-agent",
+            ticket_scope="blog-agents-md",
+            delegation={
+                "active": True,
+                "delegator": "agt_blog-agent",
+                "delegatee": "agt_other",
+                "scope": "blog-agents-md",
+                "hop_depth": 2,
+            },
+        )
+        self.assertFalse(hop2["admitted"])
+
+    def test_config_compression_semantic_conservation(self):
+        ok = hgi.check_config_compression_conservation(
+            line_count=138,
+            local_rules=["role_boundary", "skill_ref_main"],
+            shared_rules=["token_anti_leak", "endpoint_routing", "http_409_terminal_wait"],
+            required_rules=["role_boundary", "token_anti_leak", "http_409_terminal_wait"],
+        )
+        self.assertTrue(ok["admitted"])
+
+        dropped = hgi.check_config_compression_conservation(
+            line_count=36,
+            local_rules=["role_boundary"],
+            shared_rules=["token_anti_leak"],
+            required_rules=["role_boundary", "token_anti_leak", "http_409_terminal_wait"],
+        )
+        self.assertFalse(dropped["admitted"])
+        self.assertEqual(dropped["missing_required_rules"], ["http_409_terminal_wait"])
 
     def test_dry_run_submission_matches_frozen_contract(self):
         packet_path = (
@@ -109,7 +183,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
             packet["input"]["targetPrincipalId"],
         )
 
-    def test_round2_hardening_and_repair_packets_exist_and_are_complete(self):
+    def test_round2_hardening_repair_l4_and_smoke_self_test(self):
         req_dir = REPO_ROOT / "tools" / "governance" / "hr-change-requests"
 
         r2 = json.loads((req_dir / "hr-round2-agents-md-hardening-pack.json").read_text(encoding="utf-8"))
@@ -125,6 +199,9 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         l4_patch = json.loads((req_dir / "hr-l4-circuit-breaker-patch.json").read_text(encoding="utf-8"))
         self.assertEqual(l4_patch["target_scheduler_job_name"], "HR L4 治理层")
         self.assertIn("/api/circuit-breaker", l4_patch["additive_prompt_text"])
+
+        smoke_res = smoke.run_self_test()
+        self.assertEqual(smoke_res["self_test"], "PASS")
 
 
 if __name__ == "__main__":
