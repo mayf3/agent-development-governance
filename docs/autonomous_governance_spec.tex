@@ -1,0 +1,289 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{babel}
+\babelprovide[import, main]{chinese}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24, 78, 119}
+\definecolor{accent}{RGB}{30, 132, 127}
+\definecolor{warn}{RGB}{176, 58, 46}
+\definecolor{softbg}{RGB}{242, 246, 250}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=accent,
+  pdftitle={无人值守多智能体工作流自治理与自优化：数学建模、形式化证明与架构设计规范}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\headheight}{14pt}
+\sloppy
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}无人值守工作流自治理与自优化：数学建模与架构规范}
+\fancyhead[R]{\small\color{gray}v1.0 \quad 2026-12-20}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{assumption}{假设}[section]
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}{引理}[section]
+\newtheorem{corollary}{推论}[section]
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!8}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{\color{primary}#1：}\hspace{0.3em}#2\vspace{4pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{primary} 无人值守多智能体工作流自治理与自优化系统}\\[6pt]
+  {\large\color{accent} 数学建模、形式化证明与本地基础设施架构设计规范}\\[8pt]
+  {\small\color{gray} 适用对象：\texttt{svc-workflow} + \texttt{agent-core} + HR L0--L4 治理体系 + 本地工作台集群（18900 / 17231 / 18770 / 8776 / 8795）}\\
+  {\small\color{gray} 版本：v1.0（设计冻结评审稿） \quad 日期：2026-12-20（北京时间）}
+\end{center}
+
+\takeaway{核心设计原则}{在编写任何生产代码之前，先将“通过治理单与 Debug 单实现无人值守自我治理、自我优化”建模为\textbf{双时间尺度约束混合控制系统}，并在数学上严格证明四项核心性质：（1）硬安全不变性（零越权、零超行、零未经审批外发）；（2）底层故障隔离（零误治）；（3）基于良基词典序势函数的有限步终止与无自激振荡；（4）时间尺度分离下的无竞争收敛。}
+
+\section{问题背景与系统抽象}
+
+当前本地多智能体平台已完成底层工作台门户（\texttt{18900}，20/20 接入 \texttt{manifestSource}）、写作台（\texttt{17231}）、发布台（\texttt{18770}，含人工审批门禁）及 \texttt{openclaw-skills} 基础建设，但在 2026-12-20 实测中仍暴露出开环运行的五类典型问题：
+\begin{enumerate}
+  \item \textbf{反馈中枢离线}：\texttt{HR L2}（阻塞诊断）与 \texttt{HR L3}（修复执行）处于 \texttt{OFF} 状态，实例在 \texttt{outline\_review} 长时间停滞无法自动归因与立单；
+  \item \textbf{观测面盲区}：引擎侧仅感知节点状态机跃迁，未纳入工作台侧的业务 HTTP 错误（如 \texttt{18770} 出现的 \texttt{401}）与真实落盘计数；
+  \item \textbf{多源配置分裂（Split-Brain）}：工作流定义、定时任务 Prompt（如 16:00 旧播客任务）、真实工作区契约（\texttt{workspace-oc\_<hash>/AGENTS.md}）与 Skill 之间缺乏单一真相映射；
+  \item \textbf{验证算子缺位}：变更合入后缺乏机器可判定的 Canary 回归断言与自动回滚机制；
+  \item \textbf{底层依赖未联动熔断}：当上游模型代理（\texttt{127.0.0.1:12000}）瞬时不可达或凭据过期时，缺乏向治理层传递的熔断信号，易引发误判。
+\end{enumerate}
+
+为实现真正的\textbf{无人值守自我治理与持续优化}，系统必须同时满足：\textbf{能自动发现问题、能正确区分“治理单”与“Debug 单”、能安全实施最小可回滚变更、且在任何异常下绝不失控或无限振荡}。
+
+\section{双时间尺度混合动力系统建模}
+
+\begin{definition}[双时间尺度状态空间]
+将系统建模为耦合的离散时间混合动力系统 $\mathcal{S} = (\mathcal{X}, \Theta, \mathcal{U}, \mathcal{O}, \mathcal{D}, \mathcal{F}, \mathcal{C})$，包含快、慢两个时间尺度：
+\begin{itemize}
+  \item \textbf{快回路（业务执行态）} $x_t \in \mathcal{X}$（步长 $T_{\mathrm{fast}}$，分钟级）：
+  \begin{equation}
+    x_t = \big(I_t,\; \tau_t,\; A_t,\; E_t,\; W_t,\; H_t\big)
+  \end{equation}
+  其中 $I_t$ 为活跃实例节点分布；$\tau_t \in \mathbb{R}_{\ge 0}^{|I_t|}$ 为当前节点停留时长（aging）；$A_t$ 为开放协助单集合；$E_t \in \mathbb{N}^{m}$ 为各工作台滑窗 \texttt{4xx/5xx} 错误计数；$W_t \in \mathbb{N}^{p}$ 为各工作台真实落盘产出计数；$H_t \in \{0,1\}^{q}$ 为 L0 基础设施健康向量（涵盖 \texttt{svc-workflow}、\texttt{agent-core}、上游代理 \texttt{12000}、凭据 $\mathrm{TTL} > 48\mathrm{h}$）。
+  \item \textbf{慢回路（系统配置/策略态）} $\theta_k \in \Theta$（步长 $T_{\mathrm{slow}} \gg T_{\mathrm{fast}}$，治理周期级）：
+  \begin{equation}
+    \theta_k = \big(G_k,\; P_k,\; S_k,\; J_k\big)
+  \end{equation}
+  其中 $G_k$ 为已发布的 Workflow DAG 定义族；$P_k$ 为经 \texttt{primary-workspaces.json} 唯一解析的真实哈希工作区契约族（\texttt{workspace-oc\_<hash>/AGENTS.md} 等）；$S_k$ 为 \texttt{openclaw-skills} 技能集合；$J_k$ 为 \texttt{scheduler/jobs.json} 调度配置族。
+\end{itemize}
+\end{definition}
+
+\begin{definition}[单一真相投影（SSOT Projection）]
+定义一致性投影映射 $\Pi: \Theta \to \mathcal{M}_{\mathrm{SSOT}}$，将每条业务线 $b$ 唯一绑定为四元组：
+\begin{equation}
+  \Pi_b(\theta_k) = \big(\mathrm{def\_id}(b),\; \mathrm{job\_ids}(b),\; \{\mathrm{ws\_hash}(a)\}_{a \in \mathrm{Agents}(b)},\; \mathrm{workbenches}(b)\big).
+\end{equation}
+定义\textbf{配置漂移计数} $N_{\mathrm{drift}}(\theta_k) \in \mathbb{Z}_{\ge 0}$ 为 $\theta_k$ 中违背 $\Pi(\theta_k)$ 一致性约束的条目总数（包括旧端口残留、未绑定工作台、遗留旧版定时任务钉扎、或契约未引用必需 Skill）。
+\end{definition}
+
+\begin{definition}[硬安全不变量集合 $\mathcal{C}$]
+合法系统状态与变更必须满足以下四项硬约束，记合法域为 $\mathcal{C} \subset \Theta \times \mathcal{X}$：
+\begin{align}
+  \mathcal{I}_1\;\text{（域权限）}: &\quad \forall \Delta\theta,\; \mathrm{actor}(\Delta\theta) \in \mathrm{Owner}(\Delta\theta) \;\land\; \mathrm{CrossDomainTrans} = 0, \\
+  \mathcal{I}_2\;\text{（契约熵界）}: &\quad \forall a \in \mathcal{A},\; |P_k(a)_{\mathrm{AGENTS}}| \le 150,\; |P_k(a)_{\mathrm{MEM}}| \le 150,\; |P_k(a)_{\mathrm{SOUL}}| \le 80, \\
+  \mathcal{I}_3\;\text{（外发门禁）}: &\quad \forall r \in \mathrm{Releases},\; \mathrm{ExtPub}(r) = 1 \implies \mathrm{Gate}_{18770}(r) = \mathrm{APPROVED}, \\
+  \mathcal{I}_4\;\text{（可回滚）}: &\quad \mathrm{ValidDAG}(G_{k+1}) = \mathrm{true} \;\land\; \exists\,\mathrm{Snapshot}(\theta_k).
+\end{align}
+\end{definition}
+
+\begin{definition}[观测算子 $\mathcal{O}$ 与互斥归因路由 $\mathcal{D}$]
+观测算子 $\mathcal{O}(x_t, \theta_k) \to y_t$ 将引擎投影、工作台日志/库统计与 L0 告警聚合为标准化特征向量。归因路由函数 $\mathcal{D}: \mathcal{Y} \to \mathcal{R}$ 按严格优先级将异常映射到互斥类别：
+\begin{equation}
+  \mathcal{D}(y_t) = \begin{cases}
+    \mathrm{CIRCUIT\_OPEN}, & H_t \neq \mathbf{1}\;\text{（L0 底座或上游代理故障）}, \\
+    \mathrm{GOV\_TICKET}, & H_t = \mathbf{1} \land (\mathrm{Drift} \lor \mathrm{DefBug} \lor \mathrm{AuthGap}), \\
+    \mathrm{DEBUG\_TICKET}, & H_t = \mathbf{1} \land \mathrm{RuntimeOrCodeFault}, \\
+    \mathrm{HUMAN\_GATE}, & H_t = \mathbf{1} \land \mathrm{ValueOrExtApproval}, \\
+    \mathrm{NO\_OP}, & \text{otherwise.}
+  \end{cases}
+\end{equation}
+\end{definition}
+
+\section{门控更新律与形式化证明}
+
+\begin{definition}[离散 Lyapunov 失稳势函数]
+为量化系统的“失稳能量”（待治理熵），定义非负整数值势函数 $V: \mathcal{X} \times \Theta \to \mathbb{Z}_{\ge 0}$：
+\begin{equation}
+  V(x_t, \theta_k) = w_s N_{\mathrm{stall}}(x_t) + w_e N_{\mathrm{err}}(x_t) + w_d N_{\mathrm{drift}}(\theta_k) + w_g N_{\mathrm{unlanded}}(x_t),
+\end{equation}
+其中 $w_s, w_e, w_d, w_g \in \mathbb{Z}_{>0}$ 为固定正整数权重（默认取 $w_s=3, w_e=2, w_d=2, w_g=3$），分别对应停滞超阈实例数、工作台滑窗错误类数、SSOT 配置漂移数与预期落盘缺失数。当且仅当四项指标均为 $0$ 时，$V(x_t, \theta_k) = 0$（健康稳态）。
+\end{definition}
+
+\begin{definition}[信任域门控提交与根因熔断协议]
+设系统可识别的有限根因签名集合为 $\Sigma$（$|\Sigma| < \infty$，如 \texttt{auth\_401\_18770}、\texttt{stale\_port\_3100} 等）。为每个 $\sigma \in \Sigma$ 维护连续未降熵计数器 $c_k(\sigma) \in \{0, 1, \dots, K_{\max}\}$（取 $K_{\max} = 2$）。在第 $k$ 次治理或 Debug 动作针对活跃根因 $\sigma$（满足 $c_k(\sigma) < K_{\max}$）生成候选补丁 $\Delta\theta_k$ 时，执行以下原子门控律：
+\begin{enumerate}
+  \item \textbf{静态守卫}：校验 $\Phi_{\mathrm{static}}(\theta_k + \Delta\theta_k) \iff (\theta_k + \Delta\theta_k) \in \mathcal{C}$；
+  \item \textbf{Canary 动态验收}：在冷却窗口 $T_{\mathrm{cool}}$ 内采样至少 $N_{\min} \ge 1$ 次真实业务执行，校验 $\Phi_{\mathrm{canary}}$ 并计算提交后势能 $V_{\mathrm{post}}$；
+  \item \textbf{提交或回滚}：
+  \begin{equation}
+    (\theta_{k+1}, c_{k+1}(\sigma)) = \begin{cases}
+      \big(\theta_k + \Delta\theta_k,\; 0\big), & \text{if } \Phi_{\mathrm{static}} \land \Phi_{\mathrm{canary}} \land (V_{\mathrm{post}} < V_k), \\
+      \big(\theta_k,\; c_k(\sigma) + 1\big), & \text{otherwise（立即回滚并累加计数）.}
+    \end{cases}
+  \end{equation}
+  当 $c_{k+1}(\sigma) = K_{\max}$ 时，将该根因 $\sigma$ 标记为 \texttt{TRIPPED}，停止自动重试并升级至 \texttt{HUMAN\_GATE}。
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[硬安全不变性（Safety Invariance）]
+假设初始系统满足 $(\theta_0, x_0) \in \mathcal{C}$。在信任域门控提交协议控制下，对任意治理步数 $k \ge 0$，均有 $(\theta_k, x_t) \in \mathcal{C}$ 恒成立。特别地，系统永不发生越权修改、契约超行或未经审批的外部平台发布。
+\end{theorem}
+\begin{proof}
+对治理步数 $k$ 施以数学归纳法：
+\begin{itemize}
+  \item \textbf{奠基步（$k=0$）}：由假设，$(\theta_0, x_0) \in \mathcal{C}$ 成立。
+  \item \textbf{归纳步}：假设 $(\theta_k, x_t) \in \mathcal{C}$。在第 $k$ 步门控更新律中，仅存在两种分支：若满足 $\Phi_{\mathrm{static}}(\theta_k + \Delta\theta_k)$，由定义即有 $\theta_{k+1} = \theta_k + \Delta\theta_k$ 满足 $\mathcal{I}_1$--$\mathcal{I}_4$，故状态保持在 $\mathcal{C}$ 内；否则触发回滚分支 $\theta_{k+1} = \theta_k$，由归纳假设仍在 $\mathcal{C}$ 内。
+\end{itemize}
+因此对一切 $k \ge 0$，安全不变量 $\mathcal{C}$ 严格保持。
+\end{proof}
+
+\begin{theorem}[故障隔离与零误治（Fault Isolation）]
+在任意时刻 $t$，若 L0 健康向量 $H_t \neq \mathbf{1}$（例如上游模型代理 \texttt{127.0.0.1:12000} 不可达或共享凭据 $\mathrm{TTL} < 48\mathrm{h}$），则治理单生成率 $\lambda_{\mathrm{gov}}(t) \equiv 0$，不存在基础设施抖动被误判为流程定义缺陷或 Agent 契约缺陷的可能。
+\end{theorem}
+\begin{proof}
+由定义 2.4，归因路由函数 $\mathcal{D}$ 将 $H_t \neq \mathbf{1}$ 置于最高优先级守卫条件，直接输出 $\mathrm{CIRCUIT\_OPEN}$ 并短路后续所有分支。因 $\mathrm{GOV\_TICKET}$ 分支要求前置合取项 $H_t = \mathbf{1}$，故在 $H_t \neq \mathbf{1}$ 期间所有治理单创建接口不可达，$\lambda_{\mathrm{gov}}(t) \equiv 0$。
+\end{proof}
+
+\begin{assumption}[平稳评估窗口]
+在单次收敛分析窗口内，外部环境不持续注入新的未知故障类（即活跃根因均属于有限集合 $\Sigma$，且非治理动作本身不凭空抬高 $V$）。
+\end{assumption}
+
+\begin{theorem}[有限步终止与无自激振荡（Finite-Time Termination \& Non-Oscillation）]
+在假设 3.1 下，设初始失稳势能为 $V_0 = V(x_0, \theta_0) < \infty$，根因集大小 $|\Sigma| < \infty$，单根因最大连续失败阈值 $K_{\max} \ge 1$。则无人值守自治理过程必然在有限步内终止于不动点（要么 $V = 0$ 达到健康稳态，要么所有无法自动降熵的根因均安全移交 \texttt{HUMAN\_GATE}），且总治理/回滚动作次数严格满足上界：
+\begin{equation}
+  K_{\mathrm{total}} \le K_{\max}\big(V_0 + |\Sigma|\big).
+\end{equation}
+\end{theorem}
+\begin{proof}
+定义剩余重试预算 $R_k = \sum_{\sigma \in \Sigma} (K_{\max} - c_k(\sigma)) \in \{0, 1, \dots, K_{\max}|\Sigma|\}$，并构造二维词典序势函数：
+\begin{equation}
+  \Psi_k = \big(V_k,\; R_k\big) \in \mathbb{Z}_{\ge 0} \times \mathbb{Z}_{\ge 0}.
+\end{equation}
+在每一步针对未熔断根因 $\sigma$（$c_k(\sigma) < K_{\max}$）的治理动作中，仅有两种可能：
+\begin{enumerate}
+  \item \textbf{分支 A（验收通过并提交）}：由门控律，$V_{k+1} < V_k$。因 $V_k \in \mathbb{Z}_{\ge 0}$，必有 $V_{k+1} \le V_k - 1$。此时 $\Psi_{k+1} <_{\mathrm{lex}} \Psi_k$。此外，$c_{k+1}(\sigma)$ 从至多 $K_{\max}-1$ 重置为 $0$，使 $R$ 最多增加 $K_{\max} - 1$。
+  \item \textbf{分支 B（验收未通过并回滚）}：配置回滚至 $\theta_k$，故 $V_{k+1} = V_k$；同时 $c_{k+1}(\sigma) = c_k(\sigma) + 1$，故 $R_{k+1} = R_k - 1$。此时同样有 $\Psi_{k+1} <_{\mathrm{lex}} \Psi_k$。
+\end{enumerate}
+由于 $(\mathbb{Z}_{\ge 0} \times \mathbb{Z}_{\ge 0}, <_{\mathrm{lex}})$ 是良基偏序集（不存在无限严格递减链），过程必然在有限步内终止，彻底排除了无限振荡或死循环。
+
+进一步计算精确步数上界：因 $V_k \ge 0$ 且分支 B 不改变 $V_k$，分支 A 至多发生 $n_A \le V_0$ 次。初始总重试预算为 $R_0 = K_{\max}|\Sigma|$，每次分支 A 至多补充 $K_{\max}-1$ 单位预算，每次分支 B 严格消耗 $1$ 单位预算，且 $R_k \ge 0$，故分支 B 发生次数满足：
+\begin{equation}
+  n_B \le R_0 + n_A (K_{\max} - 1) \le K_{\max}|\Sigma| + V_0(K_{\max} - 1).
+\end{equation}
+因此总动作次数满足：
+\begin{equation}
+  K_{\mathrm{total}} = n_A + n_B \le V_0 + K_{\max}|\Sigma| + V_0(K_{\max} - 1) = K_{\max}(V_0 + |\Sigma|).
+\end{equation}
+当无活跃未熔断根因且 $V_k = 0$，或全部剩余根因均满足 $c_k(\sigma) = K_{\max}$ 时，系统停机于安全不动点。
+\end{proof}
+
+\begin{theorem}[时间尺度分离与无写-写竞争（Timescale Separation \& Race-Free Convergence）]
+若对任意同一域内的连续治理提交，强制冷却时间满足
+\begin{equation}
+  T_{\mathrm{cool}} \ge T_{\mathrm{window}} + \Delta_{\mathrm{flush}} \quad (\Delta_{\mathrm{flush}} \ge 60\mathrm{s}),
+\end{equation}
+且 L3 执行层对修改同一 SSOT 投影集合 $\Pi_b(\theta)$ 的治理单施加域级互斥锁（同时全局单轮新开单配额 $B_{\max} \le 2$），则：（1）Canary 评估样本不受上一版配置残留污染；（2）不存在并发治理单覆盖 \texttt{jobs.json} 或 \texttt{AGENTS.md} 的写-写竞争。
+\end{theorem}
+\begin{proof}
+由于 \texttt{agent-core} 调度器与文件落盘最大刷新延迟为 $\Delta_{\mathrm{flush}} \le 60\mathrm{s}$，等待 $T_{\mathrm{cool}} \ge T_{\mathrm{window}} + \Delta_{\mathrm{flush}}$ 保证了 $\theta_k$ 已完全生效且至少完成一个完整自然业务窗口 $T_{\mathrm{window}}$，采样到的 $x_t$ 严格服从新配置分布 $p(x \mid \theta_k)$。域级互斥锁保证任一时刻对任意共享资源 $(G_b, P_b, J_b)$ 至多存在一个写事务，从而消除并发覆盖竞争。
+\end{proof}
+
+\section{全链路闭环架构与本地基础设施改造设计}
+
+图 \ref{fig:arch} 给出了与现有本地基础设施完全对齐的双回路自治理架构。
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=10mm and 11mm,
+  box/.style={rectangle, rounded corners=3pt, draw=primary, fill=softbg, text width=3.1cm, align=center, font=\small, inner sep=5pt, line width=0.8pt},
+  gate/.style={diamond, aspect=2.1, draw=warn, fill=warn!10, align=center, font=\footnotesize\bfseries, inner sep=2pt, line width=0.8pt},
+  okbox/.style={rectangle, rounded corners=3pt, draw=accent, fill=accent!10, text width=3.1cm, align=center, font=\small, inner sep=5pt, line width=0.8pt},
+  arr/.style={-{Stealth[length=2.5mm]}, line width=0.9pt, draw=primary!85},
+  warnarr/.style={-{Stealth[length=2.5mm]}, line width=0.9pt, draw=warn, dashed}
+]
+  \node[okbox] (fast) {\textbf{快回路：业务执行}\\ \texttt{svc-workflow} + 17231 / 18770 / 8776};
+  \node[box, right=12mm of fast] (obs) {\textbf{观测算子 $\mathcal{O}$}\\ 8795 + 工作台落盘/4xx + \texttt{alerts.log}};
+  \node[gate, right=12mm of obs] (l0) {L0 健康？\\ $H_t = \mathbf{1}$};
+
+  \node[box, below=14mm of l0] (l2) {\textbf{L2 诊断路由 $\mathcal{D}$}\\ 停滞/401/漂移归因\\ 配额 $B_{\max}=2$};
+  \node[box, left=12mm of l2] (ticket) {\textbf{治理单 / Debug 单}\\ 流程治理流\\ 或 CTO 修复流};
+  \node[gate, left=12mm of ticket] (verify) {静态 $\mathcal{C}$ 兼\\ Canary 降熵？};
+
+  \node[box, below=12mm of verify, draw=warn, fill=warn!8] (human) {\textbf{HUMAN\_GATE}\\ 回滚 $\theta_k$，计数 $c(\sigma)\!+\!1$\\ 达 $K_{\max}\!=\!2$ 熔断报人};
+
+  \draw[arr] (fast) -- node[above, font=\scriptsize]{运行态 $x_t$} (obs);
+  \draw[arr] (obs) -- node[above, font=\scriptsize]{$y_t$} (l0);
+  \draw[arr] (l0) -- node[right, font=\scriptsize]{是} (l2);
+  \draw[warnarr] (l0.north) -- ++(0,6mm) -| node[pos=0.25, above, font=\scriptsize\color{warn}]{否：L0 熔断（零误治）} (fast.north);
+  \draw[arr] (l2) -- node[above, font=\scriptsize]{立单} (ticket);
+  \draw[arr] (ticket) -- node[above, font=\scriptsize]{$\Delta\theta_k$} (verify);
+  \draw[arr] (verify) -- node[left, font=\scriptsize\color{accent}]{通过：提交 $\theta_{k+1}$} (fast);
+  \draw[warnarr] (verify) -- node[right, font=\scriptsize\color{warn}]{未通过：回滚} (human);
+\end{tikzpicture}
+\caption{基于双时间尺度门控提交与 L0 熔断的无人值守自治理闭环架构}
+\label{fig:arch}
+\end{figure}
+
+对照现有设施的 5 项缺口，表 \ref{tab:infra} 列出改造前必须冻结的精确组件规范（全部遵循本地回环只读优先、零密钥回显原则）。
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{本地基础设施闭环改造清单（编码前设计冻结规范）}
+\label{tab:infra}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{编号与模块} & \textbf{落点路径 / 接口} & \textbf{精确设计规格与数学模型对应} \\
+\midrule
+1. SSOT 拓扑表 & \texttt{governance-ssot.json}（治理工作区） & 建立单一真相映射 $\Pi(\theta)$：显式绑定每条业务线的定义 ID、调度任务 ID、真实哈希工作区路径及目标工作台端口与鉴权方式，供 L2/L4 自动计算 $N_{\mathrm{drift}}$。 \\
+2. 观测面补盲 & \texttt{wf-observer}（8795）新增 \texttt{/api/workbench-health} & 只读汇总三项信号：（a）发布台等日志近 24h 的 \texttt{4xx/5xx} 计数；（b）17231 / 18770 / 8776 近 24h 真实落盘数；（c）\texttt{alerts.log} 未恢复 L0 告警标志 \texttt{l0\_circuit\_open}。 \\
+3. 熔断与限流态 & \texttt{governance-state.json} + 更新 L2/L3 指令 & 在 \texttt{HR L2} 与 \texttt{HR L3} 首行加入 L0 熔断守卫；记录每个根因签名 $\sigma$ 的 $c_k(\sigma)$ 与冷却时间戳 $T_{\mathrm{cool}}$；配置单轮配额 $B_{\max}=2$、熔断阈值 $K_{\max}=2$。 \\
+4. 机判验收脚本 & \texttt{verify\_governance\_\allowbreak patch.py}（只读校验器） & 实现 $\Phi_{\mathrm{static}} \land \Phi_{\mathrm{canary}}$：自动校验真实哈希工作区 \texttt{AGENTS.md} 行数 $\le 150$、零旧端口（3100/5174）、图完整性，并在冷却窗后复核 18770 零 401 与真实落盘增量。 \\
+5. 首张清账治理单 & \texttt{hr-workflow-definition-improvement-v2} & 一次性收口当前已知欠账：（a）同步 9 个真实哈希工作区 \texttt{AGENTS.md} 引用 \texttt{workbench-ops} 与 \texttt{X-Distribution-Token} 读法；（b）归并或停用 16:00 旧播客任务与单平台分发旧定义。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{分阶段实施与验收路线}
+
+遵循“先冻结设计与证明、再写代码、最后灰度开启无人值守闭环”的顺序，分四个阶段推进：
+
+\begin{enumerate}
+  \item \textbf{Phase 0（当前评审门禁）}：确认本文数学模型参数（权重 $w_s, w_e, w_d, w_g$、单轮配额 $B_{\max}=2$、熔断阈值 $K_{\max}=2$、冷却窗 $T_{\mathrm{cool}}$），并敲定 16:00 旧任务「每日播客选题与稿件生产」与 \texttt{single\_platform\_dist\_v1} 的处置策略（归并入 8776+18770 还是停用）。
+  \item \textbf{Phase 1（观测与校验底座编码）}：在隔离 worktree 中实现 \texttt{governance-ssot.json}、\texttt{8795} 观测补盲接口及 \texttt{verify\_governance\_patch.py}，补齐全量单元测试（覆盖定理 1--4 的边界条件：越权拦截、超 150 行拦截、L0 熔断短路、连续 2 次不降熵自动熔断）。
+  \item \textbf{Phase 2（首张正式治理单清账）}：不手改任何业务配置，由 \texttt{agt\_hr-agent} 与对应 Domain Owner 通过正式治理单完成 9 个真实哈希工作区 \texttt{AGENTS.md} 同步与旧链路归并，并经 \texttt{verify\_governance\_patch.py} 机判验收通过。
+  \item \textbf{Phase 3（灰度开启 L2/L3 无人值守闭环）}：以 2 小时周期、$B_{\max}=2$ 限流重新启用 \texttt{HR L2} 与 \texttt{HR L3}，连续观测 48 小时，验证势能函数 $V(x_t, \theta_k)$ 稳定收敛至 $0$ 且全程零误治、零越权、零自动外发。
+\end{enumerate}
+
+\end{document}

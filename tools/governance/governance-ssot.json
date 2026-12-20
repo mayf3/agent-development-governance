@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-20T16:30:00+08:00",
+  "policy": {
+    "weights": {
+      "stall": 3,
+      "err": 2,
+      "drift": 2,
+      "unlanded": 3
+    },
+    "k_max": 2,
+    "b_max_per_round": 2,
+    "flush_margin_seconds": 60,
+    "default_cooldown_seconds": 3660,
+    "hygiene_limits": {
+      "AGENTS.md": 150,
+      "MEMORY.md": 150,
+      "SOUL.md": 80
+    },
+    "forbidden_legacy_ports": [3100, 5174]
+  },
+  "workbenches": {
+    "portal": { "port": 18900, "auth": "none", "role": "unified-local-portal" },
+    "article-review-platform": { "port": 17231, "auth": "none", "role": "writing-and-daily-thoughts" },
+    "publish": { "port": 18770, "auth": "x-distribution-token-file", "token_file": "/Users/yanfenma/workspace/project/publish/var/api-token", "human_gate": true },
+    "podcast-workbench": { "port": 8776, "auth": "none", "role": "podcast-production" },
+    "video-workbench": { "port": 8300, "auth": "none", "role": "video-production" },
+    "wf-observer": { "port": 8795, "auth": "none", "role": "read-only-observability" }
+  },
+  "agents": {
+    "agt_blog-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_21ced618ce1acc9ff4d76aa2aabde473",
+      "required_skills": ["article-review-platform", "workbench-ops"],
+      "workbenches": ["article-review-platform", "publish"]
+    },
+    "agt_article-publisher-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_cba6cccee1a9ea30d10cf29757f80d34",
+      "required_skills": ["article-review-platform", "workbench-ops"],
+      "workbenches": ["article-review-platform", "publish"]
+    },
+    "agt_writing-style-analyst-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_f742da3b130899424b1da59caa872b6c",
+      "required_skills": ["article-review-platform"],
+      "workbenches": ["article-review-platform"]
+    },
+    "agt_daily-thought-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_f2a6606689691fd7f0a7c7078a0bf2e9",
+      "required_skills": ["article-review-platform"],
+      "workbenches": ["article-review-platform"]
+    },
+    "agt_podcast-producer-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_516baf0ca1dee279bd080ec1e929bac0",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["podcast-workbench", "publish"]
+    },
+    "agt_research-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_099bde440b2e9a09fcacbca420568439",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["podcast-workbench"]
+    },
+    "agt_build-in-public-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_95bd40ab17712fe0f3a7cf7eb6f4e24a",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["publish"]
+    },
+    "agt_video-producer": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_e4d910c36b0e85aeb2c7857e7b81bfab",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["video-workbench", "publish"]
+    },
+    "agt_hr-agent": {
+      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_a5e904510bbf4b983d6cd97b9f7bbb74",
+      "required_skills": ["workbench-ops"],
+      "workbenches": ["wf-observer", "portal"]
+    }
+  },
+  "workflows": [
+    {
+      "name": "article-production",
+      "definition_version": "v11",
+      "definition_id_prefix": "83b1721b",
+      "domain_owner": "agt_article-publisher-agent",
+      "scheduler_jobs": ["每日随想扫描并创建文章 Workflow v5"],
+      "target_workbenches": ["article-review-platform", "publish"],
+      "status": "migrated"
+    },
+    {
+      "name": "podcast-editorial-desk",
+      "definition_version": "v3",
+      "definition_id_prefix": "9182c271",
+      "domain_owner": "agt_article-publisher-agent",
+      "scheduler_jobs": ["Podcast Editorial Desk daily"],
+      "target_workbenches": ["podcast-workbench", "publish"],
+      "status": "migrated"
+    },
+    {
+      "name": "legacy-daily-podcast-and-single-dist",
+      "definition_version": "legacy",
+      "definition_id_prefix": "single_platform_dist_v1",
+      "domain_owner": "agt_podcast-producer-agent",
+      "scheduler_jobs": ["每日播客选题与稿件生产"],
+      "target_workbenches": ["podcast-workbench", "publish"],
+      "status": "pending_governance_migration"
+    }
+  ]
+}
