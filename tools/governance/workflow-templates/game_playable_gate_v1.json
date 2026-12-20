@@ -1,0 +1,192 @@
+{
+  "definition_key": "game_playable_gate_v1",
+  "display_name": "轻游戏原型与外发验收流程 v1",
+  "description": "优先复用现有 pixel-game-lab 原型做轻量化验证：玩法小改提案 -> 实现与自动化 QA 全绿 + 30 秒实机录屏 -> 本人 2 分钟试玩拍板 -> 导出 Web 外发包（顺便产出公开建造素材）。",
+  "recommended_domain": "game-exploration",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L1_game_pilot",
+    "lane": "exploration",
+    "max_open_cards_backpressure": 2,
+    "auto_defer_hours": 72,
+    "require_video_preview": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["game_project", "iteration_goal", "target_platform"],
+    "properties": {
+      "game_project": { "type": "string", "minLength": 1 },
+      "iteration_goal": { "type": "string", "minLength": 1 },
+      "target_platform": { "type": "string", "enum": ["web_itch_io", "wechat_minigame", "local_demo"] }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "design_iteration",
+      "display_name": "玩法与留存小改提案",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "聚焦前 3 分钟核心循环体验与所需素材清单，一次只做一个可独立验证的小迭代。",
+      "primary_advance_transition_key": "design_ready",
+      "metadata": { "role_slot": "designer", "preferred_agent": "agt_game-designer-agent" }
+    },
+    {
+      "node_key": "build_qa_and_record",
+      "display_name": "实现、自动化 QA 与 30 秒录屏",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "在隔离 worktree 完成开发与素材接入，必须跑通自动化测试并产出 ≥30 秒实机录屏，否则禁止推给本人验收。",
+      "primary_advance_transition_key": "qa_and_video_ready",
+      "metadata": { "role_slot": "developer", "preferred_agent": "agt_game-dev-agent" }
+    },
+    {
+      "node_key": "owner_playtest_gate",
+      "display_name": "本人 2 分钟看录屏与试玩拍板",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "在个人工作台（18768）看 30 秒实机录屏 + 试玩清单，决定继续迭代/导出外发，还是休眠。72h 未看自动延期。",
+      "primary_advance_transition_key": "playtest_approved",
+      "metadata": { "human_gate": true, "role_slot": "owner", "lane": "exploration", "auto_defer_hours": 72 }
+    },
+    {
+      "node_key": "export_and_feed_content",
+      "display_name": "导出外发包并移交公开日志素材",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "导出 HTML5/Web 构建包供人工上传 Itch.io，并将开发+自动化 QA 实录移交内容线作为公开建造素材。",
+      "primary_advance_transition_key": "export_completed",
+      "metadata": { "role_slot": "producer", "preferred_agent": "agt_game-producer-agent" }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "外发包与素材已就绪",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    },
+    {
+      "node_key": "deferred",
+      "display_name": "已休眠归档",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "deferred" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "design_ready",
+      "display_name": "方案与素材清单就绪",
+      "source_node_key": "design_iteration",
+      "target_node_key": "build_qa_and_record",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["core_change", "asset_list"],
+        "properties": {
+          "core_change": { "type": "string", "minLength": 1 },
+          "asset_list": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "qa_and_video_ready",
+      "display_name": "测试全绿且录屏就绪",
+      "source_node_key": "build_qa_and_record",
+      "target_node_key": "owner_playtest_gate",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["test_summary", "recording_path"],
+        "properties": {
+          "test_summary": { "type": "string", "minLength": 1 },
+          "recording_path": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "playtest_approved",
+      "display_name": "试玩通过准予导出",
+      "source_node_key": "owner_playtest_gate",
+      "target_node_key": "export_and_feed_content",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verdict_note"],
+        "properties": { "verdict_note": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "playtest_return_tweak",
+      "display_name": "手感不足退回调整",
+      "source_node_key": "owner_playtest_gate",
+      "target_node_key": "build_qa_and_record",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["feedback"],
+        "properties": { "feedback": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "playtest_defer",
+      "display_name": "暂缓或超72小时自动休眠",
+      "source_node_key": "owner_playtest_gate",
+      "target_node_key": "deferred",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": { "reason": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "export_completed",
+      "display_name": "导出完成闭环",
+      "source_node_key": "export_and_feed_content",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["export_artifact_path"],
+        "properties": { "export_artifact_path": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    }
+  ]
+}

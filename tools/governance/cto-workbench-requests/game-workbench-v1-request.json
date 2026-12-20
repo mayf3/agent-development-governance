@@ -1,0 +1,26 @@
+{
+  "request_id": "cto-wb-req-game-workbench-v1-20261220",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "shared_sdk": "packages/workbench-bridge/",
+  "workbench_name": "game-workbench",
+  "display_name": "游戏与素材生产工作台",
+  "target_binding": "127.0.0.1",
+  "core_problem": "当前像素游戏原型（pixel-game-lab，Godot，2 款可玩原型与 110+ 自动化 QA 用例）与角色、场景、音效等素材分散在本地目录中，缺乏统一的素材资产库、可玩性回归面板与一键接入工作流的独立工作台。",
+  "mvp_scope": [
+    "接管现有基线：挂载 /Users/yanfenma/workspace/project/pixel_game/pixel-game-lab，复用其 Godot 构建、自动化测试与 ./run.sh record 录屏能力。",
+    "统一游戏素材资产库：管理角色精灵、瓦片地图、UI 图标、音效与 BGM 的版本、版权来源与引用关系（支持按项目筛选）。",
+    "可玩性试玩与 QA 看板：展示每次构建的自动化用例结果、关键帧截图与录屏预览，并标注失败原因。",
+    "对接工作流接力：通过 workbench-bridge（SQLite WAL 发件箱 + 幂等键）承接 game_playable_gate_v1，并在通过可玩门禁后对接对外发布门禁。",
+    "在总门户（18900）注册 workbench.manifest.json 并暴露只读健康检查接口。"
+  ],
+  "mandatory_7_gates": [
+    "仅绑 127.0.0.1 本机回环地址，零公网暴露",
+    "跨工作台派发先落本地 SQLite WAL 发件箱防丢",
+    "涉及对外发布或商店上架必须走人工审批门禁（不自动触发外发）",
+    "重复派发与素材导入严格幂等",
+    "连续构建或测试失败自愈超限自动升级至个人工作台（18768）",
+    "跑通共享底座验收脚本与既有 110+ 自动化 QA 用例",
+    "后续升级保持既有可玩原型与素材引用不回退"
+  ]
+}

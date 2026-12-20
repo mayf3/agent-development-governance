@@ -1,0 +1,26 @@
+{
+  "request_id": "cto-wb-req-needs-workbench-v1-20261220",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "shared_sdk": "packages/workbench-bridge/",
+  "workbench_name": "needs-workbench",
+  "display_name": "独立需求整理与立项工作台",
+  "target_binding": "127.0.0.1",
+  "core_problem": "当前来自需求雷达、趋势追踪、用户反馈与日常随想的需求散落在各 Agent 对话和零散文件里，缺乏统一去重、证据关联、评分与一键转入工作流的独立工作台。",
+  "mvp_scope": [
+    "统一需求收件箱：接入 agt_needs-radar-agent、agt_trend-tracker、外部读者反馈与随想摘录。",
+    "去重与证据挂载：自动聚类相似需求，关联 knowledgeOS 已审核来源 ID 与行号。",
+    "轻量优先级与状态机：收集 -> 证据核验 -> 独立反方评审 -> 待本人拍板（72h 自动休眠、单线积压满2张反压）。",
+    "一键派发接力：通过 workbench-bridge（SQLite WAL 发件箱 + 幂等键）转入 biz_mvp_gate_v1、game_playable_gate_v1 或 baby_edu_3d_print_v1。",
+    "在总门户（18900）注册 workbench.manifest.json 并暴露只读健康检查接口。"
+  ],
+  "mandatory_7_gates": [
+    "仅绑 127.0.0.1 本机回环地址，零公网暴露",
+    "跨工作台派发先落本地 SQLite WAL 发件箱防丢",
+    "涉及对外发布或立项花预算必须走人工审批门禁（不自动触发外发）",
+    "重复派发严格幂等",
+    "连续失败自愈超限自动升级至个人工作台（18768）",
+    "跑通共享底座验收脚本与单元测试",
+    "后续升级保持既有能力不回退"
+  ]
+}

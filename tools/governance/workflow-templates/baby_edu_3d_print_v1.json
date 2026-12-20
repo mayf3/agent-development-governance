@@ -1,0 +1,223 @@
+{
+  "definition_key": "baby_edu_3d_print_v1",
+  "display_name": "宝宝教育 3D 打印教具制作流 v1",
+  "description": "连接教育设计与 3D 打印工程的家庭教具闭环：适龄教育目标设计 -> 3D 模型生成与切片预检 -> 儿童安全红线审查（无尖锐边角/无误吞小件/材料合规） -> 家长人工拍板 -> 实体打印试玩与反馈沉淀。",
+  "recommended_domain": "family-education",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L1_family_edu_maker",
+    "lane": "exploration",
+    "safety_gate": "child_safe_physical_object",
+    "auto_defer_hours": 72
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["toy_or_aid_name", "target_age_months", "learning_goal", "filament_material"],
+    "properties": {
+      "toy_or_aid_name": { "type": "string", "minLength": 1 },
+      "target_age_months": { "type": "integer", "minimum": 6, "maximum": 144 },
+      "learning_goal": { "type": "string", "minLength": 1 },
+      "filament_material": { "type": "string", "enum": ["PLA", "PETG", "TPU"] }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "edu_goal_and_play_design",
+      "display_name": "适龄教育目标与玩法设计",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "明确对应月龄的精细动作/认知/语言训练目标、最小抓握尺寸以及配套亲子互动引导卡片。",
+      "primary_advance_transition_key": "edu_design_ready",
+      "metadata": { "role_slot": "educator", "preferred_agent": "agt_education-agent" }
+    },
+    {
+      "node_key": "cad_and_print_qa",
+      "display_name": "3D 建模、公差 QA 与切片预检",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "生成 STL/3MF 模型，执行 FDM 预检（悬垂/壁厚/公差/拼装强度/圆角倒角）并输出切片耗时、耗材与切面预览图。",
+      "primary_advance_transition_key": "model_qa_passed",
+      "metadata": { "role_slot": "maker", "preferred_agent": "agt_3d-print-agent" }
+    },
+    {
+      "node_key": "child_safety_check",
+      "display_name": "儿童物理安全硬红线审查",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "严守职责分离核查 3 项硬红线：① 无可脱落/可误吞小零件（防窒息尺寸达标）；② 所有棱角已做圆角处理无毛刺尖角；③ 结构强度与材料符合当前月龄抓握啃咬安全。",
+      "primary_advance_transition_key": "safety_passed",
+      "metadata": { "role_slot": "reviewer", "preferred_agent": "agt_qa-reviewer", "sod_must_differ_from": "cad_and_print_qa" }
+    },
+    {
+      "node_key": "parent_approve_print",
+      "display_name": "家长确认开始打印",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "家长核对预览图、打印时长与安全审查结论后确认开机打印。严禁无人值守自动启动加热设备。",
+      "primary_advance_transition_key": "print_approved",
+      "metadata": { "human_gate": true, "role_slot": "parent_owner", "lane": "exploration", "auto_defer_hours": 72 }
+    },
+    {
+      "node_key": "print_feedback_and_archive",
+      "display_name": "实打试玩反馈与经验归档",
+      "order_index": 4,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "记录宝宝实际反应、耐玩度、公差松紧照片结论，脱敏后可沉淀进 knowledgeOS（personal 域）作为后续教具迭代依据。",
+      "primary_advance_transition_key": "archived_done",
+      "metadata": { "role_slot": "maker", "preferred_agent": "agt_3d-print-agent" }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "教具制作与复盘完成",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    },
+    {
+      "node_key": "deferred",
+      "display_name": "暂缓打印归档",
+      "order_index": 6,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "deferred" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "edu_design_ready",
+      "display_name": "教育设计完成进入建模",
+      "source_node_key": "edu_goal_and_play_design",
+      "target_node_key": "cad_and_print_qa",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["interaction_guide", "min_part_dimension_mm"],
+        "properties": {
+          "interaction_guide": { "type": "string", "minLength": 1 },
+          "min_part_dimension_mm": { "type": "number", "minimum": 32 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "model_qa_passed",
+      "display_name": "模型预检通过进入安全审查",
+      "source_node_key": "cad_and_print_qa",
+      "target_node_key": "child_safety_check",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["model_path", "estimated_minutes", "grams"],
+        "properties": {
+          "model_path": { "type": "string", "minLength": 1 },
+          "estimated_minutes": { "type": "integer", "minimum": 1 },
+          "grams": { "type": "number", "minimum": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "safety_passed",
+      "display_name": "安全审查通过等待家长确认",
+      "source_node_key": "child_safety_check",
+      "target_node_key": "parent_approve_print",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["choke_hazard_clear", "edges_rounded", "reviewer_id"],
+        "properties": {
+          "choke_hazard_clear": { "type": "boolean" },
+          "edges_rounded": { "type": "boolean" },
+          "reviewer_id": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "safety_return_fix",
+      "display_name": "存在安全隐患退回改模型",
+      "source_node_key": "child_safety_check",
+      "target_node_key": "cad_and_print_qa",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["safety_issue"],
+        "properties": { "safety_issue": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "print_approved",
+      "display_name": "家长批准打印进入实测",
+      "source_node_key": "parent_approve_print",
+      "target_node_key": "print_feedback_and_archive",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["approval_note"],
+        "properties": { "approval_note": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "print_deferred",
+      "display_name": "暂缓打印",
+      "source_node_key": "parent_approve_print",
+      "target_node_key": "deferred",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": { "reason": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "archived_done",
+      "display_name": "试玩反馈归档完成",
+      "source_node_key": "print_feedback_and_archive",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["play_feedback"],
+        "properties": { "play_feedback": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    }
+  ]
+}

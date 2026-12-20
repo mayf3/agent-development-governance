@@ -1,0 +1,170 @@
+{
+  "definition_key": "release_smoke_verify_v1",
+  "display_name": "发版重启与冒烟验收短流 v1",
+  "description": "解决代码已合入 main 但后台服务仍在跑旧进程的问题：核对 main SHA -> 人工/本机终端重启 LaunchAgent -> 运行受控冒烟脚本 -> 归档验收回执。",
+  "recommended_domain": "hr-governance",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L1_ops_release",
+    "assistance_sla_hours": 2,
+    "requires_local_restart": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["service_name", "launchd_label", "target_sha", "smoke_script_path"],
+    "properties": {
+      "service_name": { "type": "string", "minLength": 1 },
+      "launchd_label": { "type": "string", "minLength": 1 },
+      "target_sha": { "type": "string", "minLength": 7 },
+      "smoke_script_path": { "type": "string", "minLength": 1 }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "verify_main_commit",
+      "display_name": "核对 main 提交与测试结果",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "确认目标提交已在本地 main 且单元测试全部通过，记录 target_sha 与回滚锚点 SHA。",
+      "primary_advance_transition_key": "main_verified",
+      "metadata": { "role_slot": "cto", "preferred_agent": "agt_cto-agent" }
+    },
+    {
+      "node_key": "restart_service",
+      "display_name": "重启本机后台服务",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "在具备权限的本机终端执行 launchctl kickstart 重启对应 LaunchAgent，确保新代码加载生效。",
+      "primary_advance_transition_key": "service_restarted",
+      "metadata": { "role_slot": "itops", "human_gate": true }
+    },
+    {
+      "node_key": "run_smoke_check",
+      "display_name": "执行受控冒烟脚本",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "运行指定只读或 NON_BUSINESS_TEST 冒烟脚本（严禁回显密钥明文，严禁触发外部发布），核验新接口可达且门禁生效。",
+      "primary_advance_transition_key": "smoke_passed",
+      "metadata": { "role_slot": "qa", "preferred_agent": "agt_qa-reviewer" }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "发版验收完成",
+      "order_index": 3,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    },
+    {
+      "node_key": "human_required",
+      "display_name": "冒烟失败转人工回滚",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "escalated" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "main_verified",
+      "display_name": "main 校验通过等待重启",
+      "source_node_key": "verify_main_commit",
+      "target_node_key": "restart_service",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rollback_sha", "test_summary"],
+        "properties": {
+          "rollback_sha": { "type": "string", "minLength": 7 },
+          "test_summary": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "service_restarted",
+      "display_name": "重启完成进入冒烟",
+      "source_node_key": "restart_service",
+      "target_node_key": "run_smoke_check",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["restarted_at"],
+        "properties": {
+          "restarted_at": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "smoke_passed",
+      "display_name": "冒烟全绿完成验收",
+      "source_node_key": "run_smoke_check",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["receipt_summary"],
+        "properties": {
+          "receipt_summary": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "smoke_retry_restart",
+      "display_name": "进程未切换退回重启",
+      "source_node_key": "run_smoke_check",
+      "target_node_key": "restart_service",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": {
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "smoke_failed_escalate",
+      "display_name": "冒烟失败转人工回滚",
+      "source_node_key": "run_smoke_check",
+      "target_node_key": "human_required",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["failure_evidence"],
+        "properties": {
+          "failure_evidence": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}
