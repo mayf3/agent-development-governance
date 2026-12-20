@@ -1,0 +1,67 @@
+{
+  "schema_version": "spec-gap-ledger.v1",
+  "lean_proof_file": "formal/WorkflowSupervision.lean",
+  "lean_toolchain": "leanprover/lean4:v4.37.1",
+  "gaps": [
+    {
+      "gap_id": "GAP-1",
+      "title": "Unified L3 Human Escape-Hatch Inbox in personal-workbench (18768)",
+      "lean_anchor": "Step.outboxDeadLetter & Step.selfHealExhausted & Theorem 4",
+      "target_repos": [
+        "agent-development-governance",
+        "personal"
+      ],
+      "status": "IN_PROGRESS",
+      "implementation": [
+        "agent-development-governance/tools/governance/human_cockpit_aggregator.py",
+        "personal/personal_agent/server.py (GET /api/human-cockpit/inbox)"
+      ],
+      "verification_cmd": "python3 -m unittest tests.test_supervision_gaps -v"
+    },
+    {
+      "gap_id": "GAP-2",
+      "title": "L2 Independent Deterministic Circuit Breaker (auto shadow_mode fallback)",
+      "lean_anchor": "Step.circuitTrip & Step.circuitEscalate",
+      "target_repos": [
+        "agent-development-governance",
+        "wf-observer"
+      ],
+      "status": "CLOSED_IN_BASE",
+      "implementation": [
+        "agent-development-governance/tools/governance/circuit_breaker.py",
+        "wf-observer/src/web-server.mjs (GET /api/circuit-breaker)"
+      ],
+      "verification_cmd": "python3 -m unittest tests.test_supervision_gaps -v"
+    },
+    {
+      "gap_id": "GAP-3",
+      "title": "Iterative Human-Reduction Ratchet (L3 resolution -> L1 playbook + regression lock)",
+      "lean_anchor": "Theorem 5a (iterative_human_reduction_monotone, h_ratchet)",
+      "target_repos": [
+        "agent-development-governance",
+        "personal"
+      ],
+      "status": "SPECIFIED",
+      "implementation": [
+        "agent-development-governance/docs/FORMAL_SUPERVISION_SPEC_V1.md",
+        "agent-development-governance/formal/SPEC_GAP_LEDGER.json"
+      ],
+      "verification_cmd": "lean formal/WorkflowSupervision.lean"
+    },
+    {
+      "gap_id": "GAP-4",
+      "title": "Remaining Producer Workbenches Inheriting workbench-bridge + Deterministic Oracle",
+      "lean_anchor": "Step.selfHealVerified & Theorem 3 (outbox_converges_to_completed)",
+      "target_repos": [
+        "article-review-platform",
+        "podcast-workbench-v2"
+      ],
+      "status": "OPEN",
+      "completed_consumers": [
+        "publish (18770)",
+        "video-workbench (8300)"
+      ],
+      "verification_cmd": "python3 packages/workbench-bridge/sync_bridge.py --check"
+    }
+  ]
+}
