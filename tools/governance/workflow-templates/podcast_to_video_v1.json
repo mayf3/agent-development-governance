@@ -1,0 +1,227 @@
+{
+  "definition_key": "podcast_to_video_v1",
+  "display_name": "播客定稿转知识短视频接力流 v1",
+  "description": "打通 podcast-workbench-v2（8776）与 video-workbench（8300）：提取播客定稿核心论点与时间戳 -> 生成分镜脚本与节奏表（避开单调 PPT 卡片风） -> 渲染合成成片 -> 独立视听与事实 QA（严守 SoD） -> 打包送 18770 等待人工放行。",
+  "recommended_domain": "knowledge-os",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L2_multimedia_relay",
+    "source_workbench": "podcast-workbench-v2",
+    "target_workbench": "video-workbench",
+    "publish_gate_port": 18770,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["episode_id", "script_path", "audio_path", "target_duration_sec"],
+    "properties": {
+      "episode_id": { "type": "string", "minLength": 1 },
+      "script_path": { "type": "string", "minLength": 1 },
+      "audio_path": { "type": "string", "minLength": 1 },
+      "target_duration_sec": { "type": "integer", "minimum": 30, "maximum": 900 }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "extract_highlights",
+      "display_name": "提炼播客高光片段与时间锚点",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "从 podcast-workbench-v2 定稿中抽取信息密度最高的片段、金句与精确音频时间戳，去除口水话与敏感信息。",
+      "primary_advance_transition_key": "highlights_ready",
+      "metadata": { "role_slot": "producer", "preferred_agent": "agt_podcast-producer-agent" }
+    },
+    {
+      "node_key": "director_storyboard",
+      "display_name": "生成导演分镜脚本与素材清单",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "输出节奏表（beat_grid）与视觉分镜，强制采用动态叙事语言与清晰视觉层次，严禁静态 PPT 堆字。",
+      "primary_advance_transition_key": "storyboard_ready",
+      "metadata": { "role_slot": "director", "preferred_agent": "agt_video-director-agent" }
+    },
+    {
+      "node_key": "render_video_draft",
+      "display_name": "在 video-workbench 渲染成片",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "调用本机 video-workbench（127.0.0.1:8300）合成音画同步成片、字幕与封面，生成待检文件路径。",
+      "primary_advance_transition_key": "video_rendered",
+      "metadata": { "role_slot": "renderer", "preferred_agent": "agt_video-director-agent" }
+    },
+    {
+      "node_key": "independent_av_qa",
+      "display_name": "独立视听同步与防误读 QA",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "严守职责分离（核验者不得与导演/渲染者相同）。核查音画同步、字幕错别字、画面防误读与脱敏清洁度；不达标退回修改。",
+      "primary_advance_transition_key": "av_qa_passed",
+      "metadata": { "role_slot": "reviewer", "preferred_agent": "agt_qa-reviewer", "sod_must_differ_from": "render_video_draft" }
+    },
+    {
+      "node_key": "package_to_publish_gate",
+      "display_name": "打包送 18770 等待人工放行",
+      "order_index": 4,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "将过检成片与封面送入 18770 发布台保持待审批态（409 APPROVAL_REQUIRED），由本人确认后决定是否外发。",
+      "primary_advance_transition_key": "publish_handoff_done",
+      "metadata": { "human_gate": true, "role_slot": "owner", "publish_gate_port": 18770 }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "播客转视频接力完成",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    },
+    {
+      "node_key": "deferred_or_dropped",
+      "display_name": "素材不适合视频化暂缓归档",
+      "order_index": 6,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "deferred" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "highlights_ready",
+      "display_name": "高光片段就绪进入分镜",
+      "source_node_key": "extract_highlights",
+      "target_node_key": "director_storyboard",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["highlight_count", "summary"],
+        "properties": {
+          "highlight_count": { "type": "integer", "minimum": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "highlights_skip",
+      "display_name": "本期不适合作视频直接跳过",
+      "source_node_key": "extract_highlights",
+      "target_node_key": "deferred_or_dropped",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": { "reason": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "storyboard_ready",
+      "display_name": "分镜定稿进入渲染",
+      "source_node_key": "director_storyboard",
+      "target_node_key": "render_video_draft",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["storyboard_path", "scene_count"],
+        "properties": {
+          "storyboard_path": { "type": "string", "minLength": 1 },
+          "scene_count": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "video_rendered",
+      "display_name": "成片渲染完成提交独立 QA",
+      "source_node_key": "render_video_draft",
+      "target_node_key": "independent_av_qa",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["video_path", "duration_sec"],
+        "properties": {
+          "video_path": { "type": "string", "minLength": 1 },
+          "duration_sec": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "av_qa_passed",
+      "display_name": "视听 QA 通过送 18770 待审",
+      "source_node_key": "independent_av_qa",
+      "target_node_key": "package_to_publish_gate",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reviewer_id", "qa_score"],
+        "properties": {
+          "reviewer_id": { "type": "string", "minLength": 1 },
+          "qa_score": { "type": "integer", "minimum": 90, "maximum": 100 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "av_qa_return",
+      "display_name": "QA 不达标退回分镜/渲染重做",
+      "source_node_key": "independent_av_qa",
+      "target_node_key": "director_storyboard",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["feedback"],
+        "properties": { "feedback": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "publish_handoff_done",
+      "display_name": "完成发布台交接",
+      "source_node_key": "package_to_publish_gate",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["release_decision"],
+        "properties": {
+          "release_decision": { "type": "string", "enum": ["approved_to_publish", "local_archived"] }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}

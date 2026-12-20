@@ -1,0 +1,168 @@
+{
+  "definition_key": "game_weekly_regression_v1",
+  "display_name": "游戏周更自动化回归与录屏巡检流 v1",
+  "description": "每周定时巡检 pixel-game-lab（Godot 2 款可玩原型与 110+ 自动化 QA 用例）：拉取最新提交并运行全量测试 -> 自动录屏与关键帧抽查 -> 全绿则静默归档周报，若出现回归缺陷则立即升级给开发或人类处理。",
+  "recommended_domain": "game-dev",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L1_game_regression",
+    "trigger_type": "periodic_weekly",
+    "target_repo": "/Users/yanfenma/workspace/project/pixel_game/pixel-game-lab",
+    "target_workbench": "game-workbench"
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["repo_path", "week_label"],
+    "properties": {
+      "repo_path": { "type": "string", "minLength": 1 },
+      "week_label": { "type": "string", "minLength": 1 }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "run_godot_qa_suite",
+      "display_name": "运行全量 Godot 自动化 QA 用例",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "在 pixel-game-lab 运行全部 110+ 自动化测试用例，记录当前提交 SHA、通过数与失败用例清单。",
+      "primary_advance_transition_key": "suite_executed",
+      "metadata": { "role_slot": "builder", "preferred_agent": "agt_game-dev-agent" }
+    },
+    {
+      "node_key": "record_and_inspect_frames",
+      "display_name": "自动录屏与视觉关键帧核验",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "执行 ./run.sh record 生成本周可玩录屏并抽查关键帧是否黑屏、错位或贴图丢失；若全绿且无回归，直接走 TERMINATE 静默归档；若发现回归缺陷，推进至缺陷分诊升级节点。",
+      "primary_advance_transition_key": "regression_detected",
+      "metadata": { "role_slot": "reviewer", "preferred_agent": "agt_qa-reviewer" }
+    },
+    {
+      "node_key": "triage_regression",
+      "display_name": "回归缺陷分诊与修复派单",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "定位引入回归的提交或素材变更，附失败日志和录屏路径通知 game-dev 修复；若连续 2 周未修好，升级至个人工作台（18768）。",
+      "primary_advance_transition_key": "regression_triaged",
+      "metadata": { "role_slot": "builder", "preferred_agent": "agt_game-dev-agent" }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "周更回归巡检完成",
+      "order_index": 3,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    },
+    {
+      "node_key": "human_required",
+      "display_name": "连续回归升级人工决策",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "escalated" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "suite_executed",
+      "display_name": "自动化用例跑完进入录屏核验",
+      "source_node_key": "run_godot_qa_suite",
+      "target_node_key": "record_and_inspect_frames",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["commit_sha", "passed_count", "failed_count"],
+        "properties": {
+          "commit_sha": { "type": "string", "minLength": 7 },
+          "passed_count": { "type": "integer", "minimum": 0 },
+          "failed_count": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "all_green_silent_done",
+      "display_name": "测试与录屏全绿静默归档",
+      "source_node_key": "record_and_inspect_frames",
+      "target_node_key": "completed",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["recording_path", "all_green"],
+        "properties": {
+          "recording_path": { "type": "string", "minLength": 1 },
+          "all_green": { "type": "boolean", "const": true }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "regression_detected",
+      "display_name": "发现回归缺陷进入分诊",
+      "source_node_key": "record_and_inspect_frames",
+      "target_node_key": "triage_regression",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["failure_summary", "recording_path"],
+        "properties": {
+          "failure_summary": { "type": "string", "minLength": 1 },
+          "recording_path": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "regression_triaged",
+      "display_name": "缺陷已定位并建立修复单",
+      "source_node_key": "triage_regression",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fix_ticket_ref"],
+        "properties": { "fix_ticket_ref": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "regression_escalate_human",
+      "display_name": "持续回归升级个人工作台",
+      "source_node_key": "triage_regression",
+      "target_node_key": "human_required",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": { "reason": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    }
+  ]
+}

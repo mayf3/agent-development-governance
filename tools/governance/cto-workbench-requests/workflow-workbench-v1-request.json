@@ -8,7 +8,7 @@
   "target_binding": "127.0.0.1",
   "target_port": 8795,
   "upgrade_existing_repo": "/Users/yanfenma/workspace/project/wf-observer",
-  "core_problem": "当前已有 10+ 条跨领域工作流模板在运行，但用户只能通过命令行快照或零散文字汇报了解进度，缺乏一个直观可视化面板来一眼看到所有工作流跑到了哪个节点、谁在卡住、哪些在等人类拍板、SLA 还剩多久。",
+  "core_problem": "当前已有 12 条跨领域工作流模板在运行，但用户只能通过命令行快照或零散文字汇报了解进度，缺乏一个直观可视化面板来一眼看到所有工作流跑到了哪个节点、谁在卡住、哪些在等人类拍板、SLA 还剩多久。",
   "mvp_scope": [
     "在现有 wf-observer（127.0.0.1:8795，严格只读 PG + 强制脱敏）之上升级 UI，不另起重复烟囱。",
     "工作流全局总览看板：按 Domain、状态（运行中 / 等人类确认 / 超时卡住 / 已完成）和模板类型筛选，展示每个实例的进度条与当前停留节点。",
@@ -16,6 +16,45 @@
     "SLA 倒计时与熔断红黄绿灯面板：直接消费 /api/circuit-breaker 与协助单超时状态，标出即将超时的卡点。",
     "人工门禁一键直达：对处于人类确认节点的实例，提供直达个人工作台（18768）对应待办卡片的只读跳转链接（保持观测台本身 100% 零写操作、不破坏只读安全边界）。",
     "更新总门户（18900）workbench.manifest.json 并确保 LaunchAgent com.wf-observer.web 重启后立即可访问。"
+  ],
+  "team_dispatch_subtasks": [
+    {
+      "subtask_id": "wf-wb-sub-1-readonly-api",
+      "team_role": "backend_readonly_api",
+      "title": "补齐只读看板聚合接口（/api/workflow-board）",
+      "deliverables": [
+        "按 Domain / 状态 / 模板聚合所有活跃与近期已完成实例、当前节点进度百分比与 SLA 剩余预算",
+        "返回单实例拓扑节点与边结构供前端渲染连线图",
+        "严守 PG default_transaction_read_only=on 事务锁与 redactDeep 全量脱敏"
+      ]
+    },
+    {
+      "subtask_id": "wf-wb-sub-2-visual-ui",
+      "team_role": "frontend_visualization",
+      "title": "构建工作流全局看板与单实例可视化节点图",
+      "deliverables": [
+        "顶部熔断红黄绿灯 + 即将超时 SLA 预警条 + 多维筛选栏（Domain / 状态 / 模板）",
+        "单实例 DAG/主干节点连线图（高亮已完成、当前停留、RETURN 退回回环与终态）及步骤耗时时间线"
+      ]
+    },
+    {
+      "subtask_id": "wf-wb-sub-3-portal-cockpit-link",
+      "team_role": "integration_and_portal",
+      "title": "个人工作台（18768）人工门禁直达与总门户（18900）注册",
+      "deliverables": [
+        "在等人类确认的节点上提供一键直达个人工作台（18768）对应待办的只读链接（观测台自身零写操作）",
+        "更新 wf-observer/workbench.manifest.json 注册信息并核验总门户（18900）入口可点开"
+      ]
+    },
+    {
+      "subtask_id": "wf-wb-sub-4-independent-qa",
+      "team_role": "independent_qa_verification",
+      "title": "独立 QA 验收与重启冒烟（严守写者不自审）",
+      "deliverables": [
+        "跑通 wf-observer 既有 22+ 项测试、新增看板接口单测与 selftest 只读锁实证",
+        "核验全部 7 道准入门禁并通过 release_smoke_verify_v1 重启 com.wf-observer.web 验收"
+      ]
+    }
   ],
   "mandatory_7_gates": [
     "仅绑 127.0.0.1 本机回环地址，零公网暴露",
