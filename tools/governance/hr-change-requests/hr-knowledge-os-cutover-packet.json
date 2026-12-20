@@ -1,0 +1,43 @@
+{
+  "pack_id": "hr-knowledge-os-cutover-20261220",
+  "workflow_definition_key": "agent-role-upgrade-v1",
+  "domainId": "cdb96dbf-8560-461a-a769-7afb8e438628",
+  "definitionVersionId": "127e0560-0a76-4c6e-9288-7adb00af6ac6",
+  "canonical_knowledge_base": "knowledgeOS (/Users/yanfenma/workspace/project/knowledge-vault)",
+  "legacy_archive": "llm-wiki (8000, read-only archive)",
+  "canonical_spec": "docs/KNOWLEDGE_OS_CURATION_AND_TUTORIAL_WORKFLOW_V1.md",
+  "hygiene_cap": {
+    "AGENTS.md_max_lines": 150
+  },
+  "cutover_rules": [
+    "所有新工程复盘、随想与教材素材统一走 knowledgeOS（ingest -> 人工 approve -> wiki sync），停止向 llm-wiki 写入新知识。",
+    "写作与教材类 Agent 仅通过 knowledge-os mcp（或已审核的 09-Wiki 目录）只读检索授权领域且 --access public 的知识，禁止跳过人工审核直接引用未核实草稿。",
+    "教材生成必须满足证据门槛：目标主题至少具备 3 份不同日期的已审核实证原件 + 1 份可运行校验脚本或 Lean 4 证明，且每条核心结论可溯源至原件行号。"
+  ],
+  "target_agents": [
+    {
+      "targetAgentId": "agt_knowledge-curator-agent",
+      "changeType": "redefine",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "将主知识库从 llm-wiki 切换为 knowledgeOS（/Users/yanfenma/workspace/project/knowledge-vault），遵循 ingest -> 人工 approve -> wiki sync 流程，llm-wiki 仅作只读归档；总行数保持 <= 150。"
+    },
+    {
+      "targetAgentId": "agt_daily-thought-agent",
+      "changeType": "redefine",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "新增随想原件同步写入 knowledgeOS（--domain personal --access local），停止向 llm-wiki 写入新素材；总行数保持 <= 150。"
+    },
+    {
+      "targetAgentId": "agt_blog-agent",
+      "changeType": "redefine",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "撰写工程复盘或教程文章时，优先通过 knowledge-os mcp 只读检索已审核且 --access public 的 09-Wiki 条目并保留来源追溯，满足证据门槛后方可成稿；总行数保持 <= 150。"
+    },
+    {
+      "targetAgentId": "agt_course-community-agent",
+      "changeType": "capability_add",
+      "affectedFiles": ["AGENTS.md"],
+      "delta_instructions": "教材与小课制作必须基于 knowledgeOS 已审核的 09-Wiki 主题页（至少 3 份不同日期实证原件 + 1 份可验证脚本/证明），严禁凭空编造案例；总行数保持 <= 150。"
+    }
+  ]
+}
