@@ -1,0 +1,14 @@
+{
+  "workflow_definition_key": "agent-role-upgrade-v1",
+  "idempotency_key": "hr-role-upgrade-cto-workbench-factory-v1-20261220",
+  "input": {
+    "targetAgentId": "agt_cto-agent",
+    "changeType": "capability_add",
+    "changeSummary": "为 CTO 新增工作台开发与升级的 7 项入场规范及共享底座复用要求",
+    "reason": "治理仓库已完成共享底座 SDK（packages/workbench-bridge/）、工作台工厂规范（docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md）及 Lean 4 防卡死形式化证明（formal/WorkbenchFactoryAndLiveness.lean）。需通过 HR 角色定义升级流程，在 CTO 的 AGENTS.md 中写入精简规范入口，确保今后新建或改造本地工作台统一走标准底座和 7 道验收红线，同时严格守住 AGENTS.md <= 150 行的卫生上限。",
+    "affectedFiles": [
+      "AGENTS.md"
+    ],
+    "changeDetails": "在 agt_cto-agent 的 AGENTS.md 中仅追加以下 6 行精简规范入口（不粘贴全文，确保 AGENTS.md 总行数 <= 150 行）：\n\n## 本地工作台开发与升级规范（Workbench Factory V1）\n- 新建或改造任何本地工作台前，必须先阅读治理仓库 `docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md`。\n- 统一复用共享底座 `packages/workbench-bridge/`（同步脚本 + 锁文件），禁止各工作台私自重写跨台投递或重试逻辑。\n- 入场 7 道硬红线：仅绑本机（127.0.0.1）、发消息先落盘 Outbox 防丢、对外发布必经人工审批（409 门禁不可绕过）、重复调用幂等、无法自愈自动转个人工作台兜底、跑通底座验收脚本、升级不破坏原有能力。\n- 工作台或工作流治理逻辑变更前，须同步通过 `formal/WorkflowSupervision.lean` 与 `formal/WorkbenchFactoryAndLiveness.lean` 检查（0 sorry）。"
+  }
+}
