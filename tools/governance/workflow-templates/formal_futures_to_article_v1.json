@@ -1,0 +1,447 @@
+{
+  "definition_key": "formal_futures_to_article_v1",
+  "display_name": "现实观察到形式化边界推演与单平台发布反馈闭环 v1",
+  "description": "最小 6 步单链路闭环：现实观察/议题冻结 -> 复用 lean（Agent/Human/Joint）核验边界并跑 lake build + Audit.lean -> 更新 agent-futures 情景数据与交互页并跑 build.py + verify.py --offline -> 派生面向读者的公开版文章草稿与 5 行导语（严禁把经验猜想写成公理，明确区分条件推导/示意参数/现实待验判据） -> 18765 人工 2 分钟确认门禁 -> 单平台发布并在 14 天后回收外部真实反馈回写判错线。",
+  "recommended_domain": "content-ops",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L2_formal_essay_closed_loop",
+    "lean_repo": "/Users/yanfenma/workspace/project/lean",
+    "lean_verify_cmd": "lake build Joint && lake env lean -DwarningAsError=true Audit.lean",
+    "futures_repo": "/Users/yanfenma/workspace/project/agent-futures",
+    "futures_verify_cmd": "python3 build.py && python3 verify.py --offline",
+    "human_cockpit_port": 18765,
+    "human_cockpit_path": "/api/human-cockpit/inbox",
+    "single_platform_only": true,
+    "forbid_empirical_axioms": true,
+    "assistance_sla_hours": 4,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "topic_slug",
+      "real_world_case",
+      "target_platform",
+      "review_deadline_date"
+    ],
+    "properties": {
+      "topic_slug": {
+        "type": "string",
+        "minLength": 2
+      },
+      "real_world_case": {
+        "type": "string",
+        "minLength": 5
+      },
+      "target_platform": {
+        "type": "string",
+        "enum": [
+          "wechat_mp",
+          "zhihu",
+          "blog"
+        ]
+      },
+      "review_deadline_date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "existing_doc_path": {
+        "type": "string"
+      },
+      "existing_scenario_json_path": {
+        "type": "string"
+      }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "freeze_issue",
+      "display_name": "Step 1: 现实观察与议题冻结",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "从现实案例或直觉冲突中抽出 3-5 个可核验变量、1 个反例与 1 条可证伪判断；若 context 已指定 existing_doc_path（如 docs/Scarcity.md），直接核验并冻结其核心变量与判错线。",
+      "primary_advance_transition_key": "issue_frozen",
+      "metadata": {
+        "role_slot": "research_framer",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "formal_boundary_check",
+      "display_name": "Step 2: lean 底座边界核验",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "优先复用 /Users/yanfenma/workspace/project/lean 已有 Agent/Human/Joint 定理；仅当存在结构性缺口时新增最小条件命题。硬约束：严禁把经验猜想写成 Lean 公理；必须运行 lake build Joint && lake env lean -DwarningAsError=true Audit.lean 确认 exit_code==0、零 sorry、零额外公理。",
+      "primary_advance_transition_key": "formal_verified",
+      "metadata": {
+        "role_slot": "formal_verifier",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "scenario_data_and_viz",
+      "display_name": "Step 3: 情景数据与交互页构建校验",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "将示意参数、临界翻转点与反例写入 /Users/yanfenma/workspace/project/agent-futures/data/<topic>_scenarios.json，按需接入 dashboard.template.html / build.py，运行 python3 build.py && python3 verify.py --offline 且 exit_code==0。",
+      "primary_advance_transition_key": "viz_verified",
+      "metadata": {
+        "role_slot": "viz_builder",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "draft_public_article",
+      "display_name": "Step 4: 公开版文章草稿与 5 行导语生成",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "从技术推演文档派生公开版草稿，固定四段结构：① 反直觉现实案例；② 形式化边界拆解（说人话、少公式，明确区分条件推导/示意参数/现实待验判据）；③ 3-4 组情景对比表；④ 可执行建议 + 文末 1 个 20 秒真实反馈问题；另附 5 行群聊/评论区导语。",
+      "primary_advance_transition_key": "article_drafted",
+      "metadata": {
+        "role_slot": "public_writer",
+        "preferred_agent": "agt_build-in-public-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "human_confirm_gate",
+      "display_name": "Step 5: 18765 人工 2 分钟确认门禁（必选）",
+      "order_index": 4,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "将文章草稿、交互页截图/路径与 5 行导语投递至 18765 端口 /api/human-cockpit/inbox 等待主人 2 分钟审核。未经确认严禁自动外发；不满意可退回改稿，放弃则终止取消。",
+      "primary_advance_transition_key": "human_approved",
+      "metadata": {
+        "role_slot": "human_approver",
+        "cockpit_port": 18765,
+        "cockpit_path": "/api/human-cockpit/inbox",
+        "assistance_sla_hours": 24
+      }
+    },
+    {
+      "node_key": "single_publish_and_14d_feedback",
+      "display_name": "Step 6: 单平台发布与 14 天判错线回流",
+      "order_index": 5,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "先做登录态只读检查，仅发往 target_platform 指定的 1 个主阵地（严禁多平台群发或重写发布系统），拿到可读链接。14 天到期后回收真实外部反馈（阅读/收藏/复用/读者质疑原话）回写到 agent-futures/docs/ 对应判错线记录，判定原判断是否被支持或反驳后结案。",
+      "primary_advance_transition_key": "feedback_closed",
+      "metadata": {
+        "role_slot": "feedback_auditor",
+        "preferred_agent": "agt_ceo-agent",
+        "sod_must_differ_from": "draft_public_article",
+        "assistance_sla_hours": 12
+      }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "闭环完成（已单平台发布并完成 14 天判错线回写）",
+      "order_index": 6,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": {}
+    },
+    {
+      "node_key": "cancelled",
+      "display_name": "已取消（人工终止）",
+      "order_index": 7,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": {}
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "issue_frozen",
+      "display_name": "议题变量与判错线已冻结",
+      "source_node_key": "freeze_issue",
+      "target_node_key": "formal_boundary_check",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variables",
+          "counterexample",
+          "falsifiable_claim"
+        ],
+        "properties": {
+          "variables": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 5,
+            "items": {
+              "type": "string"
+            }
+          },
+          "counterexample": {
+            "type": "string",
+            "minLength": 4
+          },
+          "falsifiable_claim": {
+            "type": "string",
+            "minLength": 4
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "formal_verified",
+      "display_name": "Lean 边界机检全绿（零 sorry / 零新公理）",
+      "source_node_key": "formal_boundary_check",
+      "target_node_key": "scenario_data_and_viz",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lean_modules_used",
+          "audit_exit_code",
+          "zero_sorry_and_no_extra_axioms"
+        ],
+        "properties": {
+          "lean_modules_used": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "audit_exit_code": {
+            "type": "integer",
+            "const": 0
+          },
+          "zero_sorry_and_no_extra_axioms": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "viz_verified",
+      "display_name": "情景数据与交互页离线校验全绿",
+      "source_node_key": "scenario_data_and_viz",
+      "target_node_key": "draft_public_article",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario_json_path",
+          "html_output_path",
+          "verify_offline_exit_code"
+        ],
+        "properties": {
+          "scenario_json_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "html_output_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verify_offline_exit_code": {
+            "type": "integer",
+            "const": 0
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "article_drafted",
+      "display_name": "公开版草稿与 5 行导语就绪",
+      "source_node_key": "draft_public_article",
+      "target_node_key": "human_confirm_gate",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "draft_markdown_path",
+          "chat_teaser_5lines",
+          "feedback_question_20s",
+          "distinguishes_derivation_vs_params_vs_criteria"
+        ],
+        "properties": {
+          "draft_markdown_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "chat_teaser_5lines": {
+            "type": "string",
+            "minLength": 10
+          },
+          "feedback_question_20s": {
+            "type": "string",
+            "minLength": 5
+          },
+          "distinguishes_derivation_vs_params_vs_criteria": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "human_approved",
+      "display_name": "主人确认放行单平台发布",
+      "source_node_key": "human_confirm_gate",
+      "target_node_key": "single_publish_and_14d_feedback",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "approved_by_human",
+          "approved_platform"
+        ],
+        "properties": {
+          "approved_by_human": {
+            "type": "boolean",
+            "const": true
+          },
+          "approved_platform": {
+            "type": "string",
+            "minLength": 2
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "human_return_rewrite",
+      "display_name": "主人退回修改文章草稿",
+      "source_node_key": "human_confirm_gate",
+      "target_node_key": "draft_public_article",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason",
+          "revision_notes"
+        ],
+        "properties": {
+          "rootCauseNodeVisitId": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revision_notes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "human_cancel",
+      "display_name": "主人决定终止本轮",
+      "source_node_key": "human_confirm_gate",
+      "target_node_key": "cancelled",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cancel_reason"
+        ],
+        "properties": {
+          "cancel_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "feedback_closed",
+      "display_name": "单平台发布且 14 天判错线反馈已回写结案",
+      "source_node_key": "single_publish_and_14d_feedback",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "published_url",
+          "falsification_doc_path",
+          "external_feedback_quotes",
+          "verdict"
+        ],
+        "properties": {
+          "published_url": {
+            "type": "string",
+            "minLength": 8
+          },
+          "falsification_doc_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "external_feedback_quotes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "refuted",
+              "inconclusive"
+            ]
+          }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}
