@@ -1,0 +1,359 @@
+{
+  "definition_key": "game_video_to_3d_anim_v1",
+  "display_name": "视频关键点解剖到 3D 角色绑定动画流 v1",
+  "description": "给定一段参考动作视频与目标 3D 角色骨架（.glb/.blend），自动完成 2D/3D 姿态关键点提取与时序平滑滤波 -> 骨骼映射重定向与关节限位 -> Blender 5.2 无头烘焙动画导出 .glb 并渲染多视角 3 秒预览 -> 独立动作物理与循环质检 -> 18765 人工左右对比拍板并登记进 motion-asset-library。",
+  "recommended_domain": "game-dev",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L2_3d_motion_pipeline",
+    "blender_workspace": "/Users/yanfenma/workspace/project/real_game/reality-to-play/blender",
+    "motion_library_repo": "/Users/yanfenma/workspace/project/motion-asset-library",
+    "human_cockpit_port": 18765,
+    "human_cockpit_path": "/api/human-cockpit/inbox",
+    "assistance_sla_hours": 4,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "source_video_path",
+      "target_rig_path",
+      "clip_name",
+      "loop_required"
+    ],
+    "properties": {
+      "source_video_path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target_rig_path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "clip_name": {
+        "type": "string",
+        "minLength": 2
+      },
+      "loop_required": {
+        "type": "boolean"
+      },
+      "target_fps": {
+        "type": "integer",
+        "minimum": 12,
+        "maximum": 120,
+        "default": 30
+      }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "pose_keypoint_extract",
+      "display_name": "Step 1: 视频抽帧与 3D 关键点解剖",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "对 source_video_path 抽帧并提取人体/角色 2D→3D 姿态关键点，执行时序平滑滤波去除高频抖动与遮挡跳变，输出标准骨骼轨迹文件（JSON/BVH）与关键点置信度报告。",
+      "primary_advance_transition_key": "keypoints_extracted",
+      "metadata": {
+        "role_slot": "motion_analyst",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "retarget_and_blender_bake",
+      "display_name": "Step 2: 骨骼重定向与 Blender 5.2 无头烘焙",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "将标准关键点映射到 target_rig_path 骨骼层级，施加关节生理角度限位与脚底接地约束；通过 Blender 5.2 无头脚本烘焙关键帧导出 .glb 动画文件，并渲染正面/侧面/45度三视角预览视频。",
+      "primary_advance_transition_key": "animation_baked",
+      "metadata": {
+        "role_slot": "rigging_engineer",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "independent_motion_qa",
+      "display_name": "Step 3: 独立动作物理与循环质检",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "严守职责分离（质检者不得与绑定烘焙者相同）。核查：① 无反关节折断与明显网格穿模；② 脚底无严重滑步或悬空；③ 若 loop_required=true 则首尾姿态衔接平滑；④ 导出 .glb 可在 PlayCanvas/Godot 无报错加载。不达标走退回重绑。",
+      "primary_advance_transition_key": "motion_qa_passed",
+      "metadata": {
+        "role_slot": "qa_reviewer",
+        "sod_must_differ_from": "retarget_and_blender_bake",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "human_side_by_side_gate",
+      "display_name": "Step 4: 18765 人工左右对比 2 分钟拍板",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "合成「原参考视频 vs 3D 角色渲染」左右对比预览并投递至本机 18765 端口 /api/human-cockpit/inbox 等待主人 2 分钟确认。通过则正式登记入库 motion-asset-library；需调权重/节奏则退回重绑。",
+      "primary_advance_transition_key": "approved_and_registered",
+      "metadata": {
+        "role_slot": "human_approver",
+        "cockpit_port": 18765,
+        "cockpit_path": "/api/human-cockpit/inbox",
+        "assistance_sla_hours": 24
+      }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "3D 动画已质检并入库可用",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": {}
+    },
+    {
+      "node_key": "cancelled",
+      "display_name": "动作质量不可用已终止",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": {}
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "keypoints_extracted",
+      "display_name": "关键点平滑轨迹已产出",
+      "source_node_key": "pose_keypoint_extract",
+      "target_node_key": "retarget_and_blender_bake",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skeleton_track_path",
+          "frame_count",
+          "avg_confidence"
+        ],
+        "properties": {
+          "skeleton_track_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frame_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "avg_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "animation_baked",
+      "display_name": "Blender 烘焙与多视角预览完成",
+      "source_node_key": "retarget_and_blender_bake",
+      "target_node_key": "independent_motion_qa",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "baked_glb_path",
+          "preview_video_path",
+          "bone_mapping_report_path"
+        ],
+        "properties": {
+          "baked_glb_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "preview_video_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bone_mapping_report_path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "motion_qa_passed",
+      "display_name": "动作质检通过送人工拍板",
+      "source_node_key": "independent_motion_qa",
+      "target_node_key": "human_side_by_side_gate",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "joint_limits_ok",
+          "foot_sliding_acceptable",
+          "side_by_side_preview_path"
+        ],
+        "properties": {
+          "joint_limits_ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "foot_sliding_acceptable": {
+            "type": "boolean",
+            "const": true
+          },
+          "side_by_side_preview_path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "motion_qa_return",
+      "display_name": "穿模或滑步退回重绑",
+      "source_node_key": "independent_motion_qa",
+      "target_node_key": "retarget_and_blender_bake",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason",
+          "defect_frames"
+        ],
+        "properties": {
+          "rootCauseNodeVisitId": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "defect_frames": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "approved_and_registered",
+      "display_name": "主人拍板并登记进动作库",
+      "source_node_key": "human_side_by_side_gate",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "approved_by_human",
+          "catalog_entry_id"
+        ],
+        "properties": {
+          "approved_by_human": {
+            "type": "boolean",
+            "const": true
+          },
+          "catalog_entry_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "human_return_rebind",
+      "display_name": "主人退回调整动作权重",
+      "source_node_key": "human_side_by_side_gate",
+      "target_node_key": "retarget_and_blender_bake",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason",
+          "adjustment_notes"
+        ],
+        "properties": {
+          "rootCauseNodeVisitId": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "adjustment_notes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "human_cancel_clip",
+      "display_name": "放弃该动作片段",
+      "source_node_key": "human_side_by_side_gate",
+      "target_node_key": "cancelled",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cancel_reason"
+        ],
+        "properties": {
+          "cancel_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}

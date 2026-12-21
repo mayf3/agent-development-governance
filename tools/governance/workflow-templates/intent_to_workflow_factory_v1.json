@@ -1,0 +1,335 @@
+{
+  "definition_key": "intent_to_workflow_factory_v1",
+  "display_name": "一句话需求拆解与跨行业工作流进化工厂 v1",
+  "description": "元工作流（Meta-Workflow）：将任意行业的一句话需求拆解为可客观验真、可复用、可迭代进化的标准工作流。严守最高治理原则：严禁绕过 HR 手工直写 svc-workflow 定义，所有新模板必须通过 register_workflow_template.py（11 份 Lean 证明 + 第 11 模块防 422 见证门禁）并移交 HR 正规工作流创建流程注册发布，随后用第 1 个真实样本跑通并沉淀演进规则。",
+  "recommended_domain": "platform-governance",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L3_meta_workflow_factory",
+    "must_route_through_hr_creation_flow": true,
+    "forbid_direct_svc_workflow_registration": true,
+    "template_gate_cmd": "python3 tools/governance/register_workflow_template.py --template <path>",
+    "human_cockpit_port": 18765,
+    "human_cockpit_path": "/api/human-cockpit/inbox",
+    "assistance_sla_hours": 4,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "user_intent_one_liner",
+      "industry_domain",
+      "pilot_sample_input"
+    ],
+    "properties": {
+      "user_intent_one_liner": {
+        "type": "string",
+        "minLength": 4
+      },
+      "industry_domain": {
+        "type": "string",
+        "minLength": 2
+      },
+      "pilot_sample_input": {
+        "type": "string",
+        "minLength": 2
+      },
+      "existing_repo_paths": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "decompose_and_match_capabilities",
+      "display_name": "Step 1: 意图拆解与复用盘点",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "将 user_intent_one_liner 拆解为最小闭环（输入物 -> 机器可验真的客观门禁 -> 唯一 18765 人类 2 分钟拍板点 -> 真实外部/落盘产出）。优先检索现有模板库与本地仓库脚本，能复用则不新建，明确列出缺口与防跑偏约束（避免大平台化）。",
+      "primary_advance_transition_key": "blueprint_ready",
+      "metadata": {
+        "role_slot": "workflow_architect",
+        "preferred_agent": "agt_ceo-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "author_template_and_pass_gate",
+      "display_name": "Step 2: 生成标准 v3 模板并通过全部门禁",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "在 agent-development-governance 隔离 worktree 中生成标准 v3 工作流模板 JSON（所有 RETURN 边必须显式允许 v3 引擎 4 字段、人类确认口一律指向 18765、独立核验节点满足 SoD），运行 register_workflow_template.py 与 tests/test_hr_governance_integration.py 必须 100% 全绿。",
+      "primary_advance_transition_key": "template_gate_passed",
+      "metadata": {
+        "role_slot": "governance_engineer",
+        "preferred_agent": "agt_cto-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "hr_official_workflow_registration",
+      "display_name": "Step 3: 移交 HR 正规建流流程注册发布",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "严守最高原则：严禁绕过 HR 手工向 svc-workflow 直写定义。必须向 HR 的正规工作流创建流程提交已过门禁的模板路径与提交哈希，等待 HR 审查、deduplicate、validate 并正式发布生效，拿到 published definition_id。",
+      "primary_advance_transition_key": "hr_published_definition",
+      "metadata": {
+        "role_slot": "hr_registrar",
+        "preferred_agent": "agt_hr-agent",
+        "sod_must_differ_from": "author_template_and_pass_gate",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "pilot_run_and_evolve",
+      "display_name": "Step 4: 第 1 个真实样本试跑与失败沉淀进化",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "使用 pilot_sample_input 在新发布的正式流程上跑通第 1 单并产出真实交付物；汇总本轮试跑的耗时、返工原因与 18765 拍板结论。若暴露模板缺陷，退回 Step 2 沉淀为模板下一版本而非只手工补这一次产出。",
+      "primary_advance_transition_key": "factory_cycle_closed",
+      "metadata": {
+        "role_slot": "pilot_owner",
+        "cockpit_port": 18765,
+        "cockpit_path": "/api/human-cockpit/inbox",
+        "assistance_sla_hours": 24
+      }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "新工作流已由 HR 发布并完成首单验真",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": {}
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "blueprint_ready",
+      "display_name": "拆解蓝图与能力盘点完成",
+      "source_node_key": "decompose_and_match_capabilities",
+      "target_node_key": "author_template_and_pass_gate",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_definition_key",
+          "objective_gate_criteria",
+          "reused_assets"
+        ],
+        "properties": {
+          "target_definition_key": {
+            "type": "string",
+            "minLength": 3
+          },
+          "objective_gate_criteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "reused_assets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "template_gate_passed",
+      "display_name": "模板已通过 11 证明与 422 见证门禁",
+      "source_node_key": "author_template_and_pass_gate",
+      "target_node_key": "hr_official_workflow_registration",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "template_repo_path",
+          "git_commit_sha",
+          "gate_exit_code"
+        ],
+        "properties": {
+          "template_repo_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "git_commit_sha": {
+            "type": "string",
+            "minLength": 7
+          },
+          "gate_exit_code": {
+            "type": "integer",
+            "const": 0
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "hr_published_definition",
+      "display_name": "HR 正规流程已发布工作流定义",
+      "source_node_key": "hr_official_workflow_registration",
+      "target_node_key": "pilot_run_and_evolve",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hr_ticket_instance_id",
+          "published_definition_id",
+          "published_definition_key"
+        ],
+        "properties": {
+          "hr_ticket_instance_id": {
+            "type": "string",
+            "minLength": 4
+          },
+          "published_definition_id": {
+            "type": "string",
+            "minLength": 4
+          },
+          "published_definition_key": {
+            "type": "string",
+            "minLength": 3
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "hr_return_template_fix",
+      "display_name": "HR 审查退回修正模板",
+      "source_node_key": "hr_official_workflow_registration",
+      "target_node_key": "author_template_and_pass_gate",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason",
+          "hr_findings"
+        ],
+        "properties": {
+          "rootCauseNodeVisitId": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hr_findings": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "factory_cycle_closed",
+      "display_name": "首单试跑验收通过并沉淀完成",
+      "source_node_key": "pilot_run_and_evolve",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pilot_instance_id",
+          "pilot_deliverable_path",
+          "evolution_notes"
+        ],
+        "properties": {
+          "pilot_instance_id": {
+            "type": "string",
+            "minLength": 4
+          },
+          "pilot_deliverable_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evolution_notes": {
+            "type": "string",
+            "minLength": 2
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "pilot_return_for_template_evolution",
+      "display_name": "首单暴露缺陷退回进化模板",
+      "source_node_key": "pilot_run_and_evolve",
+      "target_node_key": "author_template_and_pass_gate",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason",
+          "evolution_requirements"
+        ],
+        "properties": {
+          "rootCauseNodeVisitId": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evolution_requirements": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}

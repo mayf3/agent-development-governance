@@ -1,0 +1,418 @@
+{
+  "definition_key": "game_image_to_pixel_component_v1",
+  "display_name": "图片转像素游戏组件生产与实装质检流 v1",
+  "description": "给定一张参考图片，按目标游戏规格（16x16 瓦片 / 32x32 道具 / 32x32 四向角色贴图）自动完成前景分割、调色板对齐、像素化降采样、碰撞盒与锚点 JSON 生成、独立视觉与版权核验、Godot 4.7.1（pixel-game-lab）导入冒烟与截图，并在 18765 人工 2 分钟拍板后正式入库。",
+  "recommended_domain": "game-dev",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L2_game_asset_factory",
+    "target_repo": "/Users/yanfenma/workspace/project/pixel_game/pixel-game-lab",
+    "verify_commands": [
+      "./run.sh validate",
+      "./run.sh test",
+      "./run.sh qa"
+    ],
+    "human_cockpit_port": 18765,
+    "human_cockpit_path": "/api/human-cockpit/inbox",
+    "assistance_sla_hours": 4,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "source_image_path",
+      "component_kind",
+      "target_game",
+      "pixel_size"
+    ],
+    "properties": {
+      "source_image_path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "component_kind": {
+        "type": "string",
+        "enum": [
+          "tile_16x16",
+          "prop_32x32",
+          "sprite_sheet_32x32",
+          "ui_icon"
+        ]
+      },
+      "target_game": {
+        "type": "string",
+        "enum": [
+          "pixel-adventure",
+          "pixel-skate",
+          "shared"
+        ]
+      },
+      "pixel_size": {
+        "type": "string",
+        "pattern": "^[0-9]+x[0-9]+$"
+      },
+      "palette_lock_ref": {
+        "type": "string"
+      }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "spec_and_palette_freeze",
+      "display_name": "Step 1: 图片拆解与像素规格冻结",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "核验 source_image_path 可读与版权来源清晰，冻结像素尺寸（16x16 / 32x32）、最近邻采样规则、目标游戏调色板与碰撞盒/锚点约束，产出规格单 JSON。",
+      "primary_advance_transition_key": "spec_frozen",
+      "metadata": {
+        "role_slot": "tech_artist",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "pixelize_and_pack_component",
+      "display_name": "Step 2: 像素化转换与组件打包",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "执行前景抠图、调色板量化对齐、去杂边/无缝边界修整（瓦片类），输出透明 PNG / SpriteSheet 与配套组件清单（碰撞盒、pivot 锚点、元数据 JSON），严禁混入半透明抗锯齿脏像素。",
+      "primary_advance_transition_key": "component_packed",
+      "metadata": {
+        "role_slot": "pixel_producer",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "visual_and_license_qa",
+      "display_name": "Step 3: 独立视觉一致性与版权核验",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "严守职责分离（核验者不得与制作者相同）。并排核验原图 vs 像素组件：检查辨识度、调色板统一、透明通道干净度、无版权/水印残留。不达标走退回重做，版权风险直接驳回。",
+      "primary_advance_transition_key": "qa_passed",
+      "metadata": {
+        "role_slot": "qa_reviewer",
+        "sod_must_differ_from": "pixelize_and_pack_component",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "godot_import_and_qa_capture",
+      "display_name": "Step 4: pixel-game-lab 导入冒烟与截图取证",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "将组件导入 /Users/yanfenma/workspace/project/pixel_game/pixel-game-lab 对应目录，顺序执行 ./run.sh validate、./run.sh test 与 ./run.sh qa，采集游戏内实装对比截图并确保全部断言通过（exit_code == 0）。",
+      "primary_advance_transition_key": "smoke_captured",
+      "metadata": {
+        "role_slot": "game_engineer",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "human_visual_signoff",
+      "display_name": "Step 5: 18765 人工 2 分钟视觉拍板",
+      "order_index": 4,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "将原图、像素组件图与 Godot 实装截图投递至本机 18765 端口 /api/human-cockpit/inbox 等待主人 2 分钟拍板。通过则完成入库；不满意走退回微调。",
+      "primary_advance_transition_key": "approved_into_library",
+      "metadata": {
+        "role_slot": "human_approver",
+        "cockpit_port": 18765,
+        "cockpit_path": "/api/human-cockpit/inbox",
+        "assistance_sla_hours": 24
+      }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "组件已质检并实装入库",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": {}
+    },
+    {
+      "node_key": "rejected",
+      "display_name": "版权或风格不符已驳回",
+      "order_index": 6,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": {}
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "spec_frozen",
+      "display_name": "规格与调色板已冻结",
+      "source_node_key": "spec_and_palette_freeze",
+      "target_node_key": "pixelize_and_pack_component",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "spec_json_path",
+          "pixel_size",
+          "palette_colors_count"
+        ],
+        "properties": {
+          "spec_json_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pixel_size": {
+            "type": "string",
+            "minLength": 3
+          },
+          "palette_colors_count": {
+            "type": "integer",
+            "minimum": 2
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "component_packed",
+      "display_name": "像素组件已打包待质检",
+      "source_node_key": "pixelize_and_pack_component",
+      "target_node_key": "visual_and_license_qa",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "output_png_path",
+          "component_meta_path",
+          "transparent_bg_clean"
+        ],
+        "properties": {
+          "output_png_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "component_meta_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "transparent_bg_clean": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "qa_passed",
+      "display_name": "视觉与版权核验通过",
+      "source_node_key": "visual_and_license_qa",
+      "target_node_key": "godot_import_and_qa_capture",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "style_consistent",
+          "license_clean",
+          "qa_notes"
+        ],
+        "properties": {
+          "style_consistent": {
+            "type": "boolean",
+            "const": true
+          },
+          "license_clean": {
+            "type": "boolean",
+            "const": true
+          },
+          "qa_notes": {
+            "type": "string",
+            "minLength": 2
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "qa_return_rework",
+      "display_name": "视觉不达标退回重做",
+      "source_node_key": "visual_and_license_qa",
+      "target_node_key": "pixelize_and_pack_component",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason",
+          "fix_checklist"
+        ],
+        "properties": {
+          "rootCauseNodeVisitId": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fix_checklist": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "qa_reject_license",
+      "display_name": "版权风险直接驳回",
+      "source_node_key": "visual_and_license_qa",
+      "target_node_key": "rejected",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reject_reason"
+        ],
+        "properties": {
+          "reject_reason": {
+            "type": "string",
+            "minLength": 2
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "smoke_captured",
+      "display_name": "Godot 冒烟全绿并已截图",
+      "source_node_key": "godot_import_and_qa_capture",
+      "target_node_key": "human_visual_signoff",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "validate_exit_code",
+          "test_exit_code",
+          "in_game_screenshot_path"
+        ],
+        "properties": {
+          "validate_exit_code": {
+            "type": "integer",
+            "const": 0
+          },
+          "test_exit_code": {
+            "type": "integer",
+            "const": 0
+          },
+          "in_game_screenshot_path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "approved_into_library",
+      "display_name": "主人拍板正式入库",
+      "source_node_key": "human_visual_signoff",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "approved_by_human",
+          "registered_asset_path"
+        ],
+        "properties": {
+          "approved_by_human": {
+            "type": "boolean",
+            "const": true
+          },
+          "registered_asset_path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "human_return_tweak",
+      "display_name": "主人退回微调像素组件",
+      "source_node_key": "human_visual_signoff",
+      "target_node_key": "pixelize_and_pack_component",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason",
+          "tweak_notes"
+        ],
+        "properties": {
+          "rootCauseNodeVisitId": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tweak_notes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}
