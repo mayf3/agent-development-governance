@@ -14,12 +14,39 @@
   "context_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["game_project", "asset_type", "style_guide_ref", "license_policy"],
+    "required": [
+      "game_project",
+      "asset_type",
+      "style_guide_ref",
+      "license_policy"
+    ],
     "properties": {
-      "game_project": { "type": "string", "minLength": 1 },
-      "asset_type": { "type": "string", "enum": ["sprite_sheet", "tileset", "ui_icon", "bgm", "sfx"] },
-      "style_guide_ref": { "type": "string", "minLength": 1 },
-      "license_policy": { "type": "string", "enum": ["original_generated", "cc0", "cc_by_attributed"] }
+      "game_project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "asset_type": {
+        "type": "string",
+        "enum": [
+          "sprite_sheet",
+          "tileset",
+          "ui_icon",
+          "bgm",
+          "sfx"
+        ]
+      },
+      "style_guide_ref": {
+        "type": "string",
+        "minLength": 1
+      },
+      "license_policy": {
+        "type": "string",
+        "enum": [
+          "original_generated",
+          "cc0",
+          "cc_by_attributed"
+        ]
+      }
     }
   },
   "nodes": [
@@ -33,7 +60,10 @@
       "assignee_input_key": null,
       "instructions": "明确分辨率、网格像素尺寸（如 16x16 / 32x32）、调色板约束或音频采样率与循环点要求。",
       "primary_advance_transition_key": "brief_ready",
-      "metadata": { "role_slot": "designer", "preferred_agent": "agt_game-designer" }
+      "metadata": {
+        "role_slot": "designer",
+        "preferred_agent": "agt_game-designer"
+      }
     },
     {
       "node_key": "produce_asset",
@@ -45,7 +75,10 @@
       "assignee_input_key": null,
       "instructions": "产出原始文件与透明底切图/无爆音音频，附带来源与版权声明元数据。",
       "primary_advance_transition_key": "asset_produced",
-      "metadata": { "role_slot": "artist", "preferred_agent": "agt_game-asset-agent" }
+      "metadata": {
+        "role_slot": "artist",
+        "preferred_agent": "agt_game-asset-agent"
+      }
     },
     {
       "node_key": "license_and_style_qa",
@@ -57,7 +90,11 @@
       "assignee_input_key": null,
       "instructions": "严守职责分离（核验者不得与制作者相同）。检查画风是否贴合项目调色板、透明通道/帧对齐是否无锯齿、版权来源是否清晰可商用。",
       "primary_advance_transition_key": "qa_approved",
-      "metadata": { "role_slot": "reviewer", "preferred_agent": "agt_qa-reviewer", "sod_must_differ_from": "produce_asset" }
+      "metadata": {
+        "role_slot": "reviewer",
+        "preferred_agent": "agt_qa-reviewer",
+        "sod_must_differ_from": "produce_asset"
+      }
     },
     {
       "node_key": "godot_import_smoke",
@@ -69,7 +106,10 @@
       "assignee_input_key": null,
       "instructions": "在 pixel-game-lab 跑一次导入校验，确认无加载报错后登记到 game-workbench 素材清单。",
       "primary_advance_transition_key": "asset_registered",
-      "metadata": { "role_slot": "builder", "preferred_agent": "agt_game-dev-agent" }
+      "metadata": {
+        "role_slot": "builder",
+        "preferred_agent": "agt_game-dev-agent"
+      }
     },
     {
       "node_key": "completed",
@@ -81,7 +121,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "success" }
+      "metadata": {
+        "outcome": "success"
+      }
     },
     {
       "node_key": "rejected_license_risk",
@@ -93,7 +135,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "rejected" }
+      "metadata": {
+        "outcome": "rejected"
+      }
     }
   ],
   "transitions": [
@@ -106,8 +150,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["spec_summary"],
-        "properties": { "spec_summary": { "type": "string", "minLength": 1 } }
+        "required": [
+          "spec_summary"
+        ],
+        "properties": {
+          "spec_summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -120,10 +171,22 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["asset_paths", "license_source"],
+        "required": [
+          "asset_paths",
+          "license_source"
+        ],
         "properties": {
-          "asset_paths": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-          "license_source": { "type": "string", "minLength": 1 }
+          "asset_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "license_source": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -137,10 +200,18 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reviewer_id", "style_match"],
+        "required": [
+          "reviewer_id",
+          "style_match"
+        ],
         "properties": {
-          "reviewer_id": { "type": "string", "minLength": 1 },
-          "style_match": { "type": "boolean" }
+          "reviewer_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "style_match": {
+            "type": "boolean"
+          }
         }
       },
       "metadata": {}
@@ -154,8 +225,33 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["feedback"],
-        "properties": { "feedback": { "type": "string", "minLength": 1 } }
+        "required": [
+          "feedback"
+        ],
+        "properties": {
+          "feedback": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rootCauseNodeVisitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "metadata": {}
     },
@@ -168,8 +264,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
-        "properties": { "reason": { "type": "string", "minLength": 1 } }
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -182,8 +285,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["manifest_entry_id"],
-        "properties": { "manifest_entry_id": { "type": "string", "minLength": 1 } }
+        "required": [
+          "manifest_entry_id"
+        ],
+        "properties": {
+          "manifest_entry_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     }

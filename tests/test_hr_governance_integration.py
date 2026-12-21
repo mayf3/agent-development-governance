@@ -77,13 +77,14 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         self.assertEqual(tripped["tripped_keys"], ["wf-b"])
         self.assertEqual(tripped["stale_running_count"], 2)
 
-    def test_lean_proof_gate_passes_on_all_ten_modules(self):
+    def test_lean_proof_gate_passes_on_all_eleven_modules(self):
         res = hgi.check_lean_proof_gate(REPO_ROOT)
         self.assertTrue(res["passed"], f"Unexpected findings: {res}")
         self.assertEqual(
             sorted(res["checked_files"]),
             [
                 "ControlPlaneRecoveryAndOrphanClosure.lean",
+                "CrossLayerContractAndAssistanceClosure.lean",
                 "ExecutionLivenessAndProgress.lean",
                 "GovernanceClosureAndSoD.lean",
                 "KnowledgeQualityAndPublicBoundary.lean",
@@ -494,6 +495,63 @@ class TestHrGovernanceIntegration(unittest.TestCase):
             self.assertEqual(rep["overall"], "ALERT")
             self.assertEqual(rep["workflow_attempts"]["status"], "ALERT_NEEDS_REVIEW")
             self.assertEqual(rep["workflow_attempts"]["needs_review_count"], 1)
+
+
+    def test_module_11_all_templates_cross_layer_witness_and_assistance_closure(self):
+        tpl_dir = Path(__file__).resolve().parents[1] / "tools" / "governance" / "workflow-templates"
+        tpl_files = sorted(tpl_dir.glob("*.json"))
+        self.assertGreaterEqual(len(tpl_files), 13)
+        for tf in tpl_files:
+            tpl = json.loads(tf.read_text(encoding="utf-8"))
+            res = hgi.audit_workflow_template_cross_layer_witnesses(tpl)
+            self.assertTrue(res["passed"], f"{tf.name} failed cross-layer witness check: {res['violations']}")
+
+        # Negative test: unsatisfiable RETURN schema caught immediately
+        bad_tpl = {
+            "definition_key": "bad_return_demo",
+            "transitions": [{
+                "transition_key": "reject",
+                "transition_effect": "RETURN",
+                "submission_schema": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["note"],
+                    "properties": {"note": {"type": "string"}},
+                },
+            }],
+        }
+        bad_res = hgi.audit_workflow_template_cross_layer_witnesses(bad_tpl)
+        self.assertFalse(bad_res["passed"])
+
+        # Module 11 assistance closure & projection parity
+        drifted = hgi.evaluate_cross_layer_assistance_closure(
+            covers_open=True,
+            covers_owner_pending=False,
+            covers_needs_review=False,
+            live_sink_port=18768,
+            requester_id="agt_hr-agent",
+            responder_id="agt_hr-agent",
+            escalates_to_human_on_sla=False,
+            downstream_required_fields=3,
+            upstream_provided_fields=1,
+            external_refs_verified=False,
+        )
+        self.assertFalse(drifted["admitted"])
+        self.assertEqual(len(drifted["violations"]), 5)
+
+        closed = hgi.evaluate_cross_layer_assistance_closure(
+            covers_open=True,
+            covers_owner_pending=True,
+            covers_needs_review=True,
+            live_sink_port=18765,
+            requester_id="agt_hr-agent",
+            responder_id="agt_qa-reviewer",
+            escalates_to_human_on_sla=True,
+            downstream_required_fields=3,
+            upstream_provided_fields=3,
+            external_refs_verified=True,
+        )
+        self.assertTrue(closed["admitted"])
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,12 +15,34 @@
   "context_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["toy_or_aid_name", "target_age_months", "learning_goal", "filament_material"],
+    "required": [
+      "toy_or_aid_name",
+      "target_age_months",
+      "learning_goal",
+      "filament_material"
+    ],
     "properties": {
-      "toy_or_aid_name": { "type": "string", "minLength": 1 },
-      "target_age_months": { "type": "integer", "minimum": 6, "maximum": 144 },
-      "learning_goal": { "type": "string", "minLength": 1 },
-      "filament_material": { "type": "string", "enum": ["PLA", "PETG", "TPU"] }
+      "toy_or_aid_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target_age_months": {
+        "type": "integer",
+        "minimum": 6,
+        "maximum": 144
+      },
+      "learning_goal": {
+        "type": "string",
+        "minLength": 1
+      },
+      "filament_material": {
+        "type": "string",
+        "enum": [
+          "PLA",
+          "PETG",
+          "TPU"
+        ]
+      }
     }
   },
   "nodes": [
@@ -34,7 +56,10 @@
       "assignee_input_key": null,
       "instructions": "明确对应月龄的精细动作/认知/语言训练目标、最小抓握尺寸以及配套亲子互动引导卡片。",
       "primary_advance_transition_key": "edu_design_ready",
-      "metadata": { "role_slot": "educator", "preferred_agent": "agt_education-agent" }
+      "metadata": {
+        "role_slot": "educator",
+        "preferred_agent": "agt_education-agent"
+      }
     },
     {
       "node_key": "cad_and_print_qa",
@@ -46,7 +71,10 @@
       "assignee_input_key": null,
       "instructions": "生成 STL/3MF 模型，执行 FDM 预检（悬垂/壁厚/公差/拼装强度/圆角倒角）并输出切片耗时、耗材与切面预览图。",
       "primary_advance_transition_key": "model_qa_passed",
-      "metadata": { "role_slot": "maker", "preferred_agent": "agt_3d-print-agent" }
+      "metadata": {
+        "role_slot": "maker",
+        "preferred_agent": "agt_3d-print-agent"
+      }
     },
     {
       "node_key": "child_safety_check",
@@ -58,7 +86,11 @@
       "assignee_input_key": null,
       "instructions": "严守职责分离核查 3 项硬红线：① 无可脱落/可误吞小零件（防窒息尺寸达标）；② 所有棱角已做圆角处理无毛刺尖角；③ 结构强度与材料符合当前月龄抓握啃咬安全。",
       "primary_advance_transition_key": "safety_passed",
-      "metadata": { "role_slot": "reviewer", "preferred_agent": "agt_qa-reviewer", "sod_must_differ_from": "cad_and_print_qa" }
+      "metadata": {
+        "role_slot": "reviewer",
+        "preferred_agent": "agt_qa-reviewer",
+        "sod_must_differ_from": "cad_and_print_qa"
+      }
     },
     {
       "node_key": "parent_approve_print",
@@ -70,7 +102,12 @@
       "assignee_input_key": null,
       "instructions": "家长核对预览图、打印时长与安全审查结论后确认开机打印。严禁无人值守自动启动加热设备。",
       "primary_advance_transition_key": "print_approved",
-      "metadata": { "human_gate": true, "role_slot": "parent_owner", "lane": "exploration", "auto_defer_hours": 72 }
+      "metadata": {
+        "human_gate": true,
+        "role_slot": "parent_owner",
+        "lane": "exploration",
+        "auto_defer_hours": 72
+      }
     },
     {
       "node_key": "print_feedback_and_archive",
@@ -82,7 +119,10 @@
       "assignee_input_key": null,
       "instructions": "记录宝宝实际反应、耐玩度、公差松紧照片结论，脱敏后可沉淀进 knowledgeOS（personal 域）作为后续教具迭代依据。",
       "primary_advance_transition_key": "archived_done",
-      "metadata": { "role_slot": "maker", "preferred_agent": "agt_3d-print-agent" }
+      "metadata": {
+        "role_slot": "maker",
+        "preferred_agent": "agt_3d-print-agent"
+      }
     },
     {
       "node_key": "completed",
@@ -94,7 +134,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "success" }
+      "metadata": {
+        "outcome": "success"
+      }
     },
     {
       "node_key": "deferred",
@@ -106,7 +148,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "deferred" }
+      "metadata": {
+        "outcome": "deferred"
+      }
     }
   ],
   "transitions": [
@@ -119,10 +163,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["interaction_guide", "min_part_dimension_mm"],
+        "required": [
+          "interaction_guide",
+          "min_part_dimension_mm"
+        ],
         "properties": {
-          "interaction_guide": { "type": "string", "minLength": 1 },
-          "min_part_dimension_mm": { "type": "number", "minimum": 32 }
+          "interaction_guide": {
+            "type": "string",
+            "minLength": 1
+          },
+          "min_part_dimension_mm": {
+            "type": "number",
+            "minimum": 32
+          }
         }
       },
       "metadata": {}
@@ -136,11 +189,24 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["model_path", "estimated_minutes", "grams"],
+        "required": [
+          "model_path",
+          "estimated_minutes",
+          "grams"
+        ],
         "properties": {
-          "model_path": { "type": "string", "minLength": 1 },
-          "estimated_minutes": { "type": "integer", "minimum": 1 },
-          "grams": { "type": "number", "minimum": 1 }
+          "model_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "estimated_minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "grams": {
+            "type": "number",
+            "minimum": 1
+          }
         }
       },
       "metadata": {}
@@ -154,11 +220,22 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["choke_hazard_clear", "edges_rounded", "reviewer_id"],
+        "required": [
+          "choke_hazard_clear",
+          "edges_rounded",
+          "reviewer_id"
+        ],
         "properties": {
-          "choke_hazard_clear": { "type": "boolean" },
-          "edges_rounded": { "type": "boolean" },
-          "reviewer_id": { "type": "string", "minLength": 1 }
+          "choke_hazard_clear": {
+            "type": "boolean"
+          },
+          "edges_rounded": {
+            "type": "boolean"
+          },
+          "reviewer_id": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -172,8 +249,33 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["safety_issue"],
-        "properties": { "safety_issue": { "type": "string", "minLength": 1 } }
+        "required": [
+          "safety_issue"
+        ],
+        "properties": {
+          "safety_issue": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rootCauseNodeVisitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "metadata": {}
     },
@@ -186,8 +288,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["approval_note"],
-        "properties": { "approval_note": { "type": "string", "minLength": 1 } }
+        "required": [
+          "approval_note"
+        ],
+        "properties": {
+          "approval_note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -200,8 +309,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
-        "properties": { "reason": { "type": "string", "minLength": 1 } }
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -214,8 +330,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["play_feedback"],
-        "properties": { "play_feedback": { "type": "string", "minLength": 1 } }
+        "required": [
+          "play_feedback"
+        ],
+        "properties": {
+          "play_feedback": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     }

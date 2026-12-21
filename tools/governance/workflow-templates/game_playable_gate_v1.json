@@ -16,11 +16,28 @@
   "context_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["game_project", "iteration_goal", "target_platform"],
+    "required": [
+      "game_project",
+      "iteration_goal",
+      "target_platform"
+    ],
     "properties": {
-      "game_project": { "type": "string", "minLength": 1 },
-      "iteration_goal": { "type": "string", "minLength": 1 },
-      "target_platform": { "type": "string", "enum": ["web_itch_io", "wechat_minigame", "local_demo"] }
+      "game_project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "iteration_goal": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target_platform": {
+        "type": "string",
+        "enum": [
+          "web_itch_io",
+          "wechat_minigame",
+          "local_demo"
+        ]
+      }
     }
   },
   "nodes": [
@@ -34,7 +51,10 @@
       "assignee_input_key": null,
       "instructions": "聚焦前 3 分钟核心循环体验与所需素材清单，一次只做一个可独立验证的小迭代。",
       "primary_advance_transition_key": "design_ready",
-      "metadata": { "role_slot": "designer", "preferred_agent": "agt_game-designer-agent" }
+      "metadata": {
+        "role_slot": "designer",
+        "preferred_agent": "agt_game-designer-agent"
+      }
     },
     {
       "node_key": "build_qa_and_record",
@@ -46,7 +66,10 @@
       "assignee_input_key": null,
       "instructions": "在隔离 worktree 完成开发与素材接入，必须跑通自动化测试并产出 ≥30 秒实机录屏，否则禁止推给本人验收。",
       "primary_advance_transition_key": "qa_and_video_ready",
-      "metadata": { "role_slot": "developer", "preferred_agent": "agt_game-dev-agent" }
+      "metadata": {
+        "role_slot": "developer",
+        "preferred_agent": "agt_game-dev-agent"
+      }
     },
     {
       "node_key": "owner_playtest_gate",
@@ -58,7 +81,12 @@
       "assignee_input_key": null,
       "instructions": "在个人工作台（18768）看 30 秒实机录屏 + 试玩清单，决定继续迭代/导出外发，还是休眠。72h 未看自动延期。",
       "primary_advance_transition_key": "playtest_approved",
-      "metadata": { "human_gate": true, "role_slot": "owner", "lane": "exploration", "auto_defer_hours": 72 }
+      "metadata": {
+        "human_gate": true,
+        "role_slot": "owner",
+        "lane": "exploration",
+        "auto_defer_hours": 72
+      }
     },
     {
       "node_key": "export_and_feed_content",
@@ -70,7 +98,10 @@
       "assignee_input_key": null,
       "instructions": "导出 HTML5/Web 构建包供人工上传 Itch.io，并将开发+自动化 QA 实录移交内容线作为公开建造素材。",
       "primary_advance_transition_key": "export_completed",
-      "metadata": { "role_slot": "producer", "preferred_agent": "agt_game-producer-agent" }
+      "metadata": {
+        "role_slot": "producer",
+        "preferred_agent": "agt_game-producer-agent"
+      }
     },
     {
       "node_key": "completed",
@@ -82,7 +113,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "success" }
+      "metadata": {
+        "outcome": "success"
+      }
     },
     {
       "node_key": "deferred",
@@ -94,7 +127,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "deferred" }
+      "metadata": {
+        "outcome": "deferred"
+      }
     }
   ],
   "transitions": [
@@ -107,10 +142,21 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["core_change", "asset_list"],
+        "required": [
+          "core_change",
+          "asset_list"
+        ],
         "properties": {
-          "core_change": { "type": "string", "minLength": 1 },
-          "asset_list": { "type": "array", "items": { "type": "string" } }
+          "core_change": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asset_list": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       },
       "metadata": {}
@@ -124,10 +170,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["test_summary", "recording_path"],
+        "required": [
+          "test_summary",
+          "recording_path"
+        ],
         "properties": {
-          "test_summary": { "type": "string", "minLength": 1 },
-          "recording_path": { "type": "string", "minLength": 1 }
+          "test_summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recording_path": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -141,8 +196,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["verdict_note"],
-        "properties": { "verdict_note": { "type": "string", "minLength": 1 } }
+        "required": [
+          "verdict_note"
+        ],
+        "properties": {
+          "verdict_note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -155,8 +217,33 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["feedback"],
-        "properties": { "feedback": { "type": "string", "minLength": 1 } }
+        "required": [
+          "feedback"
+        ],
+        "properties": {
+          "feedback": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rootCauseNodeVisitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "metadata": {}
     },
@@ -169,8 +256,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
-        "properties": { "reason": { "type": "string", "minLength": 1 } }
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -183,8 +277,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["export_artifact_path"],
-        "properties": { "export_artifact_path": { "type": "string", "minLength": 1 } }
+        "required": [
+          "export_artifact_path"
+        ],
+        "properties": {
+          "export_artifact_path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     }

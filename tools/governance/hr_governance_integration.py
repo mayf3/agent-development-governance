@@ -442,8 +442,79 @@ def evaluate_platform_auth_and_publish_precondition(
     }
 
 
+V3_ENGINE_RETURN_FIELDS = frozenset({
+    "rootCauseNodeVisitId",
+    "reasonCode",
+    "reason",
+    "relatedSubmissionIds",
+})
+
+
+def audit_workflow_template_cross_layer_witnesses(template: dict[str, Any]) -> dict[str, Any]:
+    """Module 11 gate: verifies every transition has a non-empty engine ∩ template witness and no stale cockpit port."""
+    violations: list[str] = []
+    raw_dump = json.dumps(template, ensure_ascii=False)
+    if "18768/api/human-cockpit/inbox" in raw_dump:
+        violations.append("stale cockpit endpoint 18768/api/human-cockpit/inbox (must be 18765)")
+
+    for tr in template.get("transitions", []):
+        tkey = str(tr.get("transition_key") or "unknown")
+        eff = str(tr.get("transition_effect") or tr.get("transition_type") or "").upper()
+        schema = tr.get("submission_schema")
+        if not isinstance(schema, dict):
+            continue
+        props = schema.get("properties") or {}
+        req = set(schema.get("required") or [])
+        undeclared = sorted(req - set(props.keys()))
+        if undeclared:
+            violations.append(f"{tkey}: required fields {undeclared} missing from properties")
+        if eff == "RETURN" and schema.get("additionalProperties") is False:
+            missing_v3 = sorted(V3_ENGINE_RETURN_FIELDS - set(props.keys()))
+            if missing_v3:
+                violations.append(
+                    f"{tkey}: unsatisfiable RETURN schema (additionalProperties=false omits engine v3 fields {missing_v3})"
+                )
+
+    return {
+        "definition_key": template.get("definition_key", "unknown"),
+        "passed": len(violations) == 0,
+        "violations": violations,
+    }
+
+
+def evaluate_cross_layer_assistance_closure(
+    *,
+    covers_open: bool,
+    covers_owner_pending: bool,
+    covers_needs_review: bool,
+    live_sink_port: int,
+    canonical_sink_port: int = 18765,
+    requester_id: str = "",
+    responder_id: str = "",
+    escalates_to_human_on_sla: bool = True,
+    downstream_required_fields: int = 0,
+    upstream_provided_fields: int = 0,
+    external_refs_verified: bool = True,
+) -> dict[str, Any]:
+    """Module 11 gate: enforces spec-to-runtime projection parity, non-self assistance, and handoff preflight."""
+    violations: list[str] = []
+    if not (covers_open and covers_owner_pending and covers_needs_review):
+        violations.append("live watchdog projection must cover OPEN, OWNER_PENDING, and NEEDS_REVIEW")
+    if live_sink_port != canonical_sink_port:
+        violations.append(f"live sink port drift: {live_sink_port} != canonical {canonical_sink_port}")
+    if requester_id and requester_id == responder_id and not escalates_to_human_on_sla:
+        violations.append(f"self-assistance deadlock: requester == responder ({requester_id}) without human SLA escalation")
+    if upstream_provided_fields < downstream_required_fields:
+        violations.append(
+            f"handoff contract gap: upstream provides {upstream_provided_fields} < downstream requires {downstream_required_fields}"
+        )
+    if not external_refs_verified:
+        violations.append("external definition/domain reference preflight not verified")
+    return {"admitted": len(violations) == 0, "violations": violations}
+
+
 def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
-    """Verify all 10 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
+    """Verify all 11 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
     required_files = [
         repo_root / "formal" / "WorkflowSupervision.lean",
         repo_root / "formal" / "WorkbenchFactoryAndLiveness.lean",
@@ -455,6 +526,7 @@ def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
         repo_root / "formal" / "MultiWorkbenchContractAndRollback.lean",
         repo_root / "formal" / "KnowledgeQualityAndPublicBoundary.lean",
         repo_root / "formal" / "PlatformAuthAndPublishPrecondition.lean",
+        repo_root / "formal" / "CrossLayerContractAndAssistanceClosure.lean",
     ]
     findings: list[str] = []
     checked: list[str] = []

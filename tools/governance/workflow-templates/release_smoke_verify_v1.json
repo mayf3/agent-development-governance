@@ -14,12 +14,29 @@
   "context_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["service_name", "launchd_label", "target_sha", "smoke_script_path"],
+    "required": [
+      "service_name",
+      "launchd_label",
+      "target_sha",
+      "smoke_script_path"
+    ],
     "properties": {
-      "service_name": { "type": "string", "minLength": 1 },
-      "launchd_label": { "type": "string", "minLength": 1 },
-      "target_sha": { "type": "string", "minLength": 7 },
-      "smoke_script_path": { "type": "string", "minLength": 1 }
+      "service_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "launchd_label": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target_sha": {
+        "type": "string",
+        "minLength": 7
+      },
+      "smoke_script_path": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   },
   "nodes": [
@@ -33,7 +50,10 @@
       "assignee_input_key": null,
       "instructions": "确认目标提交已在本地 main 且单元测试全部通过，记录 target_sha 与回滚锚点 SHA。",
       "primary_advance_transition_key": "main_verified",
-      "metadata": { "role_slot": "cto", "preferred_agent": "agt_cto-agent" }
+      "metadata": {
+        "role_slot": "cto",
+        "preferred_agent": "agt_cto-agent"
+      }
     },
     {
       "node_key": "restart_service",
@@ -45,7 +65,10 @@
       "assignee_input_key": null,
       "instructions": "在具备权限的本机终端执行 launchctl kickstart 重启对应 LaunchAgent，确保新代码加载生效。",
       "primary_advance_transition_key": "service_restarted",
-      "metadata": { "role_slot": "itops", "human_gate": true }
+      "metadata": {
+        "role_slot": "itops",
+        "human_gate": true
+      }
     },
     {
       "node_key": "run_smoke_check",
@@ -57,7 +80,10 @@
       "assignee_input_key": null,
       "instructions": "运行指定只读或 NON_BUSINESS_TEST 冒烟脚本（严禁回显密钥明文，严禁触发外部发布），核验新接口可达且门禁生效。",
       "primary_advance_transition_key": "smoke_passed",
-      "metadata": { "role_slot": "qa", "preferred_agent": "agt_qa-reviewer" }
+      "metadata": {
+        "role_slot": "qa",
+        "preferred_agent": "agt_qa-reviewer"
+      }
     },
     {
       "node_key": "completed",
@@ -69,7 +95,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "success" }
+      "metadata": {
+        "outcome": "success"
+      }
     },
     {
       "node_key": "human_required",
@@ -81,7 +109,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "escalated" }
+      "metadata": {
+        "outcome": "escalated"
+      }
     }
   ],
   "transitions": [
@@ -94,10 +124,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["rollback_sha", "test_summary"],
+        "required": [
+          "rollback_sha",
+          "test_summary"
+        ],
         "properties": {
-          "rollback_sha": { "type": "string", "minLength": 7 },
-          "test_summary": { "type": "string", "minLength": 1 }
+          "rollback_sha": {
+            "type": "string",
+            "minLength": 7
+          },
+          "test_summary": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -111,9 +150,14 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["restarted_at"],
+        "required": [
+          "restarted_at"
+        ],
         "properties": {
-          "restarted_at": { "type": "string", "minLength": 1 }
+          "restarted_at": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -127,9 +171,14 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["receipt_summary"],
+        "required": [
+          "receipt_summary"
+        ],
         "properties": {
-          "receipt_summary": { "type": "string", "minLength": 1 }
+          "receipt_summary": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -143,9 +192,28 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
+        "required": [
+          "reason"
+        ],
         "properties": {
-          "reason": { "type": "string", "minLength": 1 }
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rootCauseNodeVisitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       },
       "metadata": {}
@@ -159,9 +227,14 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["failure_evidence"],
+        "required": [
+          "failure_evidence"
+        ],
         "properties": {
-          "failure_evidence": { "type": "string", "minLength": 1 }
+          "failure_evidence": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}

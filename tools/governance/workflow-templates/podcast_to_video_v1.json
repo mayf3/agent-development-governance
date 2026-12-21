@@ -16,12 +16,30 @@
   "context_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["episode_id", "script_path", "audio_path", "target_duration_sec"],
+    "required": [
+      "episode_id",
+      "script_path",
+      "audio_path",
+      "target_duration_sec"
+    ],
     "properties": {
-      "episode_id": { "type": "string", "minLength": 1 },
-      "script_path": { "type": "string", "minLength": 1 },
-      "audio_path": { "type": "string", "minLength": 1 },
-      "target_duration_sec": { "type": "integer", "minimum": 30, "maximum": 900 }
+      "episode_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "script_path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "audio_path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target_duration_sec": {
+        "type": "integer",
+        "minimum": 30,
+        "maximum": 900
+      }
     }
   },
   "nodes": [
@@ -35,7 +53,10 @@
       "assignee_input_key": null,
       "instructions": "从 podcast-workbench-v2 定稿中抽取信息密度最高的片段、金句与精确音频时间戳，去除口水话与敏感信息。",
       "primary_advance_transition_key": "highlights_ready",
-      "metadata": { "role_slot": "producer", "preferred_agent": "agt_podcast-producer-agent" }
+      "metadata": {
+        "role_slot": "producer",
+        "preferred_agent": "agt_podcast-producer-agent"
+      }
     },
     {
       "node_key": "director_storyboard",
@@ -47,7 +68,10 @@
       "assignee_input_key": null,
       "instructions": "输出节奏表（beat_grid）与视觉分镜，强制采用动态叙事语言与清晰视觉层次，严禁静态 PPT 堆字。",
       "primary_advance_transition_key": "storyboard_ready",
-      "metadata": { "role_slot": "director", "preferred_agent": "agt_video-director-agent" }
+      "metadata": {
+        "role_slot": "director",
+        "preferred_agent": "agt_video-director-agent"
+      }
     },
     {
       "node_key": "render_video_draft",
@@ -59,7 +83,10 @@
       "assignee_input_key": null,
       "instructions": "调用本机 video-workbench（127.0.0.1:8300）合成音画同步成片、字幕与封面，生成待检文件路径。",
       "primary_advance_transition_key": "video_rendered",
-      "metadata": { "role_slot": "renderer", "preferred_agent": "agt_video-director-agent" }
+      "metadata": {
+        "role_slot": "renderer",
+        "preferred_agent": "agt_video-director-agent"
+      }
     },
     {
       "node_key": "independent_av_qa",
@@ -71,7 +98,11 @@
       "assignee_input_key": null,
       "instructions": "严守职责分离（核验者不得与导演/渲染者相同）。核查音画同步、字幕错别字、画面防误读与脱敏清洁度；不达标退回修改。",
       "primary_advance_transition_key": "av_qa_passed",
-      "metadata": { "role_slot": "reviewer", "preferred_agent": "agt_qa-reviewer", "sod_must_differ_from": "render_video_draft" }
+      "metadata": {
+        "role_slot": "reviewer",
+        "preferred_agent": "agt_qa-reviewer",
+        "sod_must_differ_from": "render_video_draft"
+      }
     },
     {
       "node_key": "package_to_publish_gate",
@@ -83,7 +114,11 @@
       "assignee_input_key": null,
       "instructions": "将过检成片与封面送入 18770 发布台保持待审批态（409 APPROVAL_REQUIRED），由本人确认后决定是否外发。",
       "primary_advance_transition_key": "publish_handoff_done",
-      "metadata": { "human_gate": true, "role_slot": "owner", "publish_gate_port": 18770 }
+      "metadata": {
+        "human_gate": true,
+        "role_slot": "owner",
+        "publish_gate_port": 18770
+      }
     },
     {
       "node_key": "completed",
@@ -95,7 +130,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "success" }
+      "metadata": {
+        "outcome": "success"
+      }
     },
     {
       "node_key": "deferred_or_dropped",
@@ -107,7 +144,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "deferred" }
+      "metadata": {
+        "outcome": "deferred"
+      }
     }
   ],
   "transitions": [
@@ -120,10 +159,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["highlight_count", "summary"],
+        "required": [
+          "highlight_count",
+          "summary"
+        ],
         "properties": {
-          "highlight_count": { "type": "integer", "minimum": 1 },
-          "summary": { "type": "string", "minLength": 1 }
+          "highlight_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -137,8 +185,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
-        "properties": { "reason": { "type": "string", "minLength": 1 } }
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -151,10 +206,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["storyboard_path", "scene_count"],
+        "required": [
+          "storyboard_path",
+          "scene_count"
+        ],
         "properties": {
-          "storyboard_path": { "type": "string", "minLength": 1 },
-          "scene_count": { "type": "integer", "minimum": 1 }
+          "storyboard_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scene_count": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       },
       "metadata": {}
@@ -168,10 +232,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["video_path", "duration_sec"],
+        "required": [
+          "video_path",
+          "duration_sec"
+        ],
         "properties": {
-          "video_path": { "type": "string", "minLength": 1 },
-          "duration_sec": { "type": "integer", "minimum": 1 }
+          "video_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration_sec": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       },
       "metadata": {}
@@ -185,10 +258,20 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reviewer_id", "qa_score"],
+        "required": [
+          "reviewer_id",
+          "qa_score"
+        ],
         "properties": {
-          "reviewer_id": { "type": "string", "minLength": 1 },
-          "qa_score": { "type": "integer", "minimum": 90, "maximum": 100 }
+          "reviewer_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "qa_score": {
+            "type": "integer",
+            "minimum": 90,
+            "maximum": 100
+          }
         }
       },
       "metadata": {}
@@ -202,8 +285,33 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["feedback"],
-        "properties": { "feedback": { "type": "string", "minLength": 1 } }
+        "required": [
+          "feedback"
+        ],
+        "properties": {
+          "feedback": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rootCauseNodeVisitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "metadata": {}
     },
@@ -216,9 +324,17 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["release_decision"],
+        "required": [
+          "release_decision"
+        ],
         "properties": {
-          "release_decision": { "type": "string", "enum": ["approved_to_publish", "local_archived"] }
+          "release_decision": {
+            "type": "string",
+            "enum": [
+              "approved_to_publish",
+              "local_archived"
+            ]
+          }
         }
       },
       "metadata": {}

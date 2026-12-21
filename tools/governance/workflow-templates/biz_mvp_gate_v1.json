@@ -16,12 +16,33 @@
   "context_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["opportunity_title", "evidence_links", "target_audience", "max_weeks"],
+    "required": [
+      "opportunity_title",
+      "evidence_links",
+      "target_audience",
+      "max_weeks"
+    ],
     "properties": {
-      "opportunity_title": { "type": "string", "minLength": 1 },
-      "evidence_links": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-      "target_audience": { "type": "string", "minLength": 1 },
-      "max_weeks": { "type": "integer", "minimum": 1, "maximum": 4 }
+      "opportunity_title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "evidence_links": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "target_audience": {
+        "type": "string",
+        "minLength": 1
+      },
+      "max_weeks": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4
+      }
     }
   },
   "nodes": [
@@ -35,7 +56,10 @@
       "assignee_input_key": null,
       "instructions": "汇集至少 1 条真实外部痛点证据与 knowledgeOS 已审核参考，禁止凭空拍脑袋提商业想法。",
       "primary_advance_transition_key": "evidence_ready",
-      "metadata": { "role_slot": "radar", "preferred_agent": "agt_needs-radar-agent" }
+      "metadata": {
+        "role_slot": "radar",
+        "preferred_agent": "agt_needs-radar-agent"
+      }
     },
     {
       "node_key": "draft_one_pager",
@@ -47,7 +71,10 @@
       "assignee_input_key": null,
       "instructions": "写清：面向谁、解决什么具体痛点、2 周内最小可交付物（教程/模板/小课）、投入上限与明确止损线。",
       "primary_advance_transition_key": "one_pager_ready",
-      "metadata": { "role_slot": "designer", "preferred_agent": "agt_biz-product-designer" }
+      "metadata": {
+        "role_slot": "designer",
+        "preferred_agent": "agt_biz-product-designer"
+      }
     },
     {
       "node_key": "independent_devil_advocate",
@@ -59,7 +86,11 @@
       "assignee_input_key": null,
       "instructions": "严守职责分离（不得与方案作者同一角色）。专门找漏洞、伪需求风险与过度设计，输出至少 2 条反对理由与止损建议。",
       "primary_advance_transition_key": "review_submitted",
-      "metadata": { "role_slot": "reviewer", "preferred_agent": "agt_biz-reviewer", "sod_must_differ_from": "draft_one_pager" }
+      "metadata": {
+        "role_slot": "reviewer",
+        "preferred_agent": "agt_biz-reviewer",
+        "sod_must_differ_from": "draft_one_pager"
+      }
     },
     {
       "node_key": "owner_go_kill_gate",
@@ -71,7 +102,12 @@
       "assignee_input_key": null,
       "instructions": "在个人工作台（18768）结合一页纸方案与反方意见拍板。超过 72 小时未处理则自动延期归档，不标红催促。",
       "primary_advance_transition_key": "go_approved",
-      "metadata": { "human_gate": true, "role_slot": "owner", "lane": "exploration", "auto_defer_hours": 72 }
+      "metadata": {
+        "human_gate": true,
+        "role_slot": "owner",
+        "lane": "exploration",
+        "auto_defer_hours": 72
+      }
     },
     {
       "node_key": "produce_and_package",
@@ -83,7 +119,10 @@
       "assignee_input_key": null,
       "instructions": "基于 knowledgeOS 已审核内容产出教材/模板并完成 18770 建包校验。严禁绕过 409 APPROVAL_REQUIRED 自动外发。",
       "primary_advance_transition_key": "mvp_packaged",
-      "metadata": { "role_slot": "producer", "preferred_agent": "agt_course-community-agent" }
+      "metadata": {
+        "role_slot": "producer",
+        "preferred_agent": "agt_course-community-agent"
+      }
     },
     {
       "node_key": "completed",
@@ -95,7 +134,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "success" }
+      "metadata": {
+        "outcome": "success"
+      }
     },
     {
       "node_key": "deferred_or_killed",
@@ -107,7 +148,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "deferred" }
+      "metadata": {
+        "outcome": "deferred"
+      }
     }
   ],
   "transitions": [
@@ -120,8 +163,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["pain_point_summary"],
-        "properties": { "pain_point_summary": { "type": "string", "minLength": 1 } }
+        "required": [
+          "pain_point_summary"
+        ],
+        "properties": {
+          "pain_point_summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -134,10 +184,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["deliverable_format", "stop_loss_rule"],
+        "required": [
+          "deliverable_format",
+          "stop_loss_rule"
+        ],
         "properties": {
-          "deliverable_format": { "type": "string", "minLength": 1 },
-          "stop_loss_rule": { "type": "string", "minLength": 1 }
+          "deliverable_format": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stop_loss_rule": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -151,10 +210,22 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["objections", "reviewer_id"],
+        "required": [
+          "objections",
+          "reviewer_id"
+        ],
         "properties": {
-          "objections": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
-          "reviewer_id": { "type": "string", "minLength": 1 }
+          "objections": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2
+          },
+          "reviewer_id": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -168,8 +239,33 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["feedback"],
-        "properties": { "feedback": { "type": "string", "minLength": 1 } }
+        "required": [
+          "feedback"
+        ],
+        "properties": {
+          "feedback": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rootCauseNodeVisitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "metadata": {}
     },
@@ -182,8 +278,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["budget_note"],
-        "properties": { "budget_note": { "type": "string", "minLength": 1 } }
+        "required": [
+          "budget_note"
+        ],
+        "properties": {
+          "budget_note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -196,8 +299,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
-        "properties": { "reason": { "type": "string", "minLength": 1 } }
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -210,8 +320,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["release_id"],
-        "properties": { "release_id": { "type": "string", "minLength": 1 } }
+        "required": [
+          "release_id"
+        ],
+        "properties": {
+          "release_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     }

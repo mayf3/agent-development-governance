@@ -11,7 +11,10 @@
     "canonical_kb": "knowledgeOS",
     "canonical_vault_path": "/Users/yanfenma/workspace/project/knowledge-vault",
     "canonical_state_path": "/Users/yanfenma/workspace/project/.knowledge-os-state",
-    "review_tiers": ["agent_qa_verified", "human_verified"],
+    "review_tiers": [
+      "agent_qa_verified",
+      "human_verified"
+    ],
     "default_local_reviewer": "agt_qa-reviewer",
     "assistance_sla_hours": 4,
     "exploration_auto_defer_hours": 72,
@@ -33,15 +36,31 @@
       },
       "domain": {
         "type": "string",
-        "enum": ["technology", "research", "podcast", "education", "personal", "family", "diy"]
+        "enum": [
+          "technology",
+          "research",
+          "podcast",
+          "education",
+          "personal",
+          "family",
+          "diy"
+        ]
       },
       "requested_access": {
         "type": "string",
-        "enum": ["local", "public"]
+        "enum": [
+          "local",
+          "public"
+        ]
       },
       "evidence_type": {
         "type": "string",
-        "enum": ["hard_evidence", "daily_thought", "external_feedback", "research_note"]
+        "enum": [
+          "hard_evidence",
+          "daily_thought",
+          "external_feedback",
+          "research_note"
+        ]
       },
       "request_human_endorsement": {
         "type": "boolean"
@@ -208,11 +227,23 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["source_id", "candidate_id", "secret_scan_clean"],
+        "required": [
+          "source_id",
+          "candidate_id",
+          "secret_scan_clean"
+        ],
         "properties": {
-          "source_id": { "type": "string", "minLength": 1 },
-          "candidate_id": { "type": "string", "minLength": 1 },
-          "secret_scan_clean": { "type": "boolean" }
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "secret_scan_clean": {
+            "type": "boolean"
+          }
         }
       },
       "metadata": {}
@@ -226,9 +257,14 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
+        "required": [
+          "reason"
+        ],
         "properties": {
-          "reason": { "type": "string", "minLength": 1 }
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -242,10 +278,26 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["topic_tags", "dedup_status"],
+        "required": [
+          "topic_tags",
+          "dedup_status"
+        ],
         "properties": {
-          "topic_tags": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-          "dedup_status": { "type": "string", "enum": ["unique", "merged", "conflict_flagged"] }
+          "topic_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "dedup_status": {
+            "type": "string",
+            "enum": [
+              "unique",
+              "merged",
+              "conflict_flagged"
+            ]
+          }
         }
       },
       "metadata": {}
@@ -259,11 +311,22 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reviewer_id", "citations_verified", "secret_scan_clean"],
+        "required": [
+          "reviewer_id",
+          "citations_verified",
+          "secret_scan_clean"
+        ],
         "properties": {
-          "reviewer_id": { "type": "string", "minLength": 1 },
-          "citations_verified": { "type": "boolean" },
-          "secret_scan_clean": { "type": "boolean" }
+          "reviewer_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "citations_verified": {
+            "type": "boolean"
+          },
+          "secret_scan_clean": {
+            "type": "boolean"
+          }
         }
       },
       "metadata": {}
@@ -277,9 +340,32 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["feedback"],
+        "required": [
+          "feedback"
+        ],
         "properties": {
-          "feedback": { "type": "string", "minLength": 1 }
+          "feedback": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rootCauseNodeVisitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       },
       "metadata": {}
@@ -293,9 +379,14 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
+        "required": [
+          "reason"
+        ],
         "properties": {
-          "reason": { "type": "string", "minLength": 1 }
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -309,9 +400,14 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
+        "required": [
+          "reason"
+        ],
         "properties": {
-          "reason": { "type": "string", "minLength": 1 }
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -325,12 +421,28 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["approved_by", "review_tier", "human_verified", "reindexed"],
+        "required": [
+          "approved_by",
+          "review_tier",
+          "human_verified",
+          "reindexed"
+        ],
         "properties": {
-          "approved_by": { "type": "string", "minLength": 1 },
-          "review_tier": { "type": "string", "const": "agent_qa_verified" },
-          "human_verified": { "type": "boolean", "const": false },
-          "reindexed": { "type": "boolean" }
+          "approved_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "review_tier": {
+            "type": "string",
+            "const": "agent_qa_verified"
+          },
+          "human_verified": {
+            "type": "boolean",
+            "const": false
+          },
+          "reindexed": {
+            "type": "boolean"
+          }
         }
       },
       "metadata": {}
@@ -344,11 +456,24 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["approved_by", "review_tier", "endorsement_reason"],
+        "required": [
+          "approved_by",
+          "review_tier",
+          "endorsement_reason"
+        ],
         "properties": {
-          "approved_by": { "type": "string", "minLength": 1 },
-          "review_tier": { "type": "string", "const": "agent_qa_verified" },
-          "endorsement_reason": { "type": "string", "minLength": 1 }
+          "approved_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "review_tier": {
+            "type": "string",
+            "const": "agent_qa_verified"
+          },
+          "endorsement_reason": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -362,9 +487,14 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
+        "required": [
+          "reason"
+        ],
         "properties": {
-          "reason": { "type": "string", "minLength": 1 }
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -378,12 +508,32 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["approved_candidate_ids", "reviewer", "review_tier", "human_verified"],
+        "required": [
+          "approved_candidate_ids",
+          "reviewer",
+          "review_tier",
+          "human_verified"
+        ],
         "properties": {
-          "approved_candidate_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-          "reviewer": { "type": "string", "minLength": 1 },
-          "review_tier": { "type": "string", "const": "human_verified" },
-          "human_verified": { "type": "boolean", "const": true }
+          "approved_candidate_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "reviewer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "review_tier": {
+            "type": "string",
+            "const": "human_verified"
+          },
+          "human_verified": {
+            "type": "boolean",
+            "const": true
+          }
         }
       },
       "metadata": {}
@@ -397,9 +547,32 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["feedback"],
+        "required": [
+          "feedback"
+        ],
         "properties": {
-          "feedback": { "type": "string", "minLength": 1 }
+          "feedback": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rootCauseNodeVisitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       },
       "metadata": {}
@@ -413,9 +586,14 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
+        "required": [
+          "reason"
+        ],
         "properties": {
-          "reason": { "type": "string", "minLength": 1 }
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -429,11 +607,23 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["tutorial_ready", "topic_source_count", "human_verified_count"],
+        "required": [
+          "tutorial_ready",
+          "topic_source_count",
+          "human_verified_count"
+        ],
         "properties": {
-          "tutorial_ready": { "type": "boolean" },
-          "topic_source_count": { "type": "integer", "minimum": 1 },
-          "human_verified_count": { "type": "integer", "minimum": 0 }
+          "tutorial_ready": {
+            "type": "boolean"
+          },
+          "topic_source_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "human_verified_count": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       },
       "metadata": {}

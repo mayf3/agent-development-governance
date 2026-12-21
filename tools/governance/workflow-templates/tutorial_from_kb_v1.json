@@ -16,12 +16,36 @@
   "context_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["topic_slug", "target_audience", "source_card_ids", "output_format"],
+    "required": [
+      "topic_slug",
+      "target_audience",
+      "source_card_ids",
+      "output_format"
+    ],
     "properties": {
-      "topic_slug": { "type": "string", "minLength": 1 },
-      "target_audience": { "type": "string", "minLength": 1 },
-      "source_card_ids": { "type": "array", "items": { "type": "string" }, "minItems": 3 },
-      "output_format": { "type": "string", "enum": ["markdown_series", "handbook_pdf", "course_module"] }
+      "topic_slug": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target_audience": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source_card_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 3
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "markdown_series",
+          "handbook_pdf",
+          "course_module"
+        ]
+      }
     }
   },
   "nodes": [
@@ -35,7 +59,10 @@
       "assignee_input_key": null,
       "instructions": "显式读取 /Users/yanfenma/workspace/project/knowledge-vault/02-Knowledge，核实所列条目均已过审（agent_qa_verified 或 human_verified），具备至少 3 份不同日期的实证原件与可运行验证脚本，严禁无出处凭空编造教材。",
       "primary_advance_transition_key": "readiness_confirmed",
-      "metadata": { "role_slot": "curator", "preferred_agent": "agt_knowledge-curator-agent" }
+      "metadata": {
+        "role_slot": "curator",
+        "preferred_agent": "agt_knowledge-curator-agent"
+      }
     },
     {
       "node_key": "draft_outline",
@@ -47,7 +74,10 @@
       "assignee_input_key": null,
       "instructions": "基于已审核条目规划清晰的学习路径、每章实操实验与对应 knowledgeOS 条目编号映射表。",
       "primary_advance_transition_key": "outline_ready",
-      "metadata": { "role_slot": "author", "preferred_agent": "agt_course-community-agent" }
+      "metadata": {
+        "role_slot": "author",
+        "preferred_agent": "agt_course-community-agent"
+      }
     },
     {
       "node_key": "write_grounded_chapters",
@@ -59,7 +89,10 @@
       "assignee_input_key": null,
       "instructions": "逐章撰写教材内容，每个关键论点与命令示例都必须挂载 knowledgeOS 条目 ID 与实测结果，脱敏清除所有私钥与内部单号。",
       "primary_advance_transition_key": "draft_ready",
-      "metadata": { "role_slot": "author", "preferred_agent": "agt_course-community-agent" }
+      "metadata": {
+        "role_slot": "author",
+        "preferred_agent": "agt_course-community-agent"
+      }
     },
     {
       "node_key": "independent_fact_check",
@@ -71,7 +104,11 @@
       "assignee_input_key": null,
       "instructions": "严守职责分离（核验者不得与作者相同）。核对所有引用出处、命令可复现性与脱敏清洁度；不达标则退回重写。",
       "primary_advance_transition_key": "fact_check_passed",
-      "metadata": { "role_slot": "reviewer", "preferred_agent": "agt_qa-reviewer", "sod_must_differ_from": "write_grounded_chapters" }
+      "metadata": {
+        "role_slot": "reviewer",
+        "preferred_agent": "agt_qa-reviewer",
+        "sod_must_differ_from": "write_grounded_chapters"
+      }
     },
     {
       "node_key": "package_for_publish_gate",
@@ -83,7 +120,11 @@
       "assignee_input_key": null,
       "instructions": "将核验通过的教材打包送入 18770 发布台并保持在待审批态（409 APPROVAL_REQUIRED），由本人在 18768/18770 决定是否公开发布或先留作内部参考。",
       "primary_advance_transition_key": "packaged_for_owner",
-      "metadata": { "human_gate": true, "role_slot": "owner", "publish_gate_port": 18770 }
+      "metadata": {
+        "human_gate": true,
+        "role_slot": "owner",
+        "publish_gate_port": 18770
+      }
     },
     {
       "node_key": "completed",
@@ -95,7 +136,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "success" }
+      "metadata": {
+        "outcome": "success"
+      }
     },
     {
       "node_key": "deferred_insufficient_evidence",
@@ -107,7 +150,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "deferred" }
+      "metadata": {
+        "outcome": "deferred"
+      }
     }
   ],
   "transitions": [
@@ -120,10 +165,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["verified_card_count", "distinct_dates"],
+        "required": [
+          "verified_card_count",
+          "distinct_dates"
+        ],
         "properties": {
-          "verified_card_count": { "type": "integer", "minimum": 3 },
-          "distinct_dates": { "type": "integer", "minimum": 1 }
+          "verified_card_count": {
+            "type": "integer",
+            "minimum": 3
+          },
+          "distinct_dates": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       },
       "metadata": {}
@@ -137,8 +191,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["missing_items"],
-        "properties": { "missing_items": { "type": "string", "minLength": 1 } }
+        "required": [
+          "missing_items"
+        ],
+        "properties": {
+          "missing_items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -151,10 +212,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["chapter_count", "outline_path"],
+        "required": [
+          "chapter_count",
+          "outline_path"
+        ],
         "properties": {
-          "chapter_count": { "type": "integer", "minimum": 1 },
-          "outline_path": { "type": "string", "minLength": 1 }
+          "chapter_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "outline_path": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}
@@ -168,10 +238,22 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["draft_path", "cited_card_ids"],
+        "required": [
+          "draft_path",
+          "cited_card_ids"
+        ],
         "properties": {
-          "draft_path": { "type": "string", "minLength": 1 },
-          "cited_card_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          "draft_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cited_card_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
         }
       },
       "metadata": {}
@@ -185,10 +267,18 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reviewer_id", "secret_scan_clean"],
+        "required": [
+          "reviewer_id",
+          "secret_scan_clean"
+        ],
         "properties": {
-          "reviewer_id": { "type": "string", "minLength": 1 },
-          "secret_scan_clean": { "type": "boolean" }
+          "reviewer_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "secret_scan_clean": {
+            "type": "boolean"
+          }
         }
       },
       "metadata": {}
@@ -202,8 +292,33 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["feedback"],
-        "properties": { "feedback": { "type": "string", "minLength": 1 } }
+        "required": [
+          "feedback"
+        ],
+        "properties": {
+          "feedback": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rootCauseNodeVisitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "metadata": {}
     },
@@ -216,10 +331,22 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["artifact_path", "publish_decision"],
+        "required": [
+          "artifact_path",
+          "publish_decision"
+        ],
         "properties": {
-          "artifact_path": { "type": "string", "minLength": 1 },
-          "publish_decision": { "type": "string", "enum": ["approved_to_publish", "local_only_archived"] }
+          "artifact_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "publish_decision": {
+            "type": "string",
+            "enum": [
+              "approved_to_publish",
+              "local_only_archived"
+            ]
+          }
         }
       },
       "metadata": {}
