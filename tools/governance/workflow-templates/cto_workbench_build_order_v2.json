@@ -24,12 +24,35 @@
       "mandatory_7_gates"
     ],
     "properties": {
-      "workbench_name": { "type": "string", "minLength": 1 },
-      "packet_git_ref": { "type": "string", "minLength": 1 },
-      "baseline_sha": { "type": "string", "minLength": 7 },
-      "required_subtasks": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-      "mandatory_7_gates": { "type": "array", "items": { "type": "string" }, "minItems": 7 },
-      "schedule_note": { "type": "string" }
+      "workbench_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "packet_git_ref": {
+        "type": "string",
+        "minLength": 1
+      },
+      "baseline_sha": {
+        "type": "string",
+        "minLength": 7
+      },
+      "required_subtasks": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "mandatory_7_gates": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 7
+      },
+      "schedule_note": {
+        "type": "string"
+      }
     }
   },
   "nodes": [
@@ -43,7 +66,11 @@
       "assignee_input_key": null,
       "instructions": "通过 git show main:... 读取最新提单包（严禁直读过期检区路径），锚定 baseline_sha 与全量必做子任务列表，在 2 小时内派发给 CTO；若超 2 小时未受理则直接走 TERMINATE 升级人工，杜绝 intake 饥饿。",
       "primary_advance_transition_key": "dispatch_to_cto",
-      "metadata": { "role_slot": "hr", "preferred_agent": "agt_hr-agent", "intake_sla_hours": 2 }
+      "metadata": {
+        "role_slot": "hr",
+        "preferred_agent": "agt_hr-agent",
+        "intake_sla_hours": 2
+      }
     },
     {
       "node_key": "build",
@@ -55,7 +82,11 @@
       "assignee_input_key": null,
       "instructions": "按 required_subtasks 派发研发小组或本机编码子任务完成真实代码开发、测试与门户清单更新。提交验收时必须提供严格不同于 baseline_sha 的新 commit SHA、全部子任务逐项完成证据及实跑测试日志；严禁以“老基线已存在”重复交差。若无法直接写代码，必须显式派发编码执行器或在 2 次内触发熔断升级。",
       "primary_advance_transition_key": "submit_for_verify",
-      "metadata": { "role_slot": "cto", "preferred_agent": "agt_cto-agent", "require_new_commit": true }
+      "metadata": {
+        "role_slot": "cto",
+        "preferred_agent": "agt_cto-agent",
+        "require_new_commit": true
+      }
     },
     {
       "node_key": "verify",
@@ -84,7 +115,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "success" }
+      "metadata": {
+        "outcome": "success"
+      }
     },
     {
       "node_key": "human_required",
@@ -96,7 +129,9 @@
       "assignee_input_key": null,
       "instructions": null,
       "primary_advance_transition_key": null,
-      "metadata": { "outcome": "escalated" }
+      "metadata": {
+        "outcome": "escalated"
+      }
     }
   ],
   "transitions": [
@@ -109,10 +144,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["anchored_baseline_sha", "subtask_count"],
+        "required": [
+          "anchored_baseline_sha",
+          "subtask_count"
+        ],
         "properties": {
-          "anchored_baseline_sha": { "type": "string", "minLength": 7 },
-          "subtask_count": { "type": "integer", "minimum": 1 }
+          "anchored_baseline_sha": {
+            "type": "string",
+            "minLength": 7
+          },
+          "subtask_count": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       },
       "metadata": {}
@@ -126,8 +170,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["reason"],
-        "properties": { "reason": { "type": "string", "minLength": 1 } }
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -140,12 +191,31 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["submitted_sha", "completed_subtasks", "test_summary", "tests_passed"],
+        "required": [
+          "submitted_sha",
+          "completed_subtasks",
+          "test_summary",
+          "tests_passed"
+        ],
         "properties": {
-          "submitted_sha": { "type": "string", "minLength": 7 },
-          "completed_subtasks": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-          "test_summary": { "type": "string", "minLength": 1 },
-          "tests_passed": { "type": "boolean" }
+          "submitted_sha": {
+            "type": "string",
+            "minLength": 7
+          },
+          "completed_subtasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "test_summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tests_passed": {
+            "type": "boolean"
+          }
         }
       },
       "metadata": {}
@@ -159,8 +229,15 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["blocker_reason"],
-        "properties": { "blocker_reason": { "type": "string", "minLength": 1 } }
+        "required": [
+          "blocker_reason"
+        ],
+        "properties": {
+          "blocker_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "metadata": {}
     },
@@ -173,12 +250,29 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["verified_sha", "verified_obligation_count", "total_obligation_count", "all_tests_passed"],
+        "required": [
+          "verified_sha",
+          "verified_obligation_count",
+          "total_obligation_count",
+          "all_tests_passed"
+        ],
         "properties": {
-          "verified_sha": { "type": "string", "minLength": 7 },
-          "verified_obligation_count": { "type": "integer", "minimum": 1 },
-          "total_obligation_count": { "type": "integer", "minimum": 1 },
-          "all_tests_passed": { "type": "boolean", "const": true }
+          "verified_sha": {
+            "type": "string",
+            "minLength": 7
+          },
+          "verified_obligation_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total_obligation_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "all_tests_passed": {
+            "type": "boolean",
+            "const": true
+          }
         }
       },
       "metadata": {}
@@ -192,10 +286,41 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["missing_obligations", "zero_progress_return_count"],
+        "required": [
+          "missing_obligations",
+          "zero_progress_return_count"
+        ],
         "properties": {
-          "missing_obligations": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-          "zero_progress_return_count": { "type": "integer", "minimum": 0, "maximum": 1 }
+          "missing_obligations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "zero_progress_return_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "rootCauseNodeVisitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       },
       "metadata": {}
@@ -209,10 +334,19 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["zero_progress_return_count", "reason"],
+        "required": [
+          "zero_progress_return_count",
+          "reason"
+        ],
         "properties": {
-          "zero_progress_return_count": { "type": "integer", "minimum": 2 },
-          "reason": { "type": "string", "minLength": 1 }
+          "zero_progress_return_count": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "metadata": {}

@@ -457,5 +457,43 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         self.assertTrue(ok["admitted"])
         self.assertFalse(ok["must_notify_human_reauth"])
 
+
+    def test_needs_review_alert_and_return_rework_schema_compat(self):
+        import tempfile, sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "governance"))
+        import platform_health_audit as pha
+
+        # 1. Verify cto_workbench_build_order_v2 allows v3 RETURN metadata fields
+        tpl = json.loads(
+            (Path(__file__).resolve().parents[1] / "tools" / "governance" / "workflow-templates" / "cto_workbench_build_order_v2.json").read_text(encoding="utf-8")
+        )
+        ret_tr = [t for t in tpl["transitions"] if t["transition_key"] == "verify_return_rework"][0]
+        props = ret_tr["submission_schema"]["properties"]
+        for k in ("rootCauseNodeVisitId", "reasonCode", "reason", "relatedSubmissionIds"):
+            self.assertIn(k, props)
+
+        # 2. Verify NEEDS_REVIEW raises ALERT_NEEDS_REVIEW
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "control").mkdir()
+            (root / "workflow-execution").mkdir()
+            (root / "scheduler").mkdir()
+            (root / "control" / "turn-recovery-v3.json").write_text(json.dumps({"records": {}}), encoding="utf-8")
+            (root / "workflow-execution" / "attempts.jsonl").write_text(
+                json.dumps({
+                    "workflowInstanceId": "12f860d4-0000-0000-0000-000000000000",
+                    "agentId": "agt_hr-agent",
+                    "kind": "readback_checked",
+                    "expectedState": "NEEDS_REVIEW",
+                    "reason": "unfinished_visit_recheck",
+                }) + "\n",
+                encoding="utf-8",
+            )
+            (root / "scheduler" / "jobs.json").write_text(json.dumps({"jobs": []}), encoding="utf-8")
+            rep = pha.run_platform_audit(agent_core_dir=root, cron_bin=root / "x", release_link=root / "y")
+            self.assertEqual(rep["overall"], "ALERT")
+            self.assertEqual(rep["workflow_attempts"]["status"], "ALERT_NEEDS_REVIEW")
+            self.assertEqual(rep["workflow_attempts"]["needs_review_count"], 1)
+
 if __name__ == "__main__":
     unittest.main()

@@ -85,8 +85,14 @@ def audit_workflow_attempts(attempts_path: Path, tail_lines: int = 300) -> dict[
         kind = str(rec.get("kind") or "")
         agent = str(rec.get("agentId") or "unknown")
         reason = str(rec.get("reason") or rec.get("status") or "")
+        exp_state = str(rec.get("expectedState") or "")
         if inst:
-            latest_by_instance[inst] = {"kind": kind, "agent": agent, "reason": reason}
+            latest_by_instance[inst] = {
+                "kind": kind,
+                "agent": agent,
+                "reason": reason,
+                "expected_state": exp_state,
+            }
         if kind == "delivery_failed" or "trusted_not_executed_terminal" in reason:
             delivery_failed_recent.append({
                 "instance_prefix": inst[:8],
@@ -108,9 +114,17 @@ def audit_workflow_attempts(attempts_path: Path, tail_lines: int = 300) -> dict[
         if cnt >= 2
     ]
 
+    needs_review_instances = [
+        {"instance_prefix": k[:8], "agent": v["agent"], "reason": v["reason"]}
+        for k, v in latest_by_instance.items()
+        if v.get("expected_state") == "NEEDS_REVIEW"
+    ]
+
     status = "OK"
     if orphan_candidates:
         status = "ALERT_ORPHANS"
+    elif needs_review_instances:
+        status = "ALERT_NEEDS_REVIEW"
     elif hot_review_agents:
         status = "WARN_QUEUE_BACKLOG"
 
@@ -119,6 +133,8 @@ def audit_workflow_attempts(attempts_path: Path, tail_lines: int = 300) -> dict[
         "scanned_lines": len(lines),
         "orphan_candidate_count": len(orphan_candidates),
         "orphan_candidates": orphan_candidates[:15],
+        "needs_review_count": len(needs_review_instances),
+        "needs_review_instances": needs_review_instances[:20],
         "hot_unfinished_recheck_agents": hot_review_agents,
         "status": status,
     }
@@ -156,14 +172,35 @@ def audit_scheduler_jobs(jobs_path: Path) -> dict[str, Any]:
                 "last_run_ms": st.get("lastRunAtMs"),
             })
 
+    prompt_drifts: list[dict[str, Any]] = []
+    for j in enabled_jobs:
+        name = str(j.get("name") or j.get("title") or "")
+        if "协助单超时巡检" in name:
+            msg = str((j.get("payload") or {}).get("message") or "")
+            issues = []
+            if "OWNER_PENDING" not in msg:
+                issues.append("missing OWNER_PENDING coverage")
+            if "18768/api/human-cockpit/inbox" in msg:
+                issues.append("stale cockpit port 18768 (should be 18765)")
+            if issues:
+                prompt_drifts.append({"name": name, "issues": issues})
+
+    sched_status = "OK"
+    if prompt_drifts:
+        sched_status = "WARN_CRON_PROMPT_DRIFT"
+    elif failed_enabled:
+        sched_status = "WARN_FAILED_JOBS"
+
     return {
         "present": True,
         "total_jobs": len(jobs),
         "enabled_jobs": len(enabled_jobs),
         "failed_enabled_count": len(failed_enabled),
         "failed_enabled": failed_enabled[:15],
+        "prompt_drift_count": len(prompt_drifts),
+        "prompt_drifts": prompt_drifts,
         "critical_jobs": critical_watch,
-        "status": "OK" if len(failed_enabled) == 0 else "WARN_FAILED_JOBS",
+        "status": sched_status,
     }
 
 
@@ -231,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"Platform Health Audit: {report['overall']} ({report['elapsed_ms']} ms)")
         print(f"  - Turn Fences:       {report['turn_fences']['status']} (active={report['turn_fences'].get('active_fence_count', 0)})")
-        print(f"  - Workflow Attempts: {report['workflow_attempts']['status']} (orphans={report['workflow_attempts'].get('orphan_candidate_count', 0)})")
+        print(f"  - Workflow Attempts: {report['workflow_attempts']['status']} (orphans={report['workflow_attempts'].get('orphan_candidate_count', 0)}, needs_review={report['workflow_attempts'].get('needs_review_count', 0)})")
         print(f"  - Scheduler Jobs:    {report['scheduler']['status']} (enabled={report['scheduler'].get('enabled_jobs', 0)}, failed={report['scheduler'].get('failed_enabled_count', 0)})")
         print(f"  - CLI/Runtime Parity:{report['cli_parity']['status']} (drifted={report['cli_parity']['drifted']})")
     return 0 if report["overall"] != "ALERT" else 2
