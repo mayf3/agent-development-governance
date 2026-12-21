@@ -77,12 +77,13 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         self.assertEqual(tripped["tripped_keys"], ["wf-b"])
         self.assertEqual(tripped["stale_running_count"], 2)
 
-    def test_lean_proof_gate_passes_on_all_three_modules(self):
+    def test_lean_proof_gate_passes_on_all_five_modules(self):
         res = hgi.check_lean_proof_gate(REPO_ROOT)
         self.assertTrue(res["passed"], f"Unexpected findings: {res}")
         self.assertEqual(
             sorted(res["checked_files"]),
             [
+                "ExecutionLivenessAndProgress.lean",
                 "GovernanceClosureAndSoD.lean",
                 "TriggerAndEventLiveness.lean",
                 "WorkbenchFactoryAndLiveness.lean",
@@ -216,6 +217,59 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         for t in tpl["transitions"]:
             self.assertIn(t["source_node_key"], node_keys)
             self.assertIn(t["target_node_key"], node_keys)
+
+    def test_execution_liveness_anti_livelock_and_watchdog_coverage(self):
+        r1 = hgi.evaluate_build_submission_gate(
+            baseline_sha="7c83141",
+            submitted_sha="7c83141",
+            verified_obligations=0,
+            total_obligations=4,
+            tests_passed=False,
+            zero_progress_returns=0,
+        )
+        self.assertEqual(r1["decision"], "RETURN_TO_BUILD")
+        self.assertEqual(r1["zero_progress_returns"], 1)
+
+        r2 = hgi.evaluate_build_submission_gate(
+            baseline_sha="7c83141",
+            submitted_sha="7c83141",
+            verified_obligations=0,
+            total_obligations=4,
+            tests_passed=False,
+            zero_progress_returns=1,
+        )
+        self.assertEqual(r2["decision"], "CIRCUIT_BREAK_ESCALATE")
+
+        stub = hgi.evaluate_build_submission_gate(
+            baseline_sha="7c83141",
+            submitted_sha="b96c714",
+            verified_obligations=1,
+            total_obligations=4,
+            tests_passed=True,
+        )
+        self.assertFalse(stub["admitted"])
+        self.assertEqual(stub["decision"], "RETURN_TO_BUILD")
+
+        ok = hgi.evaluate_build_submission_gate(
+            baseline_sha="7c83141",
+            submitted_sha="abc1234",
+            verified_obligations=4,
+            total_obligations=4,
+            tests_passed=True,
+        )
+        self.assertTrue(ok["admitted"])
+        self.assertEqual(ok["decision"], "APPROVE_COMPLETED")
+
+        blind = hgi.evaluate_watchdog_coverage_and_auth(["OPEN"], 401)
+        self.assertFalse(blind["ready"])
+        self.assertEqual(blind["missing_statuses"], ["OWNER_PENDING"])
+        self.assertFalse(blind["sink_auth_ok"])
+
+        ready = hgi.evaluate_watchdog_coverage_and_auth(["OPEN", "OWNER_PENDING"], 200)
+        self.assertTrue(ready["ready"])
+
+        owner_pending_breach = hgi.check_assistance_sla(elapsed_hours=5.0, sla_hours=4.0, status="OWNER_PENDING")
+        self.assertTrue(owner_pending_breach["must_escalate_to_human"])
 
 if __name__ == "__main__":
     unittest.main()

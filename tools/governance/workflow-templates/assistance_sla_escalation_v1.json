@@ -1,7 +1,7 @@
 {
   "definition_key": "assistance_sla_escalation_v1",
-  "display_name": "协助单 SLA 超时升级流 v1",
-  "description": "归属 HR 治理域的跨领域平台级兜底巡检流程（各业务 Domain 保持轻薄、仅做权限与归属隔离）：统一监控所有 OPEN 状态协助单，已解决直接结束，未解决经一次温和催办（若已超时则直接穿透）后强制升级至个人工作台人类队列，杜绝元流程饥饿。",
+  "display_name": "协助单 SLA 超时升级流 v1（全等待态覆盖 + 出口预检）",
+  "description": "归属 HR 治理域的跨领域平台级兜底巡检流程（依据 formal/ExecutionLivenessAndProgress.lean 升级）：完整覆盖 OPEN 与 OWNER_PENDING 全部等待态，并在巡检前预检 18768 升级出口的 broker 鉴权（严禁 401 静默吞单）；已解决直接结束，未解决经催办或超时穿透后强制升级至人类队列。",
   "recommended_domain": "hr-governance",
   "semantic_model_version": 3,
   "json_schema_dialect": "https://json-schema.org/draft/2020-12",
@@ -9,15 +9,18 @@
   "metadata": {
     "tier": "L2_liveness_watchdog",
     "scope": "platform_cross_domain",
+    "watched_statuses": ["OPEN", "OWNER_PENDING"],
+    "require_sink_auth_preflight": true,
     "default_sla_hours": 4,
-    "lean_proof_ref": "formal/GovernanceClosureAndSoD.lean"
+    "lean_proof_ref": "formal/ExecutionLivenessAndProgress.lean"
   },
   "context_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["assistance_case_id", "resolver_agent_id", "elapsed_hours", "sla_hours"],
+    "required": ["assistance_case_id", "case_status", "resolver_agent_id", "elapsed_hours", "sla_hours"],
     "properties": {
       "assistance_case_id": { "type": "string", "minLength": 1 },
+      "case_status": { "type": "string", "enum": ["OPEN", "OWNER_PENDING"] },
       "resolver_agent_id": { "type": "string", "minLength": 1 },
       "elapsed_hours": { "type": "number", "minimum": 0 },
       "sla_hours": { "type": "number", "exclusiveMinimum": 0 }
@@ -26,13 +29,13 @@
   "nodes": [
     {
       "node_key": "check_sla_status",
-      "display_name": "检查协助单 SLA 剩余预算",
+      "display_name": "全等待态扫描与升级出口鉴权预检",
       "order_index": 0,
       "node_type": "TASK",
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "调用只读接口确认协助单当前状态：若已解决则直接走 TERMINATE 结束；若仍未解决则推进至催办/超时判别节点（携带是否已超 SLA 标记）。",
+      "instructions": "同时扫描 OPEN 与 OWNER_PENDING 两类等待态协助单（严禁漏检 OWNER_PENDING），并预检 18768 个人工作台升级出口的 broker 鉴权（带 personal.worker.read 凭据）。若已解决直接走 TERMINATE 结束；若 18768 出口返回 401 鉴权失败，严禁静默报 0，必须直接走 TERMINATE 上报 human_required 暴露鉴权缺口；否则推进至催办/超时判别节点。",
       "primary_advance_transition_key": "proceed_to_nudge_or_escalate",
       "metadata": { "role_slot": "hr_watchdog", "preferred_agent": "agt_hr-agent" }
     },
@@ -74,7 +77,7 @@
     },
     {
       "node_key": "human_required",
-      "display_name": "已强制升级人类",
+      "display_name": "已强制升级人类或出口鉴权异常",
       "order_index": 4,
       "node_type": "TERMINAL",
       "assignee_ref_type": null,
@@ -101,18 +104,37 @@
       "metadata": {}
     },
     {
+      "transition_key": "sink_auth_preflight_failed",
+      "display_name": "18768 升级出口鉴权失败立即暴露升级",
+      "source_node_key": "check_sla_status",
+      "target_node_key": "human_required",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sink_http_status", "reason"],
+        "properties": {
+          "sink_http_status": { "type": "integer" },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
       "transition_key": "proceed_to_nudge_or_escalate",
-      "display_name": "仍未解决进入催办与超时判别",
+      "display_name": "仍处于等待态进入催办与超时判别",
       "source_node_key": "check_sla_status",
       "target_node_key": "gentle_nudge",
       "transition_effect": "ADVANCE",
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["remaining_hours", "sla_breached"],
+        "required": ["case_status", "remaining_hours", "sla_breached", "sink_auth_ok"],
         "properties": {
+          "case_status": { "type": "string", "enum": ["OPEN", "OWNER_PENDING"] },
           "remaining_hours": { "type": "number", "minimum": 0 },
-          "sla_breached": { "type": "boolean" }
+          "sla_breached": { "type": "boolean" },
+          "sink_auth_ok": { "type": "boolean", "const": true }
         }
       },
       "metadata": {}

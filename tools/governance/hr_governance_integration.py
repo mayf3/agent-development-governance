@@ -126,23 +126,94 @@ def evaluate_circuit_breaker_snapshot(snapshot: dict[str, Any]) -> dict[str, Any
     }
 
 
+WAITING_ASSISTANCE_STATUSES = frozenset({"OPEN", "OWNER_PENDING"})
+
+
 def check_assistance_sla(
     elapsed_hours: float,
     sla_hours: float = 4.0,
     status: str = "OPEN",
 ) -> dict[str, Any]:
-    """Runtime check matching GovernanceClosureAndSoD.assistance_case_bounded_wait."""
+    """Runtime check matching GovernanceClosureAndSoD & ExecutionLivenessAndProgress."""
     st = status.upper()
     if sla_hours <= 0:
         raise ValueError("sla_hours must be > 0")
-    if st in ("RESOLVED", "ESCALATED_TO_HUMAN", "HUMAN_REQUIRED"):
+    if st not in WAITING_ASSISTANCE_STATUSES:
         return {"status": st, "must_escalate_to_human": False, "remaining_hours": 0.0}
     remaining = max(0.0, round(sla_hours - elapsed_hours, 2))
     must_escalate = elapsed_hours >= sla_hours
     return {
-        "status": "ESCALATED_TO_HUMAN" if must_escalate else "OPEN",
+        "status": "ESCALATED_TO_HUMAN" if must_escalate else st,
         "must_escalate_to_human": must_escalate,
         "remaining_hours": remaining,
+    }
+
+
+def evaluate_build_submission_gate(
+    *,
+    baseline_sha: str,
+    submitted_sha: str,
+    verified_obligations: int,
+    total_obligations: int,
+    tests_passed: bool,
+    zero_progress_returns: int = 0,
+    max_zero_progress_returns: int = 2,
+) -> dict[str, Any]:
+    """Runtime gate matching ExecutionLivenessAndProgress Theorems 2 & 3.
+
+    Prevents zero-delta baseline reuse (game-workbench livelock) and partial stubs
+    (wf-observer 20% commit) from passing verification or spinning indefinitely.
+    """
+    violations: list[str] = []
+    has_new_commit = bool(submitted_sha.strip()) and (submitted_sha.strip() != baseline_sha.strip())
+    if not has_new_commit:
+        violations.append("zero-delta submission: submitted_sha must differ from baseline_sha")
+    if total_obligations <= 0 or verified_obligations < total_obligations:
+        violations.append(
+            f"incomplete obligations: verified {verified_obligations}/{total_obligations}"
+        )
+    if not tests_passed:
+        violations.append("automated tests did not pass")
+
+    if not violations:
+        return {"decision": "APPROVE_COMPLETED", "admitted": True, "violations": []}
+
+    next_zero_returns = zero_progress_returns + (0 if has_new_commit else 1)
+    if next_zero_returns >= max_zero_progress_returns:
+        return {
+            "decision": "CIRCUIT_BREAK_ESCALATE",
+            "admitted": False,
+            "zero_progress_returns": next_zero_returns,
+            "violations": violations,
+        }
+    return {
+        "decision": "RETURN_TO_BUILD",
+        "admitted": False,
+        "zero_progress_returns": next_zero_returns,
+        "violations": violations,
+    }
+
+
+def evaluate_watchdog_coverage_and_auth(
+    watched_statuses: list[str] | set[str],
+    sink_auth_status_code: int,
+) -> dict[str, Any]:
+    """Runtime preflight matching ExecutionLivenessAndProgress Theorems 5 & 7."""
+    watched = {str(s).upper() for s in watched_statuses}
+    missing = sorted(WAITING_ASSISTANCE_STATUSES - watched)
+    auth_ok = sink_auth_status_code == 200
+    violations: list[str] = []
+    if missing:
+        violations.append(f"watchdog blind spot: missing waiting statuses {missing}")
+    if not auth_ok:
+        violations.append(
+            f"sink preflight auth failed: HTTP {sink_auth_status_code} (expected 200)"
+        )
+    return {
+        "ready": len(violations) == 0,
+        "missing_statuses": missing,
+        "sink_auth_ok": auth_ok,
+        "violations": violations,
     }
 
 
@@ -201,12 +272,13 @@ def check_config_compression_conservation(
 
 
 def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
-    """Verify all 3 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
+    """Verify all 5 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
     required_files = [
         repo_root / "formal" / "WorkflowSupervision.lean",
         repo_root / "formal" / "WorkbenchFactoryAndLiveness.lean",
         repo_root / "formal" / "GovernanceClosureAndSoD.lean",
         repo_root / "formal" / "TriggerAndEventLiveness.lean",
+        repo_root / "formal" / "ExecutionLivenessAndProgress.lean",
     ]
     findings: list[str] = []
     checked: list[str] = []

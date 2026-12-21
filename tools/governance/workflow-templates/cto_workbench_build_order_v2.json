@@ -1,0 +1,221 @@
+{
+  "definition_key": "cto_workbench_build_order_v2",
+  "display_name": "CTO 工作台建台与升级交付流 v2（防空转全量验收版）",
+  "description": "依据 formal/ExecutionLivenessAndProgress.lean 升级的建台交付流程：限定 intake 派发时限（超 2 小时自动升级防排队饥饿） -> build 强制提交严格超出基线的新 commit SHA、全量义务清单与实跑测试回执（禁止拿老基线空转交差） -> verify 执行全量义务门禁（必须 100% 子任务+7 门禁+测试全绿才可完成；连续 2 次无新提交退回直接熔断升级人工）。",
+  "recommended_domain": "hr-governance",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L3_workbench_factory",
+    "intake_sla_hours": 2,
+    "max_zero_progress_returns": 2,
+    "lean_proof_ref": "formal/ExecutionLivenessAndProgress.lean",
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "workbench_name",
+      "packet_git_ref",
+      "baseline_sha",
+      "required_subtasks",
+      "mandatory_7_gates"
+    ],
+    "properties": {
+      "workbench_name": { "type": "string", "minLength": 1 },
+      "packet_git_ref": { "type": "string", "minLength": 1 },
+      "baseline_sha": { "type": "string", "minLength": 7 },
+      "required_subtasks": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+      "mandatory_7_gates": { "type": "array", "items": { "type": "string" }, "minItems": 7 },
+      "schedule_note": { "type": "string" }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "intake",
+      "display_name": "HR 建台受理与基线锚定（限 2 小时）",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "通过 git show main:... 读取最新提单包（严禁直读过期检区路径），锚定 baseline_sha 与全量必做子任务列表，在 2 小时内派发给 CTO；若超 2 小时未受理则直接走 TERMINATE 升级人工，杜绝 intake 饥饿。",
+      "primary_advance_transition_key": "dispatch_to_cto",
+      "metadata": { "role_slot": "hr", "preferred_agent": "agt_hr-agent", "intake_sla_hours": 2 }
+    },
+    {
+      "node_key": "build",
+      "display_name": "CTO 小组并行实施与实测交付",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "按 required_subtasks 派发研发小组或本机编码子任务完成真实代码开发、测试与门户清单更新。提交验收时必须提供严格不同于 baseline_sha 的新 commit SHA、全部子任务逐项完成证据及实跑测试日志；严禁以“老基线已存在”重复交差。若无法直接写代码，必须显式派发编码执行器或在 2 次内触发熔断升级。",
+      "primary_advance_transition_key": "submit_for_verify",
+      "metadata": { "role_slot": "cto", "preferred_agent": "agt_cto-agent", "require_new_commit": true }
+    },
+    {
+      "node_key": "verify",
+      "display_name": "独立 QA / HR 全量义务门禁验收",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "严守写者不自审（SoD）。逐项核验：① submitted_sha != baseline_sha 且真实存在于目标仓；② required_subtasks 与 7 道门禁 100% 达成（拒绝 20% 骨架）；③ 自动化测试全绿。若未通过且零进展退回次数 < 2，退回 build；若连续 2 次无新提交空转，禁止再次退回，必须立即走 TERMINATE 熔断升级人工。",
+      "primary_advance_transition_key": "verify_passed_all",
+      "metadata": {
+        "role_slot": "reviewer",
+        "preferred_agent": "agt_hr-agent",
+        "sod_must_differ_from": "build",
+        "max_zero_progress_returns": 2
+      }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "工作台全量验收通过并上线",
+      "order_index": 3,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    },
+    {
+      "node_key": "human_required",
+      "display_name": "超时或空转熔断升级人工",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "escalated" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "dispatch_to_cto",
+      "display_name": "受理完成派发 CTO 开工",
+      "source_node_key": "intake",
+      "target_node_key": "build",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["anchored_baseline_sha", "subtask_count"],
+        "properties": {
+          "anchored_baseline_sha": { "type": "string", "minLength": 7 },
+          "subtask_count": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "intake_sla_escalate",
+      "display_name": "受理超 2 小时升级人工防排队饥饿",
+      "source_node_key": "intake",
+      "target_node_key": "human_required",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": { "reason": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "submit_for_verify",
+      "display_name": "提交新提交 SHA 与全量测试回执待验",
+      "source_node_key": "build",
+      "target_node_key": "verify",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["submitted_sha", "completed_subtasks", "test_summary", "tests_passed"],
+        "properties": {
+          "submitted_sha": { "type": "string", "minLength": 7 },
+          "completed_subtasks": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "test_summary": { "type": "string", "minLength": 1 },
+          "tests_passed": { "type": "boolean" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "build_blocked_escalate",
+      "display_name": "实施受阻无法继续主动升级人工",
+      "source_node_key": "build",
+      "target_node_key": "human_required",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["blocker_reason"],
+        "properties": { "blocker_reason": { "type": "string", "minLength": 1 } }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "verify_passed_all",
+      "display_name": "全量义务与 7 门禁验收全绿通过",
+      "source_node_key": "verify",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verified_sha", "verified_obligation_count", "total_obligation_count", "all_tests_passed"],
+        "properties": {
+          "verified_sha": { "type": "string", "minLength": 7 },
+          "verified_obligation_count": { "type": "integer", "minimum": 1 },
+          "total_obligation_count": { "type": "integer", "minimum": 1 },
+          "all_tests_passed": { "type": "boolean", "const": true }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "verify_return_rework",
+      "display_name": "未达标且未超退回预算退回整改",
+      "source_node_key": "verify",
+      "target_node_key": "build",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["missing_obligations", "zero_progress_return_count"],
+        "properties": {
+          "missing_obligations": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "zero_progress_return_count": { "type": "integer", "minimum": 0, "maximum": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "zero_progress_circuit_break",
+      "display_name": "连续 2 次无新进展触发防空转熔断升级",
+      "source_node_key": "verify",
+      "target_node_key": "human_required",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["zero_progress_return_count", "reason"],
+        "properties": {
+          "zero_progress_return_count": { "type": "integer", "minimum": 2 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}

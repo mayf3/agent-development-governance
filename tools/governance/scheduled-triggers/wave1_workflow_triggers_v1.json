@@ -18,7 +18,9 @@
       "preferred_agent": "agt_hr-agent",
       "idempotency_key_pattern": "sla:{assistance_case_id}:{half_hour_bucket}",
       "lane": "production",
-      "notes": "补齐当前 L0/L2 巡检空缺，监控所有 OPEN 协助单，超 4 小时自动升级个人工作台（18768）。"
+      "watched_statuses": ["OPEN", "OWNER_PENDING"],
+      "require_sink_auth_preflight": true,
+      "notes": "补齐当前 L0/L2 巡检空缺，同时监控 OPEN 与 OWNER_PENDING 全部等待态协助单，巡检前预检 18768 broker 鉴权（严禁 401 静默吞单），超 4 小时自动升级个人工作台（18768）。"
     },
     {
       "trigger_key": "sched_daily_thought_to_kb_2215",
