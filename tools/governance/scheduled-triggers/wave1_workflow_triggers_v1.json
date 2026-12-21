@@ -2,10 +2,12 @@
   "pack_id": "wave1-workflow-scheduled-triggers-v1",
   "created_at": "2026-12-21",
   "timezone": "Asia/Shanghai",
-  "lean_proof_ref": "formal/TriggerAndEventLiveness.lean",
+  "lean_proof_ref": "formal/ControlPlaneRecoveryAndOrphanClosure.lean",
   "registration_policy": {
     "forbid_manual_edit_of_live_jobs_json": true,
-    "note": "严禁在 agent-core 运行期间直接手改 scheduler/jobs.json。请通过正式调度器注册接口或安全维护窗口导入以下 6 条定时触发器，所有触发器均带幂等键与探索队列反压上限（<=2）。"
+    "require_drain_before_restart": true,
+    "require_atomic_cli_runtime_parity": true,
+    "note": "严禁在 agent-core 运行期间直接手改 scheduler/jobs.json。请通过正式调度器注册接口或安全维护窗口（重启前先 drain 排空在途回合，且保持 agentcore-cron 与现役运行时同版本）导入以下 6 条定时触发器，所有触发器均带幂等键与探索队列反压上限（<=2）。"
   },
   "triggers": [
     {
@@ -19,8 +21,10 @@
       "idempotency_key_pattern": "sla:{assistance_case_id}:{half_hour_bucket}",
       "lane": "production",
       "watched_statuses": ["OPEN", "OWNER_PENDING"],
+      "sink_api_port": 18765,
       "require_sink_auth_preflight": true,
-      "notes": "补齐当前 L0/L2 巡检空缺，同时监控 OPEN 与 OWNER_PENDING 全部等待态协助单，巡检前预检 18768 broker 鉴权（严禁 401 静默吞单），超 4 小时自动升级个人工作台（18768）。"
+      "require_post_unfence_orphan_sweep": true,
+      "notes": "补齐当前 L0/L2 巡检空缺，同时监控 OPEN 与 OWNER_PENDING 全部等待态协助单，巡检前预检 18765 /api/human-cockpit/inbox 鉴权与 2xx 状态（严禁 401/500 静默吞单），并检查解围栏后的 delivery_failed 孤儿单，超 4 小时自动升级个人工作台（18765 API / 18768 前端）。"
     },
     {
       "trigger_key": "sched_daily_thought_to_kb_2215",

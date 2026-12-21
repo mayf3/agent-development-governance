@@ -1,7 +1,7 @@
 {
   "definition_key": "assistance_sla_escalation_v1",
-  "display_name": "协助单 SLA 超时升级流 v1（全等待态覆盖 + 出口预检）",
-  "description": "归属 HR 治理域的跨领域平台级兜底巡检流程（依据 formal/ExecutionLivenessAndProgress.lean 升级）：完整覆盖 OPEN 与 OWNER_PENDING 全部等待态，并在巡检前预检 18768 升级出口的 broker 鉴权（严禁 401 静默吞单）；已解决直接结束，未解决经催办或超时穿透后强制升级至人类队列。",
+  "display_name": "协助单 SLA 超时升级流 v1（全等待态覆盖 + 18765 出口预检 + 孤儿清扫）",
+  "description": "归属 HR 治理域的跨领域平台级兜底巡检流程（依据 formal/ExecutionLivenessAndProgress.lean 与 formal/ControlPlaneRecoveryAndOrphanClosure.lean 升级）：完整覆盖 OPEN 与 OWNER_PENDING 全部等待态，并在巡检前预检 18765 收件箱 API 出口鉴权（严禁 401/500 静默吞单）及解围栏后的 delivery_failed 孤儿单；已解决直接结束，未解决经催办或超时穿透后强制升级至人类队列。",
   "recommended_domain": "hr-governance",
   "semantic_model_version": 3,
   "json_schema_dialect": "https://json-schema.org/draft/2020-12",
@@ -10,9 +10,12 @@
     "tier": "L2_liveness_watchdog",
     "scope": "platform_cross_domain",
     "watched_statuses": ["OPEN", "OWNER_PENDING"],
+    "sink_api_port": 18765,
+    "sink_ui_port": 18768,
     "require_sink_auth_preflight": true,
+    "require_post_unfence_orphan_sweep": true,
     "default_sla_hours": 4,
-    "lean_proof_ref": "formal/ExecutionLivenessAndProgress.lean"
+    "lean_proof_ref": "formal/ControlPlaneRecoveryAndOrphanClosure.lean"
   },
   "context_schema": {
     "type": "object",
@@ -35,7 +38,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "同时扫描 OPEN 与 OWNER_PENDING 两类等待态协助单（严禁漏检 OWNER_PENDING），并预检 18768 个人工作台升级出口的 broker 鉴权（带 personal.worker.read 凭据）。若已解决直接走 TERMINATE 结束；若 18768 出口返回 401 鉴权失败，严禁静默报 0，必须直接走 TERMINATE 上报 human_required 暴露鉴权缺口；否则推进至催办/超时判别节点。",
+      "instructions": "同时扫描 OPEN 与 OWNER_PENDING 两类等待态协助单（严禁漏检 OWNER_PENDING），并预检 18765 后端 API（/api/human-cockpit/inbox）升级出口的 broker 鉴权与健康状态（2xx）；若刚经历 D6 解围栏，必须顺带扫描上游 pending 且下游 delivery_failed(trusted_not_executed) 的孤儿单。若已解决直接走 TERMINATE 结束；若 18765 出口返回 401/500，严禁静默报 0，必须直接走 TERMINATE 上报 human_required 暴露通道故障；否则推进至催办/超时判别节点。",
       "primary_advance_transition_key": "proceed_to_nudge_or_escalate",
       "metadata": { "role_slot": "hr_watchdog", "preferred_agent": "agt_hr-agent" }
     },
@@ -105,7 +108,7 @@
     },
     {
       "transition_key": "sink_auth_preflight_failed",
-      "display_name": "18768 升级出口鉴权失败立即暴露升级",
+      "display_name": "18765 升级出口鉴权或 500 故障立即暴露升级",
       "source_node_key": "check_sla_status",
       "target_node_key": "human_required",
       "transition_effect": "TERMINATE",

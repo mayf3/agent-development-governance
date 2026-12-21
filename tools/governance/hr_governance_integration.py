@@ -271,14 +271,78 @@ def check_config_compression_conservation(
     }
 
 
+CONTROL_TIER_RANK: dict[str, int] = {
+    "business": 0,
+    "patrol": 1,
+    "admin": 2,
+}
+
+
+def evaluate_control_plane_stratification(
+    *, target_tier: str, executor_tier: str, executor_fenced: bool
+) -> dict[str, Any]:
+    """Axiom 1 (ControlPlaneRecoveryAndOrphanClosure): strictly acyclic recovery tiering."""
+    t_key = target_tier.strip().lower()
+    e_key = executor_tier.strip().lower()
+    violations: list[str] = []
+    if t_key not in CONTROL_TIER_RANK:
+        violations.append(f"unknown target_tier '{target_tier}'")
+    if e_key not in CONTROL_TIER_RANK:
+        violations.append(f"unknown executor_tier '{executor_tier}'")
+    if not violations and CONTROL_TIER_RANK[e_key] <= CONTROL_TIER_RANK[t_key]:
+        violations.append(
+            f"self-referential or non-strict recovery tier forbidden: executor({e_key}) <= target({t_key})"
+        )
+    if executor_fenced:
+        violations.append("recovery executor is itself fenced")
+    return {"admitted": len(violations) == 0, "violations": violations}
+
+
+def evaluate_post_unfence_orphan_sweep(
+    *, pending_visit_ids: list[str], delivery_failed_not_executed_visit_ids: list[str]
+) -> dict[str, Any]:
+    """Axiom 2 (ControlPlaneRecoveryAndOrphanClosure): detect & sweep split-brain orphans after D6 unfence."""
+    pending = set(pending_visit_ids)
+    failed_not_exec = set(delivery_failed_not_executed_visit_ids)
+    orphans = sorted(pending & failed_not_exec)
+    return {
+        "clean": len(orphans) == 0,
+        "orphan_visit_ids": orphans,
+        "required_action": "CANCEL_AND_REDISPATCH_OR_REENTER" if orphans else "NONE",
+    }
+
+
+def evaluate_atomic_contract_parity(contracts: list[dict[str, Any]]) -> dict[str, Any]:
+    """Axiom 3 (ControlPlaneRecoveryAndOrphanClosure): consumerVersion >= producerVersion across runtime/CLI/DB."""
+    drifted: list[dict[str, Any]] = []
+    for item in contracts:
+        name = str(item.get("name", "unknown"))
+        prod_v = int(item.get("producer_version", 0))
+        cons_v = int(item.get("consumer_version", 0))
+        if cons_v < prod_v:
+            drifted.append({"name": name, "producer_version": prod_v, "consumer_version": cons_v})
+    return {"compatible": len(drifted) == 0, "drifted": drifted}
+
+
+def evaluate_drain_before_restart(*, active_turns: int, new_dispatch_paused: bool) -> dict[str, Any]:
+    """Axiom 4: maintenance-window restart requires paused ingress and zero in-flight turns."""
+    violations: list[str] = []
+    if not new_dispatch_paused:
+        violations.append("new dispatch ingress must be paused before maintenance restart")
+    if active_turns > 0:
+        violations.append(f"cannot restart with {active_turns} in-flight turn(s); drain first")
+    return {"safe_to_restart": len(violations) == 0, "violations": violations}
+
+
 def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
-    """Verify all 5 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
+    """Verify all 6 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
     required_files = [
         repo_root / "formal" / "WorkflowSupervision.lean",
         repo_root / "formal" / "WorkbenchFactoryAndLiveness.lean",
         repo_root / "formal" / "GovernanceClosureAndSoD.lean",
         repo_root / "formal" / "TriggerAndEventLiveness.lean",
         repo_root / "formal" / "ExecutionLivenessAndProgress.lean",
+        repo_root / "formal" / "ControlPlaneRecoveryAndOrphanClosure.lean",
     ]
     findings: list[str] = []
     checked: list[str] = []

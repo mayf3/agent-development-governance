@@ -77,12 +77,13 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         self.assertEqual(tripped["tripped_keys"], ["wf-b"])
         self.assertEqual(tripped["stale_running_count"], 2)
 
-    def test_lean_proof_gate_passes_on_all_five_modules(self):
+    def test_lean_proof_gate_passes_on_all_six_modules(self):
         res = hgi.check_lean_proof_gate(REPO_ROOT)
         self.assertTrue(res["passed"], f"Unexpected findings: {res}")
         self.assertEqual(
             sorted(res["checked_files"]),
             [
+                "ControlPlaneRecoveryAndOrphanClosure.lean",
                 "ExecutionLivenessAndProgress.lean",
                 "GovernanceClosureAndSoD.lean",
                 "TriggerAndEventLiveness.lean",
@@ -270,6 +271,47 @@ class TestHrGovernanceIntegration(unittest.TestCase):
 
         owner_pending_breach = hgi.check_assistance_sla(elapsed_hours=5.0, sla_hours=4.0, status="OWNER_PENDING")
         self.assertTrue(owner_pending_breach["must_escalate_to_human"])
+
+    def test_control_plane_recovery_and_orphan_closure_gates(self):
+        self_rec = hgi.evaluate_control_plane_stratification(
+            target_tier="patrol", executor_tier="patrol", executor_fenced=False
+        )
+        self.assertFalse(self_rec["admitted"])
+        ok_rec = hgi.evaluate_control_plane_stratification(
+            target_tier="patrol", executor_tier="admin", executor_fenced=False
+        )
+        self.assertTrue(ok_rec["admitted"])
+
+        orphans = hgi.evaluate_post_unfence_orphan_sweep(
+            pending_visit_ids=["v1", "v2", "v3"],
+            delivery_failed_not_executed_visit_ids=["v2", "v3", "v9"],
+        )
+        self.assertFalse(orphans["clean"])
+        self.assertEqual(orphans["orphan_visit_ids"], ["v2", "v3"])
+        self.assertEqual(orphans["required_action"], "CANCEL_AND_REDISPATCH_OR_REENTER")
+
+        clean = hgi.evaluate_post_unfence_orphan_sweep(
+            pending_visit_ids=["v1"], delivery_failed_not_executed_visit_ids=["v9"]
+        )
+        self.assertTrue(clean["clean"])
+
+        drift = hgi.evaluate_atomic_contract_parity([
+            {"name": "agentcore-cron", "producer_version": 3, "consumer_version": 2},
+            {"name": "distribution.sqlite3", "producer_version": 2, "consumer_version": 2},
+        ])
+        self.assertFalse(drift["compatible"])
+        self.assertEqual(drift["drifted"][0]["name"], "agentcore-cron")
+
+        parity = hgi.evaluate_atomic_contract_parity([
+            {"name": "agentcore-cron", "producer_version": 3, "consumer_version": 3},
+        ])
+        self.assertTrue(parity["compatible"])
+
+        unsafe = hgi.evaluate_drain_before_restart(active_turns=2, new_dispatch_paused=True)
+        self.assertFalse(unsafe["safe_to_restart"])
+        safe = hgi.evaluate_drain_before_restart(active_turns=0, new_dispatch_paused=True)
+        self.assertTrue(safe["safe_to_restart"])
+
 
 if __name__ == "__main__":
     unittest.main()
