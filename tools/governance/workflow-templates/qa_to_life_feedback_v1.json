@@ -1,0 +1,479 @@
+{
+  "definition_key": "qa_to_life_feedback_v1",
+  "display_name": "高频 QA 到外部反馈回流 Life State 最小闭环 v1",
+  "description": "对齐 Life State 决策 D6、C7 与 LifeGraphInvariants.lean 四大不变量的单链路闭环流程：上游拉取 ai-academic-podcast-map 真实高频提问与展开统计 -> 压缩为一页决策表/避坑清单+20秒使用反馈问句+5行导语 -> 必选人工 2 分钟确认门禁（18765/api/human-cockpit/inbox，未经确认严禁外发） -> 单平台发布拿到可读链接（本阶段严禁多平台同步或重写发布系统） -> 14 天到期回收真实外部使用反馈并写入带关联 C*/A* 的 O*（MEASUREMENT/EVENT）观测，经 personal-cognition-audit/bin/life_invariants_gate.py --strict（exit 0）硬门禁验真后结案。",
+  "recommended_domain": "content-ops",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L2_closed_loop_validation",
+    "aligned_decisions": [
+      "D6",
+      "C7"
+    ],
+    "formal_proof_refs": [
+      "/Users/yanfenma/workspace/project/personal-cognition-audit/formal/LifeGraphInvariants.lean",
+      "formal/KnowledgeQualityAndPublicBoundary.lean",
+      "formal/PlatformAuthAndPublishPrecondition.lean",
+      "formal/CrossLayerContractAndAssistanceClosure.lean"
+    ],
+    "upstream_sources": {
+      "qa_content_path": "/Users/yanfenma/workspace/project/ai-academic-podcast-map/releases/community-qa.json",
+      "qa_stats_host_path": "map.mayf3.com/api/qa-votes/stats"
+    },
+    "downstream_gate": {
+      "life_dir": "/Users/yanfenma/.openclaw/groups/workspace-oc_3ce9cb52ea6d64f64a3197a978dd8c89/life",
+      "strict_gate_cmd": "python3 /Users/yanfenma/workspace/project/personal-cognition-audit/bin/life_invariants_gate.py --strict",
+      "allowed_observation_kinds": [
+        "MEASUREMENT",
+        "EVENT"
+      ],
+      "forbid_auto_modify_decision": true,
+      "forbid_new_inconclusive_claim": true,
+      "forbid_orphan_observation": true
+    },
+    "human_cockpit_port": 18765,
+    "human_cockpit_path": "/api/human-cockpit/inbox",
+    "single_platform_only": true,
+    "defer_workbench_bridge_until": "2027-01-04",
+    "assistance_sla_hours": 4,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "activity_id",
+      "deadline_date",
+      "target_claim_ids",
+      "target_platform"
+    ],
+    "properties": {
+      "activity_id": {
+        "type": "string",
+        "minLength": 2,
+        "description": "当前绑定的唯一 active Activity ID，例如 A7"
+      },
+      "deadline_date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "14 天到期结案日期（YYYY-MM-DD），例如 2027-01-04"
+      },
+      "target_claim_ids": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 2
+        },
+        "description": "待验证的在研 Claim ID 列表，例如 [\"C30\", \"C32\", \"C36\"]"
+      },
+      "target_platform": {
+        "type": "string",
+        "enum": [
+          "wechat_mp",
+          "zhihu",
+          "xiaohongshu",
+          "blog"
+        ],
+        "description": "单平台发布主阵地（本阶段仅允许 1 个）"
+      },
+      "pre_drafted_artifact_dir": {
+        "type": "string",
+        "description": "可选：若已有现成样板（如 /Users/yanfenma/.local/share/pca-life/2026-12-21/），可直接复用跳过重算"
+      },
+      "life_dir": {
+        "type": "string",
+        "default": "/Users/yanfenma/.openclaw/groups/workspace-oc_3ce9cb52ea6d64f64a3197a978dd8c89/life"
+      }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "signal_cluster",
+      "display_name": "Step 1: 高频 QA 信号拉取与聚类",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "读取线上统计接口 map.mayf3.com/api/qa-votes/stats（topOpens/topVotes/events/daily）与本地 /Users/yanfenma/workspace/project/ai-academic-podcast-map/releases/community-qa.json，按展开与点赞增量识别 Top 高频主题，产出结构化素材包。硬约束：必须附带原始 faq/qa id 与真实计数，严禁编造数据；若 context.pre_drafted_artifact_dir 已提供现成基准样板，可核验其原始 QA 溯源后直接引用推进。",
+      "primary_advance_transition_key": "signals_clustered",
+      "metadata": {
+        "role_slot": "signal_analyst",
+        "preferred_agent": "agt_podcast-producer-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "draft_decision_card",
+      "display_name": "Step 2: 最小可复用决策短文成稿",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "将高频主题压缩为可独立复用的外部交付草稿，必须包含四要素：① 一页决策表或操作清单；② 核心避坑点；③ 文末 20 秒真实使用反馈问题；④ 5 行群聊/评论区导语。格式对齐 /Users/yanfenma/.local/share/pca-life/2026-12-21/A7-AI模型与客户端选型一页决策表.md。严禁虚构评测数据或泄露内部路径/密钥。",
+      "primary_advance_transition_key": "draft_ready",
+      "metadata": {
+        "role_slot": "content_drafter",
+        "preferred_agent": "agt_build-in-public-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "human_confirm_gate",
+      "display_name": "Step 3: 人工 2 分钟确认门禁（必选）",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "将完整草稿路径、原始 QA 计数依据与 5 行导语投递至本机 18765 端口 /api/human-cockpit/inbox 等待主人 2 分钟确认事实与是否发布。硬约束：未经主人显式批准严禁自动外发；需要修改则走退回重稿，决定放弃则终止取消。",
+      "primary_advance_transition_key": "human_approved",
+      "metadata": {
+        "role_slot": "human_approver",
+        "cockpit_port": 18765,
+        "cockpit_path": "/api/human-cockpit/inbox",
+        "requires_human_confirmation": true,
+        "assistance_sla_hours": 24
+      }
+    },
+    {
+      "node_key": "single_platform_publish",
+      "display_name": "Step 4: 单平台发布与可读链接回执",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "先做只读登录态检查（遵循 PlatformAuthAndPublishPrecondition：若登录态过期则推 18765 人工重登卡，绝不强发或回显 Cookie/Token）。仅发布到 context.target_platform 指定的 1 个主阵地，拿到公网可读链接并写入发布与验收记录卡即完成本节点。硬约束（对齐 C7）：本阶段严禁开发多平台自动同步或重写发布系统。",
+      "primary_advance_transition_key": "published_single_platform",
+      "metadata": {
+        "role_slot": "publisher",
+        "preferred_agent": "agt_build-in-public-agent",
+        "single_platform_only": true,
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "feedback_recycle_and_gate",
+      "display_name": "Step 5: 14 天到期外部反馈回流与 --strict 硬门禁",
+      "order_index": 4,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "绑定 context.activity_id 与 context.deadline_date（如 A7 / 2027-01-04）。到期后汇总真实外部指标（打开/使用/外部真实反馈原话、本人投入分钟数、被打断次数），在 life/observation/ 生成带 observation_kind=MEASUREMENT 或 EVENT 的 O* 观测并挂接到 context.target_claim_ids（如 C30/C32/C36）与 context.activity_id。每次写入 life/ 后必须运行 python3 /Users/yanfenma/workspace/project/personal-cognition-audit/bin/life_invariants_gate.py --strict 且 exit_code == 0 方可结案。硬约束（对齐 D6）：严禁自动修改 Decision、严禁新增 INCONCLUSIVE Claim（WIP <= 8）、严禁写入无关联 C*/A* 的孤儿观测，纯主观总结留在素材目录。",
+      "primary_advance_transition_key": "life_gate_passed_and_closed",
+      "metadata": {
+        "role_slot": "life_state_auditor",
+        "preferred_agent": "agt_ceo-agent",
+        "sod_must_differ_from": "single_platform_publish",
+        "strict_gate_cmd": "python3 /Users/yanfenma/workspace/project/personal-cognition-audit/bin/life_invariants_gate.py --strict",
+        "assistance_sla_hours": 12
+      }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "闭环完成（外部反馈已入库并通过 --strict）",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": {}
+    },
+    {
+      "node_key": "cancelled",
+      "display_name": "已取消（人工终止）",
+      "order_index": 6,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": {}
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "signals_clustered",
+      "display_name": "高频 QA 素材包就绪",
+      "source_node_key": "signal_cluster",
+      "target_node_key": "draft_decision_card",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "selected_topic",
+          "source_qa_ids",
+          "real_open_counts",
+          "signal_bundle_path"
+        ],
+        "properties": {
+          "selected_topic": {
+            "type": "string",
+            "minLength": 2
+          },
+          "source_qa_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "real_open_counts": {
+            "type": "object"
+          },
+          "signal_bundle_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reused_pre_drafted_sample": {
+            "type": "boolean"
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "draft_ready",
+      "display_name": "提交人工 2 分钟确认",
+      "source_node_key": "draft_decision_card",
+      "target_node_key": "human_confirm_gate",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "draft_markdown_path",
+          "record_card_path",
+          "feedback_question_20s",
+          "chat_teaser_5lines"
+        ],
+        "properties": {
+          "draft_markdown_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "record_card_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "feedback_question_20s": {
+            "type": "string",
+            "minLength": 5
+          },
+          "chat_teaser_5lines": {
+            "type": "string",
+            "minLength": 10
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "human_approved",
+      "display_name": "主人确认放行单平台发布",
+      "source_node_key": "human_confirm_gate",
+      "target_node_key": "single_platform_publish",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "approved_by_human",
+          "approved_platform",
+          "confirm_note"
+        ],
+        "properties": {
+          "approved_by_human": {
+            "type": "boolean",
+            "const": true
+          },
+          "approved_platform": {
+            "type": "string",
+            "minLength": 2
+          },
+          "confirm_note": {
+            "type": "string"
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "human_return_for_revision",
+      "display_name": "退回修改草稿",
+      "source_node_key": "human_confirm_gate",
+      "target_node_key": "draft_decision_card",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason",
+          "revision_notes"
+        ],
+        "properties": {
+          "rootCauseNodeVisitId": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revision_notes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "human_cancel",
+      "display_name": "主人决定终止本轮",
+      "source_node_key": "human_confirm_gate",
+      "target_node_key": "cancelled",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cancel_reason"
+        ],
+        "properties": {
+          "cancel_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "published_single_platform",
+      "display_name": "单平台已发布，进入 14 天反馈回收期",
+      "source_node_key": "single_platform_publish",
+      "target_node_key": "feedback_recycle_and_gate",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "published_platform",
+          "published_url",
+          "published_at",
+          "record_card_path"
+        ],
+        "properties": {
+          "published_platform": {
+            "type": "string",
+            "minLength": 2
+          },
+          "published_url": {
+            "type": "string",
+            "minLength": 8
+          },
+          "published_at": {
+            "type": "string",
+            "minLength": 8
+          },
+          "record_card_path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "life_gate_passed_and_closed",
+      "display_name": "外部反馈已写入 O* 且 --strict 全绿结案",
+      "source_node_key": "feedback_recycle_and_gate",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activity_id",
+          "observation_ids",
+          "observation_kind",
+          "linked_claim_ids",
+          "external_feedback_quotes",
+          "human_minutes_spent",
+          "interruption_count",
+          "strict_gate_exit_code"
+        ],
+        "properties": {
+          "activity_id": {
+            "type": "string",
+            "minLength": 2
+          },
+          "observation_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^O[0-9]+"
+            }
+          },
+          "observation_kind": {
+            "type": "string",
+            "enum": [
+              "MEASUREMENT",
+              "EVENT"
+            ]
+          },
+          "linked_claim_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^C[0-9]+"
+            }
+          },
+          "external_feedback_quotes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "human_minutes_spent": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "interruption_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "strict_gate_exit_code": {
+            "type": "integer",
+            "const": 0
+          }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}
