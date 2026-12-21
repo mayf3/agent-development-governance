@@ -9,7 +9,7 @@ Eliminates repetitive human relaying when adding new workflow templates:
      `primary_advance_transition_key`
    - TERMINAL nodes have 0 outgoing transitions and `primary_advance_transition_key == None`
    - `TERMINATE` edges target TERMINAL nodes; `RETURN` edges point strictly backwards
-2. Runs the 4-module Lean 4 proof gate (0 sorry, 0 custom axioms).
+2. Enforces Module 11 cross-layer witness satisfiability (zero 422 RETURN traps, zero stale 18768 port) and the 11-module Lean 4 proof gate.
 3. Emits a clean registration summary (dry-run by default) so the local execution
    agent or HR/CTO pipeline can register approved templates with a single command.
 """
@@ -111,6 +111,12 @@ def validate_workflow_template(tpl: dict[str, Any]) -> list[str]:
                 errors.append(f"TERMINAL node '{k}' must not have outgoing transitions, found {len(outs)}")
             if node.get("primary_advance_transition_key") is not None:
                 errors.append(f"TERMINAL node '{k}' must have primary_advance_transition_key=null")
+
+    # Cross-layer witness satisfiability & stale cockpit port gate (Lean Module 11)
+    witness_audit = hgi.audit_workflow_template_cross_layer_witnesses(tpl)
+    if not witness_audit["passed"]:
+        for v in witness_audit["violations"]:
+            errors.append(f"Cross-layer contract violation: {v}")
 
     return errors
 
