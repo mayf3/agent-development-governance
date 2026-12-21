@@ -414,8 +414,36 @@ def evaluate_knowledge_public_boundary(
     return {"admitted": len(violations) == 0, "violations": violations}
 
 
+def evaluate_platform_auth_and_publish_precondition(
+    *,
+    platform: str,
+    session_valid: bool,
+    human_inbox_ready: bool,
+    exposes_raw_secret: bool,
+    release_validated: bool,
+    human_approval_granted: bool,
+) -> dict[str, Any]:
+    """Module 10 gate: expired platform login blocks publish and forces human re-auth notification; zero secret disclosure."""
+    violations: list[str] = []
+    if exposes_raw_secret:
+        violations.append(f"{platform}: auth probe must scrub raw cookies/tokens (exposes_raw_secret=True)")
+    if not session_valid:
+        violations.append(f"{platform}: login session expired or unverified; publish blocked")
+    if not release_validated:
+        violations.append(f"{platform}: 18770 release is not PACKAGED/validated")
+    if not human_approval_granted:
+        violations.append(f"{platform}: 18770 human approval not granted (409 APPROVAL_REQUIRED)")
+    must_notify_human = (not session_valid) and human_inbox_ready
+    return {
+        "platform": platform,
+        "admitted": len(violations) == 0,
+        "must_notify_human_reauth": must_notify_human,
+        "violations": violations,
+    }
+
+
 def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
-    """Verify all 9 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
+    """Verify all 10 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
     required_files = [
         repo_root / "formal" / "WorkflowSupervision.lean",
         repo_root / "formal" / "WorkbenchFactoryAndLiveness.lean",
@@ -426,6 +454,7 @@ def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
         repo_root / "formal" / "QueueFairnessAndReviewerScaling.lean",
         repo_root / "formal" / "MultiWorkbenchContractAndRollback.lean",
         repo_root / "formal" / "KnowledgeQualityAndPublicBoundary.lean",
+        repo_root / "formal" / "PlatformAuthAndPublishPrecondition.lean",
     ]
     findings: list[str] = []
     checked: list[str] = []

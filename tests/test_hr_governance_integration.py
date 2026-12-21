@@ -77,7 +77,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         self.assertEqual(tripped["tripped_keys"], ["wf-b"])
         self.assertEqual(tripped["stale_running_count"], 2)
 
-    def test_lean_proof_gate_passes_on_all_nine_modules(self):
+    def test_lean_proof_gate_passes_on_all_ten_modules(self):
         res = hgi.check_lean_proof_gate(REPO_ROOT)
         self.assertTrue(res["passed"], f"Unexpected findings: {res}")
         self.assertEqual(
@@ -88,6 +88,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
                 "GovernanceClosureAndSoD.lean",
                 "KnowledgeQualityAndPublicBoundary.lean",
                 "MultiWorkbenchContractAndRollback.lean",
+                "PlatformAuthAndPublishPrecondition.lean",
                 "QueueFairnessAndReviewerScaling.lean",
                 "TriggerAndEventLiveness.lean",
                 "WorkbenchFactoryAndLiveness.lean",
@@ -421,6 +422,40 @@ class TestHrGovernanceIntegration(unittest.TestCase):
                 release_link=root / "nonexistent-rel",
             )
             self.assertEqual(rep["overall"], "HEALTHY")
+
+
+    def test_module_10_platform_auth_and_publish_precondition(self):
+        exp = hgi.evaluate_platform_auth_and_publish_precondition(
+            platform="xiaohongshu",
+            session_valid=False,
+            human_inbox_ready=True,
+            exposes_raw_secret=False,
+            release_validated=True,
+            human_approval_granted=True,
+        )
+        self.assertFalse(exp["admitted"])
+        self.assertTrue(exp["must_notify_human_reauth"])
+
+        leak = hgi.evaluate_platform_auth_and_publish_precondition(
+            platform="wechat_mp",
+            session_valid=True,
+            human_inbox_ready=True,
+            exposes_raw_secret=True,
+            release_validated=True,
+            human_approval_granted=True,
+        )
+        self.assertFalse(leak["admitted"])
+
+        ok = hgi.evaluate_platform_auth_and_publish_precondition(
+            platform="zhihu",
+            session_valid=True,
+            human_inbox_ready=True,
+            exposes_raw_secret=False,
+            release_validated=True,
+            human_approval_granted=True,
+        )
+        self.assertTrue(ok["admitted"])
+        self.assertFalse(ok["must_notify_human_reauth"])
 
 if __name__ == "__main__":
     unittest.main()
