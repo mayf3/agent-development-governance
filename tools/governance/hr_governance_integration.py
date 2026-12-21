@@ -334,8 +334,88 @@ def evaluate_drain_before_restart(*, active_turns: int, new_dispatch_paused: boo
     return {"safe_to_restart": len(violations) == 0, "violations": violations}
 
 
+def evaluate_reviewer_queue_fairness(
+    *,
+    cron_arrivals: int,
+    service_rate: int,
+    reserved_review_slots: int,
+    reviewer_pool_size: int,
+    wait_minutes: int,
+    sla_minutes: int = 60,
+    fallback_reviewer_available: bool = True,
+) -> dict[str, Any]:
+    """Module 7 gate: prevents single-point HR verify starvation via reserved slots, sharding, and SLA reassignment."""
+    violations: list[str] = []
+    if reviewer_pool_size < 1:
+        violations.append("reviewer_pool_size must be >= 1")
+    if reserved_review_slots < 1:
+        violations.append("reserved_review_slots must be >= 1 to prevent cron starvation")
+    if reserved_review_slots > service_rate:
+        violations.append("reserved_review_slots cannot exceed service_rate")
+    effective_per_reviewer = min(reserved_review_slots, max(0, service_rate))
+    sharded_throughput = max(0, reviewer_pool_size) * effective_per_reviewer
+    must_reassign = (sla_minutes > 0) and (wait_minutes >= sla_minutes) and fallback_reviewer_available
+    if (sla_minutes > 0) and (wait_minutes >= sla_minutes) and not fallback_reviewer_available:
+        violations.append("verify SLA breached with no fallback reviewer available")
+    return {
+        "fair": len(violations) == 0,
+        "sharded_review_throughput": sharded_throughput,
+        "must_reassign": must_reassign,
+        "cron_saturated_without_reservation": service_rate <= cron_arrivals,
+        "violations": violations,
+    }
+
+
+def evaluate_schema_evolution_guard(
+    *,
+    removed_fields: int,
+    renamed_fields: int,
+    shadow_verified: bool,
+    backup_present: bool,
+    rollback_tested: bool,
+    atomic_cutover: bool,
+) -> dict[str, Any]:
+    """Module 8 gate: Expand-Contract additive-only evolution + verified backup/rollback for shared contracts."""
+    violations: list[str] = []
+    if removed_fields > 0 or renamed_fields > 0:
+        violations.append(
+            f"destructive schema drift forbidden (removed={removed_fields}, renamed={renamed_fields}); use Expand-Contract"
+        )
+    if not shadow_verified:
+        violations.append("shadow verification required before cutover")
+    if not (backup_present and rollback_tested):
+        violations.append("online backup and tested rollback are required before cutover")
+    if not atomic_cutover:
+        violations.append("atomic cutover required to avoid split-brain consumers")
+    return {"admitted": len(violations) == 0, "violations": violations}
+
+
+def evaluate_knowledge_public_boundary(
+    *,
+    source_reviewed: bool,
+    human_verified: bool,
+    quality_score: int,
+    min_quality_floor: int,
+    duplicate_score: int,
+    max_duplicate_threshold: int,
+    target_visibility: str = "internalKB",
+) -> dict[str, Any]:
+    """Module 9 gate: enforces source review, quality/dedup floor, and non-forgeable human_verified for public publish."""
+    violations: list[str] = []
+    if not source_reviewed:
+        violations.append("source_reviewed=True is required before canonical KB or public admission (forwarding != endorsement)")
+    if quality_score < min_quality_floor:
+        violations.append(f"quality_score ({quality_score}) below min_quality_floor ({min_quality_floor})")
+    if duplicate_score > max_duplicate_threshold:
+        violations.append(f"duplicate_score ({duplicate_score}) exceeds max_duplicate_threshold ({max_duplicate_threshold})")
+    vis = target_visibility.strip().lower()
+    if vis in ("public", "publicexternal", "public_external") and not human_verified:
+        violations.append("18770 public boundary blocked: human_verified=True is mandatory (409 APPROVAL_REQUIRED)")
+    return {"admitted": len(violations) == 0, "violations": violations}
+
+
 def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
-    """Verify all 6 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
+    """Verify all 9 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
     required_files = [
         repo_root / "formal" / "WorkflowSupervision.lean",
         repo_root / "formal" / "WorkbenchFactoryAndLiveness.lean",
@@ -343,6 +423,9 @@ def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
         repo_root / "formal" / "TriggerAndEventLiveness.lean",
         repo_root / "formal" / "ExecutionLivenessAndProgress.lean",
         repo_root / "formal" / "ControlPlaneRecoveryAndOrphanClosure.lean",
+        repo_root / "formal" / "QueueFairnessAndReviewerScaling.lean",
+        repo_root / "formal" / "MultiWorkbenchContractAndRollback.lean",
+        repo_root / "formal" / "KnowledgeQualityAndPublicBoundary.lean",
     ]
     findings: list[str] = []
     checked: list[str] = []

@@ -77,7 +77,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         self.assertEqual(tripped["tripped_keys"], ["wf-b"])
         self.assertEqual(tripped["stale_running_count"], 2)
 
-    def test_lean_proof_gate_passes_on_all_six_modules(self):
+    def test_lean_proof_gate_passes_on_all_nine_modules(self):
         res = hgi.check_lean_proof_gate(REPO_ROOT)
         self.assertTrue(res["passed"], f"Unexpected findings: {res}")
         self.assertEqual(
@@ -86,6 +86,9 @@ class TestHrGovernanceIntegration(unittest.TestCase):
                 "ControlPlaneRecoveryAndOrphanClosure.lean",
                 "ExecutionLivenessAndProgress.lean",
                 "GovernanceClosureAndSoD.lean",
+                "KnowledgeQualityAndPublicBoundary.lean",
+                "MultiWorkbenchContractAndRollback.lean",
+                "QueueFairnessAndReviewerScaling.lean",
                 "TriggerAndEventLiveness.lean",
                 "WorkbenchFactoryAndLiveness.lean",
                 "WorkflowSupervision.lean",
@@ -312,6 +315,112 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         safe = hgi.evaluate_drain_before_restart(active_turns=0, new_dispatch_paused=True)
         self.assertTrue(safe["safe_to_restart"])
 
+
+
+    def test_wave2_formal_gates_modules_7_8_9(self):
+        # Module 7: queue fairness & reviewer scaling
+        starved = hgi.evaluate_reviewer_queue_fairness(
+            cron_arrivals=5,
+            service_rate=4,
+            reserved_review_slots=0,
+            reviewer_pool_size=1,
+            wait_minutes=75,
+            sla_minutes=60,
+            fallback_reviewer_available=False,
+        )
+        self.assertFalse(starved["fair"])
+        self.assertTrue(starved["cron_saturated_without_reservation"])
+
+        scaled = hgi.evaluate_reviewer_queue_fairness(
+            cron_arrivals=10,
+            service_rate=4,
+            reserved_review_slots=2,
+            reviewer_pool_size=3,
+            wait_minutes=75,
+            sla_minutes=60,
+            fallback_reviewer_available=True,
+        )
+        self.assertTrue(scaled["fair"])
+        self.assertEqual(scaled["sharded_review_throughput"], 6)
+        self.assertTrue(scaled["must_reassign"])
+
+        # Module 8: multi-workbench schema evolution & rollback
+        drifted = hgi.evaluate_schema_evolution_guard(
+            removed_fields=0,
+            renamed_fields=1,
+            shadow_verified=True,
+            backup_present=True,
+            rollback_tested=True,
+            atomic_cutover=True,
+        )
+        self.assertFalse(drifted["admitted"])
+
+        safe_mig = hgi.evaluate_schema_evolution_guard(
+            removed_fields=0,
+            renamed_fields=0,
+            shadow_verified=True,
+            backup_present=True,
+            rollback_tested=True,
+            atomic_cutover=True,
+        )
+        self.assertTrue(safe_mig["admitted"])
+
+        # Module 9: knowledge quality & public boundary non-interference
+        leak = hgi.evaluate_knowledge_public_boundary(
+            source_reviewed=True,
+            human_verified=False,
+            quality_score=95,
+            min_quality_floor=70,
+            duplicate_score=5,
+            max_duplicate_threshold=20,
+            target_visibility="publicExternal",
+        )
+        self.assertFalse(leak["admitted"])
+
+        unreviewed = hgi.evaluate_knowledge_public_boundary(
+            source_reviewed=False,
+            human_verified=False,
+            quality_score=95,
+            min_quality_floor=70,
+            duplicate_score=5,
+            max_duplicate_threshold=20,
+            target_visibility="internalKB",
+        )
+        self.assertFalse(unreviewed["admitted"])
+
+        pub_ok = hgi.evaluate_knowledge_public_boundary(
+            source_reviewed=True,
+            human_verified=True,
+            quality_score=90,
+            min_quality_floor=70,
+            duplicate_score=10,
+            max_duplicate_threshold=20,
+            target_visibility="publicExternal",
+        )
+        self.assertTrue(pub_ok["admitted"])
+
+    def test_platform_health_audit_cli_smoke(self):
+        import tempfile
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "governance"))
+        import platform_health_audit as pha
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "control").mkdir()
+            (root / "workflow-execution").mkdir()
+            (root / "scheduler").mkdir()
+            (root / "control" / "turn-recovery-v3.json").write_text(
+                json.dumps({"runtimeEpoch": "e1", "records": {}}), encoding="utf-8"
+            )
+            (root / "workflow-execution" / "attempts.jsonl").write_text("", encoding="utf-8")
+            (root / "scheduler" / "jobs.json").write_text(json.dumps({"jobs": []}), encoding="utf-8")
+            rep = pha.run_platform_audit(
+                agent_core_dir=root,
+                cron_bin=root / "nonexistent-cron",
+                release_link=root / "nonexistent-rel",
+            )
+            self.assertEqual(rep["overall"], "HEALTHY")
 
 if __name__ == "__main__":
     unittest.main()
