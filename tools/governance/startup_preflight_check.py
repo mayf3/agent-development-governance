@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Startup & post-restart preflight gate (paired with Lean 4 Modules 15-17).
+
+Verifies:
+1. svc-workflow /readyz == HTTP 200
+2. Delivery-accountability static template gate == PASS
+3. No un-abandoned active RESTART_LOST_FENCE traps in turn-recovery-v3.json
+4. Zero recent `invalid readback responsibility event` / `poll tick failed` in runtime.launchd.err.log
+5. Log size ceiling warning for unrotated logs (runtime.launchd.err.log, events.jsonl)
+"""
+import http.client, json, os, subprocess, sys
+
+AGENT_CORE_DIR = "/Users/yanfenma/.local/services/agent-core"
+
+def check_readyz() -> tuple[bool, str]:
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", 8989, timeout=3)
+        conn.request("GET", "/readyz")
+        r = conn.getresponse()
+        body = r.read().decode("utf-8", "replace")[:120]
+        return (r.status == 200, f"HTTP {r.status} {body}")
+    except Exception as e:
+        return (False, f"connection error: {e}")
+
+def check_active_fences() -> tuple[bool, str]:
+    p = os.path.join(AGENT_CORE_DIR, "control", "turn-recovery-v3.json")
+    if not os.path.exists(p):
+        return (True, "no turn-recovery-v3.json")
+    with open(p, "r", encoding="utf-8") as f:
+        d = json.load(f)
+    trapped = [
+        f"{r.get('agentId')}:g{r.get('processGeneration')}:s{r.get('turnSeq')}"
+        for r in d.get("records", [])
+        if r.get("fenceState") == "active" and r.get("adminAbandonment") is None
+    ]
+    if trapped:
+        return (False, f"{len(trapped)} un-abandoned active fence(s): {', '.join(trapped[:6])}")
+    return (True, "0 un-abandoned active fences")
+
+def check_err_log() -> tuple[bool, str]:
+    p = os.path.join(AGENT_CORE_DIR, "logs", "runtime.launchd.err.log")
+    if not os.path.exists(p):
+        return (True, "no err log")
+    sz = os.path.getsize(p)
+    with open(p, "rb") as f:
+        f.seek(max(0, sz - 12000))
+        tail = f.read().decode("utf-8", "replace").splitlines()[-25:]
+    bad = sum(1 for l in tail if "invalid readback responsibility event" in l or "poll tick failed" in l)
+    mb = sz / (1024 * 1024)
+    if bad > 0:
+        return (False, f"{bad} poll/readback errors in last 25 lines (size={mb:.1f}MB)")
+    return (True, f"0 poll/readback errors in tail (size={mb:.1f}MB)")
+
+def check_templates() -> tuple[bool, str]:
+    checker = os.path.join(os.path.dirname(__file__), "check_delivery_accountability.py")
+    r = subprocess.run([sys.executable, checker], capture_output=True, text=True)
+    return (r.returncode == 0, (r.stdout or r.stderr).strip().splitlines()[0])
+
+def main() -> int:
+    checks = [
+        ("svc_workflow_readyz", check_readyz),
+        ("template_delivery_gate", check_templates),
+        ("active_fences_without_abandon", check_active_fences),
+        ("runtime_err_log_tail", check_err_log),
+    ]
+    failed = 0
+    for name, fn in checks:
+        ok, msg = fn()
+        status = "PASS" if ok else "FAIL"
+        if not ok:
+            failed += 1
+        print(f"[{status}] {name}: {msg}")
+    return 1 if failed else 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

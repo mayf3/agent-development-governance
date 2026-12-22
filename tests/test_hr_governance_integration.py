@@ -97,6 +97,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
                 "OwnerPendingTerminationAndTTL.lean",
                 "PlatformAuthAndPublishPrecondition.lean",
                 "QueueFairnessAndReviewerScaling.lean",
+                "SystemResilienceAndBlastRadius.lean",
                 "TriggerAndEventLiveness.lean",
                 "WorkbenchFactoryAndLiveness.lean",
                 "WorkflowSupervision.lean",
@@ -620,7 +621,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         res = hgi.check_lean_proof_gate(pathlib.Path(__file__).resolve().parents[1])
         self.assertTrue(res["passed"], res)
         self.assertIn("AutoPublishSafetyAndIdempotency.lean", res["checked_files"])
-        self.assertEqual(len(res["checked_files"]), 16)
+        self.assertEqual(len(res["checked_files"]), 17)
 
 if __name__ == "__main__":
     unittest.main()
