@@ -83,7 +83,14 @@ def build_qa_draft_entries(
     """Turn pasted real user feedback quotes into 1-3 standard QA draft entries + 1-line comment reply."""
     cleaned = [q.strip() for q in feedback_quotes if q and q.strip()][:3]
     if not cleaned:
-        raise ValueError("feedback_quotes must contain at least 1 non-empty user quote")
+        return {
+            "topic": topic,
+            "date": date_str,
+            "closure_outcome": "zero_feedback_closed",
+            "entry_count": 0,
+            "entries": [],
+            "comment_reply_one_liner": "",
+        }
 
     entries = []
     for idx, quote in enumerate(cleaned, start=1):

@@ -32,16 +32,24 @@ import json, os, sys
 inflight = []
 
 tr_path = "/Users/yanfenma/.local/services/agent-core/control/turn-recovery-v3.json"
-if os.path.exists(tr_path):
-    with open(tr_path, encoding="utf-8") as f:
-        d = json.load(f)
-    for r in d.get("records", []):
-        if r.get("settledAtWallMs") is not None:
-            continue
-        if r.get("state") == "reserved" or r.get("fenceState") == "armed":
-            inflight.append(
-                f"turn:{r.get('agentId')}:g{r.get('processGeneration')}:s{r.get('turnSeq')}:{r.get('state')}/{r.get('fenceState')}"
-            )
+if not os.path.exists(tr_path):
+    print("FATAL: turn-recovery-v3.json missing — refusing to assume inflightTurns=0 (fail-closed)", file=sys.stderr)
+    print("999")
+    sys.exit(0)
+with open(tr_path, encoding="utf-8") as f:
+    d = json.load(f)
+for r in d.get("records", []):
+    if r.get("settledAtWallMs") is not None:
+        continue
+    if (
+        r.get("state") == "reserved"
+        or r.get("recoveryState") == "reserved"
+        or r.get("fenceState") == "armed"
+        or (r.get("state") == "pending" and r.get("promptWriteAttempted") is True)
+    ):
+        inflight.append(
+            f"turn:{r.get('agentId')}:g{r.get('processGeneration')}:s{r.get('turnSeq')}:{r.get('state')}/{r.get('fenceState')}"
+        )
 
 jobs_path = "/Users/yanfenma/.local/services/agent-core/scheduler/jobs.json"
 if os.path.exists(jobs_path):
