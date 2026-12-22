@@ -6,7 +6,7 @@ Verifies:
 2. Delivery-accountability static template gate == PASS
 3. No un-abandoned active RESTART_LOST_FENCE traps in turn-recovery-v3.json
 4. Zero recent `invalid readback responsibility event` / `poll tick failed` in runtime.launchd.err.log
-5. Log size ceiling warning for unrotated logs (runtime.launchd.err.log, events.jsonl)
+5. attempts.jsonl stays safely below V8 512 MiB single-string crash ceiling (warn >= 256 MiB, fail >= 400 MiB)
 """
 import http.client, json, os, subprocess, sys
 
@@ -51,6 +51,17 @@ def check_err_log() -> tuple[bool, str]:
         return (False, f"{bad} poll/readback errors in last 25 lines (size={mb:.1f}MB)")
     return (True, f"0 poll/readback errors in tail (size={mb:.1f}MB)")
 
+def check_attempts_ledger_size() -> tuple[bool, str]:
+    p = os.path.join(AGENT_CORE_DIR, "workflow-execution", "attempts.jsonl")
+    if not os.path.exists(p):
+        return (True, "no attempts.jsonl")
+    mb = os.path.getsize(p) / (1024 * 1024)
+    if mb >= 400.0:
+        return (False, f"CRITICAL {mb:.1f} MiB >= 400 MiB (V8 512 MiB ERR_STRING_TOO_LONG cliff!) — run offline compact_attempts_ledger.py")
+    if mb >= 256.0:
+        return (True, f"WARN {mb:.1f} MiB >= 256 MiB (approaching V8 512 MiB limit)")
+    return (True, f"{mb:.1f} MiB (safe < 256 MiB)")
+
 def check_templates() -> tuple[bool, str]:
     checker = os.path.join(os.path.dirname(__file__), "check_delivery_accountability.py")
     r = subprocess.run([sys.executable, checker], capture_output=True, text=True)
@@ -62,6 +73,7 @@ def main() -> int:
         ("template_delivery_gate", check_templates),
         ("active_fences_without_abandon", check_active_fences),
         ("runtime_err_log_tail", check_err_log),
+        ("attempts_ledger_v8_ceiling", check_attempts_ledger_size),
     ]
     failed = 0
     for name, fn in checks:
