@@ -88,6 +88,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
                 "AutoPublishSafetyAndIdempotency.lean",
                 "ControlPlaneRecoveryAndOrphanClosure.lean",
                 "CrossLayerContractAndAssistanceClosure.lean",
+            "CrossLayerContractTotalityAndLedgerSafety.lean",
                 "ExecutionLivenessAndProgress.lean",
                 "GovernanceClosureAndSoD.lean",
                 "KnowledgeQualityAndPublicBoundary.lean",
@@ -618,7 +619,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         res = hgi.check_lean_proof_gate(pathlib.Path(__file__).resolve().parents[1])
         self.assertTrue(res["passed"], res)
         self.assertIn("AutoPublishSafetyAndIdempotency.lean", res["checked_files"])
-        self.assertEqual(len(res["checked_files"]), 14)
+        self.assertEqual(len(res["checked_files"]), 15)
 
 if __name__ == "__main__":
     unittest.main()
