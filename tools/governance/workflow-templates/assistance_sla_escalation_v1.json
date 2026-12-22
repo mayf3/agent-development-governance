@@ -38,7 +38,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "同时扫描 OPEN 与 OWNER_PENDING 两类等待态协助单（严禁漏检 OWNER_PENDING），并预检 18765 后端 API（/api/human-cockpit/inbox）升级出口的 broker 鉴权与健康状态（2xx）；若刚经历 D6 解围栏，必须顺带扫描上游 pending 且下游 delivery_failed(trusted_not_executed) 的孤儿单。若已解决直接走 TERMINATE 结束；若 18765 出口返回 401/500，严禁静默报 0，必须直接走 TERMINATE 上报 human_required 暴露通道故障；否则推进至催办/超时判别节点。",
+      "instructions": "同时扫描 OPEN 与 OWNER_PENDING 两类等待态协助单（严禁漏检 OWNER_PENDING），并预检 18765 后端 API（/api/external-worker/escalate）升级出口的 broker 鉴权与健康状态（2xx）；若刚经历 D6 解围栏，必须顺带扫描上游 pending 且下游 delivery_failed(trusted_not_executed) 的孤儿单。若已解决直接走 TERMINATE 结束；若 18765 出口返回 401/500，严禁静默报 0，必须直接走 TERMINATE 上报 human_required 暴露通道故障；否则推进至催办/超时判别节点。",
       "primary_advance_transition_key": "proceed_to_nudge_or_escalate",
       "metadata": { "role_slot": "hr_watchdog", "preferred_agent": "agt_hr-agent" }
     },

@@ -34,7 +34,7 @@
       "forbid_orphan_observation": true
     },
     "human_cockpit_port": 18765,
-    "human_cockpit_path": "/api/human-cockpit/inbox",
+    "human_cockpit_path": "/api/external-worker/escalate",
     "single_platform_only": true,
     "defer_workbench_bridge_until": "2027-01-04",
     "assistance_sla_hours": 4,
@@ -50,7 +50,7 @@
         "密钥/Token/内网端口/测试桩词"
       ],
       "login_state_required": true,
-      "escalation_only_via": "18765 /api/human-cockpit/inbox（登录态异常重登卡与终态回执）"
+      "escalation_only_via": "18765 /api/external-worker/escalate（登录态异常重登卡与终态回执）"
     },
     "single_pain_point_only": true,
     "default_single_funnel_entry": "map.mayf3.com/qa",
@@ -165,14 +165,14 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "独立 QA Agent（preferred: agt_qa-reviewer；严禁与上游作者 Agent 同体，SoD 硬约束）执行：① 4 项硬脱敏扫描——真实姓名（允许公开笔名 mayf3）/手机号与邮箱/本机路径（/Users/… 等本机绝对路径）/密钥·Token·内网端口·测试桩词，逐项留痕命中行号，任一命中即判不合格；② 发布平台登录态只读检查（PlatformAuthAndPublishPrecondition：登录态过期则推 18765 /api/human-cockpit/inbox 人工重登卡，严禁强发、严禁回显 Cookie/Token）；③ 事实抽查（草稿引用数据与原始出处 id 一致）。全绿 → 直接 ADVANCE 自动进入单平台发布（无需人工确认）；脱敏命中 → RETURN 退回重稿（附命中行号）；登录态异常且重登卡无人响应 → 本轮 TERMINATE 终止（不得带病外发）。 额外核验：文末必须同时包含 10 秒填空式评论钩子与单一固定承接入口（qa_feedback_loop_helper.py --check-draft 全绿），并附带 3 数字 14 天跟踪卡。",
+      "instructions": "独立 QA Agent（preferred: agt_qa-reviewer；严禁与上游作者 Agent 同体，SoD 硬约束）执行：① 4 项硬脱敏扫描——真实姓名（允许公开笔名 mayf3）/手机号与邮箱/本机路径（/Users/… 等本机绝对路径）/密钥·Token·内网端口·测试桩词，逐项留痕命中行号，任一命中即判不合格；② 发布平台登录态只读检查（PlatformAuthAndPublishPrecondition：登录态过期则推 18765 /api/external-worker/escalate 人工重登卡，严禁强发、严禁回显 Cookie/Token）；③ 事实抽查（草稿引用数据与原始出处 id 一致）。全绿 → 直接 ADVANCE 自动进入单平台发布（无需人工确认）；脱敏命中 → RETURN 退回重稿（附命中行号）；登录态异常且重登卡无人响应 → 本轮 TERMINATE 终止（不得带病外发）。 额外核验：文末必须同时包含 10 秒填空式评论钩子与单一固定承接入口（qa_feedback_loop_helper.py --check-draft 全绿），并附带 3 数字 14 天跟踪卡。",
       "primary_advance_transition_key": "qa_sanitization_login_green",
       "metadata": {
         "role_slot": "independent_qa",
         "preferred_agent": "agt_qa-reviewer",
         "sod_must_differ_from": "draft_decision_card",
         "cockpit_port": 18765,
-        "cockpit_path": "/api/human-cockpit/inbox",
+        "cockpit_path": "/api/external-worker/escalate",
         "human_approval_on_pass": false,
         "assistance_sla_hours": 4
       }
@@ -202,7 +202,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "绑定 context.activity_id 与 14 天硬结案日 context.deadline_date（不延期）。收到手工粘贴的评论区/群真实反馈原话后，执行两项轻量迭代并收口：① 把高频卡点补回原成品（输出精简修改建议或 v2 新版），并生成一句可直接发在评论区的统一回复（“高频问题已补进最新版”）；② 调用 tools/governance/qa_feedback_loop_helper.py 把新冒出的真实问题提炼为 1–3 条标准 QA 草稿（对齐 community-qa.json），供合并进 QA 库并作为下轮选题；③ 填完 3 数字 14 天跟踪卡，在 life/observation/ 写入带关联 C*/A* 的 O*（MEASUREMENT/EVENT）并运行 python3 /Users/yanfenma/workspace/project/personal-cognition-audit/bin/life_invariants_gate.py --strict（exit_code == 0）结案。严禁写跨平台抓评论爬虫、严禁新建平台、严禁修改 Decision 或新增 INCONCLUSIVE Claim。",
+      "instructions": "绑定 context.activity_id 与 14 天硬结案日 context.deadline_date（不延期）。收到手工粘贴的评论区/群真实反馈原话后，执行两项轻量迭代并收口：① 把高频卡点补回原成品（输出精简修改建议或 v2 新版），并生成一句可直接发在评论区的统一回复（“高频问题已补进最新版”）；② 调用 tools/governance/qa_feedback_loop_helper.py 把新冒出的真实问题提炼为 1–3 条标准 QA 草稿（对齐 community-qa.json），供合并进 QA 库并作为下轮选题；③ 填完 3 数字 14 天跟踪卡，在 life/observation/ 写入带关联 C*/A* 的 O*（MEASUREMENT/EVENT）并运行 python3 /Users/yanfenma/workspace/project/personal-cognition-audit/bin/life_invariants_gate.py --strict（exit_code == 0）结案。严禁写跨平台抓评论爬虫、严禁新建平台、严禁修改 Decision 或新增 INCONCLUSIVE Claim。 【诚实结案硬规（Module 16）】14 天到期若真实零反馈、曝光不足或平台观测失败，允许 external_feedback_quotes 为空数组并如实填报 closure_outcome（closed_zero_feedback_honest / closed_insufficient_exposure / closed_observation_failed）诚实结案，严禁永久挂起或虚构反馈。",
       "primary_advance_transition_key": "life_gate_passed_and_closed",
       "metadata": {
         "role_slot": "life_state_auditor",
@@ -497,7 +497,8 @@
           "independent_feedback_users",
           "v2_revision_path",
           "comment_reply_one_liner",
-          "qa_draft_entries_path"
+          "qa_draft_entries_path",
+          "closure_outcome"
         ],
         "properties": {
           "activity_id": {
@@ -529,7 +530,7 @@
           },
           "external_feedback_quotes": {
             "type": "array",
-            "minItems": 1,
+            "minItems": 0,
             "items": {
               "type": "string",
               "minLength": 1
@@ -562,6 +563,17 @@
           "qa_draft_entries_path": {
             "type": "string",
             "minLength": 1
+          },
+          "closure_outcome": {
+            "type": "string",
+            "enum": [
+              "closed_positive_evidence",
+              "closed_negative_evidence",
+              "closed_zero_feedback_honest",
+              "closed_insufficient_exposure",
+              "closed_observation_failed"
+            ],
+            "description": "14 天到期诚实结案分类（Module 16）：允许零反馈/曝光不足/观测失败作为合法终态，严禁虚构反馈"
           }
         }
       },

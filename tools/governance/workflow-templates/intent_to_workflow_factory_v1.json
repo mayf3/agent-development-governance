@@ -12,7 +12,7 @@
     "forbid_direct_svc_workflow_registration": true,
     "template_gate_cmd": "python3 tools/governance/register_workflow_template.py --template <path>",
     "human_cockpit_port": 18765,
-    "human_cockpit_path": "/api/human-cockpit/inbox",
+    "human_cockpit_path": "/api/external-worker/escalate",
     "assistance_sla_hours": 4,
     "sod_enforced": true
   },
@@ -108,7 +108,7 @@
       "metadata": {
         "role_slot": "pilot_owner",
         "cockpit_port": 18765,
-        "cockpit_path": "/api/human-cockpit/inbox",
+        "cockpit_path": "/api/external-worker/escalate",
         "assistance_sla_hours": 24
       }
     },

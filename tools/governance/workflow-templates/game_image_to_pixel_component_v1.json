@@ -15,7 +15,7 @@
       "./run.sh qa"
     ],
     "human_cockpit_port": 18765,
-    "human_cockpit_path": "/api/human-cockpit/inbox",
+    "human_cockpit_path": "/api/external-worker/escalate",
     "assistance_sla_hours": 4,
     "sod_enforced": true,
     "default_model_registry_path": "/Users/yanfenma/workspace/project/comfy-production/model_registry.json"
@@ -139,12 +139,12 @@
       "assignee_ref_type": "WORKFLOW_CREATOR",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "将原图、像素组件图与 Godot 实装截图投递至本机 18765 端口 /api/human-cockpit/inbox 等待主人 2 分钟拍板。通过则完成入库；不满意走退回微调。",
+      "instructions": "将原图、像素组件图与 Godot 实装截图投递至本机 18765 端口 /api/external-worker/escalate 等待主人 2 分钟拍板。通过则完成入库；不满意走退回微调。",
       "primary_advance_transition_key": "approved_into_library",
       "metadata": {
         "role_slot": "human_approver",
         "cockpit_port": 18765,
-        "cockpit_path": "/api/human-cockpit/inbox",
+        "cockpit_path": "/api/external-worker/escalate",
         "assistance_sla_hours": 24
       }
     },

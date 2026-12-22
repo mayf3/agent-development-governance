@@ -13,7 +13,7 @@
     "futures_repo": "/Users/yanfenma/workspace/project/agent-futures",
     "futures_verify_cmd": "python3 build.py && python3 verify.py --offline",
     "human_cockpit_port": 18765,
-    "human_cockpit_path": "/api/human-cockpit/inbox",
+    "human_cockpit_path": "/api/external-worker/escalate",
     "single_platform_only": true,
     "forbid_empirical_axioms": true,
     "assistance_sla_hours": 4,
@@ -29,7 +29,7 @@
         "密钥/Token/内网端口/测试桩词"
       ],
       "login_state_required": true,
-      "escalation_only_via": "18765 /api/human-cockpit/inbox（登录态异常重登卡与终态回执）"
+      "escalation_only_via": "18765 /api/external-worker/escalate（登录态异常重登卡与终态回执）"
     }
   },
   "context_schema": {
@@ -140,14 +140,14 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "独立 QA Agent（preferred: agt_qa-reviewer；严禁与上游作者 Agent 同体，SoD 硬约束）执行：① 4 项硬脱敏扫描——真实姓名（允许公开笔名 mayf3）/手机号与邮箱/本机路径（/Users/… 等本机绝对路径）/密钥·Token·内网端口·测试桩词，逐项留痕命中行号，任一命中即判不合格；② 发布平台登录态只读检查（PlatformAuthAndPublishPrecondition：登录态过期则推 18765 /api/human-cockpit/inbox 人工重登卡，严禁强发、严禁回显 Cookie/Token）。全绿 → 直接 ADVANCE 自动进入单平台发布（无需人工确认）；脱敏命中 → RETURN 退回重稿（附命中行号）；登录态异常且重登卡无人响应 → 本轮 TERMINATE 终止（不得带病外发）。",
+      "instructions": "独立 QA Agent（preferred: agt_qa-reviewer；严禁与上游作者 Agent 同体，SoD 硬约束）执行：① 4 项硬脱敏扫描——真实姓名（允许公开笔名 mayf3）/手机号与邮箱/本机路径（/Users/… 等本机绝对路径）/密钥·Token·内网端口·测试桩词，逐项留痕命中行号，任一命中即判不合格；② 发布平台登录态只读检查（PlatformAuthAndPublishPrecondition：登录态过期则推 18765 /api/external-worker/escalate 人工重登卡，严禁强发、严禁回显 Cookie/Token）。全绿 → 直接 ADVANCE 自动进入单平台发布（无需人工确认）；脱敏命中 → RETURN 退回重稿（附命中行号）；登录态异常且重登卡无人响应 → 本轮 TERMINATE 终止（不得带病外发）。",
       "primary_advance_transition_key": "qa_sanitization_login_green",
       "metadata": {
         "role_slot": "independent_qa",
         "preferred_agent": "agt_qa-reviewer",
         "sod_must_differ_from": "draft_public_article",
         "cockpit_port": 18765,
-        "cockpit_path": "/api/human-cockpit/inbox",
+        "cockpit_path": "/api/external-worker/escalate",
         "human_approval_on_pass": false,
         "assistance_sla_hours": 4
       }
@@ -160,7 +160,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "先做登录态只读检查，仅发往 target_platform 指定的 1 个主阵地（严禁多平台群发或重写发布系统），拿到可读链接。14 天到期后回收真实外部反馈（阅读/收藏/复用/读者质疑原话）回写到 agent-futures/docs/ 对应判错线记录，判定原判断是否被支持或反驳后结案。",
+      "instructions": "先做登录态只读检查，仅发往 target_platform 指定的 1 个主阵地（严禁多平台群发或重写发布系统），拿到可读链接。14 天到期后回收真实外部反馈（阅读/收藏/复用/读者质疑原话）回写到 agent-futures/docs/ 对应判错线记录，判定原判断是否被支持或反驳后结案。 【诚实结案硬规（Module 16）】14 天到期若真实零反馈、曝光不足或平台观测失败，允许 external_feedback_quotes 为空数组并如实填报 closure_outcome（closed_zero_feedback_honest / closed_insufficient_exposure / closed_observation_failed）诚实结案，严禁永久挂起或虚构反馈。",
       "primary_advance_transition_key": "feedback_closed",
       "metadata": {
         "role_slot": "feedback_auditor",
@@ -443,7 +443,8 @@
           "published_url",
           "falsification_doc_path",
           "external_feedback_quotes",
-          "verdict"
+          "verdict",
+          "closure_outcome"
         ],
         "properties": {
           "published_url": {
@@ -456,7 +457,7 @@
           },
           "external_feedback_quotes": {
             "type": "array",
-            "minItems": 1,
+            "minItems": 0,
             "items": {
               "type": "string"
             }
@@ -468,6 +469,17 @@
               "refuted",
               "inconclusive"
             ]
+          },
+          "closure_outcome": {
+            "type": "string",
+            "enum": [
+              "closed_positive_evidence",
+              "closed_negative_evidence",
+              "closed_zero_feedback_honest",
+              "closed_insufficient_exposure",
+              "closed_observation_failed"
+            ],
+            "description": "14 天到期诚实结案分类（Module 16）：允许零反馈/曝光不足/观测失败作为合法终态，严禁虚构反馈"
           }
         }
       },
