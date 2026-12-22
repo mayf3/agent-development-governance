@@ -78,12 +78,13 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         self.assertEqual(tripped["tripped_keys"], ["wf-b"])
         self.assertEqual(tripped["stale_running_count"], 2)
 
-    def test_lean_proof_gate_passes_on_all_thirteen_modules(self):
+    def test_lean_proof_gate_passes_on_all_fourteen_modules(self):
         res = hgi.check_lean_proof_gate(REPO_ROOT)
         self.assertTrue(res["passed"], f"Unexpected findings: {res}")
         self.assertEqual(
             sorted(res["checked_files"]),
             [
+                "ActiveDispatchAndHumanRoutingLiveness.lean",
                 "AutoPublishSafetyAndIdempotency.lean",
                 "ControlPlaneRecoveryAndOrphanClosure.lean",
                 "CrossLayerContractAndAssistanceClosure.lean",
@@ -617,7 +618,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         res = hgi.check_lean_proof_gate(pathlib.Path(__file__).resolve().parents[1])
         self.assertTrue(res["passed"], res)
         self.assertIn("AutoPublishSafetyAndIdempotency.lean", res["checked_files"])
-        self.assertEqual(len(res["checked_files"]), 13)
+        self.assertEqual(len(res["checked_files"]), 14)
 
 if __name__ == "__main__":
     unittest.main()
