@@ -13,7 +13,8 @@
     "human_cockpit_port": 18765,
     "human_cockpit_path": "/api/human-cockpit/inbox",
     "assistance_sla_hours": 4,
-    "sod_enforced": true
+    "sod_enforced": true,
+    "default_model_registry_path": "/Users/yanfenma/workspace/project/comfy-production/model_registry.json"
   },
   "context_schema": {
     "type": "object",
@@ -45,6 +46,15 @@
         "minimum": 12,
         "maximum": 120,
         "default": 30
+      },
+      "model_registry_path": {
+        "type": "string",
+        "default": "/Users/yanfenma/workspace/project/comfy-production/model_registry.json",
+        "description": "可选：本地模型清单路径或模型工作台导出索引（默认指向 comfy-production/model_registry.json）"
+      },
+      "preferred_local_model_id": {
+        "type": "string",
+        "description": "可选：指定优先调用的本地图片/视频模型 ID"
       }
     }
   },
