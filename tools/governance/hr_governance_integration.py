@@ -514,7 +514,7 @@ def evaluate_cross_layer_assistance_closure(
 
 
 def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
-    """Verify all 12 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
+    """Verify all 13 required Lean 4 formal proof files exist with zero sorry and zero custom axioms."""
     required_files = [
         repo_root / "formal" / "WorkflowSupervision.lean",
         repo_root / "formal" / "WorkbenchFactoryAndLiveness.lean",
@@ -528,6 +528,7 @@ def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
         repo_root / "formal" / "PlatformAuthAndPublishPrecondition.lean",
         repo_root / "formal" / "CrossLayerContractAndAssistanceClosure.lean",
         repo_root / "formal" / "OwnerPendingTerminationAndTTL.lean",
+        repo_root / "formal" / "AutoPublishSafetyAndIdempotency.lean",
     ]
     findings: list[str] = []
     checked: list[str] = []
