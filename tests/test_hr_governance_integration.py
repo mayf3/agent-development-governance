@@ -77,7 +77,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         self.assertEqual(tripped["tripped_keys"], ["wf-b"])
         self.assertEqual(tripped["stale_running_count"], 2)
 
-    def test_lean_proof_gate_passes_on_all_eleven_modules(self):
+    def test_lean_proof_gate_passes_on_all_twelve_modules(self):
         res = hgi.check_lean_proof_gate(REPO_ROOT)
         self.assertTrue(res["passed"], f"Unexpected findings: {res}")
         self.assertEqual(
@@ -89,6 +89,7 @@ class TestHrGovernanceIntegration(unittest.TestCase):
                 "GovernanceClosureAndSoD.lean",
                 "KnowledgeQualityAndPublicBoundary.lean",
                 "MultiWorkbenchContractAndRollback.lean",
+                "OwnerPendingTerminationAndTTL.lean",
                 "PlatformAuthAndPublishPrecondition.lean",
                 "QueueFairnessAndReviewerScaling.lean",
                 "TriggerAndEventLiveness.lean",
@@ -552,6 +553,32 @@ class TestHrGovernanceIntegration(unittest.TestCase):
             external_refs_verified=True,
         )
         self.assertTrue(closed["admitted"])
+
+
+    def test_module_12_owner_pending_reconciler_bounded_exit_and_zero_human_noise(self):
+        from tools.governance import owner_pending_reconciler as opr
+
+        # Internal faults NEVER route to human_inbox at any age, and ALWAYS leave OWNER_PENDING past 4h
+        for fc in ("missing_upstream_input", "stale_definition_or_superseded", "domain_arbiter_resolvable"):
+            d_early = opr.decide_owner_pending_action("OWNER_PENDING", fc, age_hours=1.0)
+            self.assertEqual(d_early["notify_target"], "none")
+            self.assertTrue(d_early["must_wake_principal"])
+
+            d_mid = opr.decide_owner_pending_action("OWNER_PENDING", fc, age_hours=8.0)
+            self.assertEqual(d_mid["next_state"], "REASSIGNED_TO_ARBITER")
+            self.assertNotEqual(d_mid["notify_target"], "human_inbox")
+            self.assertTrue(d_mid["must_wake_principal"])
+
+            d_over = opr.decide_owner_pending_action("OWNER_PENDING", fc, age_hours=25.0)
+            self.assertNotEqual(d_over["next_state"], "OWNER_PENDING")
+            self.assertNotEqual(d_over["notify_target"], "human_inbox")
+
+        # Human-only fault routes to human_inbox past 4h and auto-defers past 24h
+        d_hum = opr.decide_owner_pending_action("OWNER_PENDING", "human_only_policy_or_auth", age_hours=8.0)
+        self.assertEqual(d_hum["next_state"], "HUMAN_REQUIRED")
+        self.assertEqual(d_hum["notify_target"], "human_inbox")
+        d_def = opr.decide_owner_pending_action("OWNER_PENDING", "human_only_policy_or_auth", age_hours=25.0)
+        self.assertEqual(d_def["next_state"], "DEFERRED")
 
 if __name__ == "__main__":
     unittest.main()
