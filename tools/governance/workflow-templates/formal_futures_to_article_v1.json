@@ -1,7 +1,7 @@
 {
   "definition_key": "formal_futures_to_article_v1",
   "display_name": "现实观察到形式化边界推演与单平台发布反馈闭环 v1",
-  "description": "最小 6 步单链路闭环：现实观察/议题冻结 -> 复用 lean（Agent/Human/Joint）核验边界并跑 lake build + Audit.lean -> 更新 agent-futures 情景数据与交互页并跑 build.py + verify.py --offline -> 派生面向读者的公开版文章草稿与 5 行导语（严禁把经验猜想写成公理，明确区分条件推导/示意参数/现实待验判据） -> 18765 人工 2 分钟确认门禁 -> 单平台发布并在 14 天后回收外部真实反馈回写判错线。",
+  "description": "最小 6 步单链路闭环：现实观察/议题冻结 -> 复用 lean（Agent/Human/Joint）核验边界并跑 lake build + Audit.lean -> 更新 agent-futures 情景数据与交互页并跑 build.py + verify.py --offline -> 派生面向读者的公开版文章草稿与 5 行导语（严禁把经验猜想写成公理，明确区分条件推导/示意参数/现实待验判据） -> 独立 QA（非作者 Agent）审校 + 4 项硬脱敏全绿 + 登录态绿自动放行（Owner 2026-12-21 授权） -> 单平台发布并在 14 天后回收外部真实反馈回写判错线。",
   "recommended_domain": "content-ops",
   "semantic_model_version": 3,
   "json_schema_dialect": "https://json-schema.org/draft/2020-12",
@@ -17,7 +17,20 @@
     "single_platform_only": true,
     "forbid_empirical_axioms": true,
     "assistance_sla_hours": 4,
-    "sod_enforced": true
+    "sod_enforced": true,
+    "publish_policy": {
+      "mode": "independent_qa_auto_publish",
+      "authorized_by_owner_at": "2026-12-21",
+      "independent_qa_non_author": true,
+      "sanitization_four_items": [
+        "真实姓名（允许公开笔名 mayf3）",
+        "手机号/邮箱",
+        "本机路径（/Users/… 等本机绝对路径）",
+        "密钥/Token/内网端口/测试桩词"
+      ],
+      "login_state_required": true,
+      "escalation_only_via": "18765 /api/human-cockpit/inbox（登录态异常重登卡与终态回执）"
+    }
   },
   "context_schema": {
     "type": "object",
@@ -120,20 +133,23 @@
       }
     },
     {
-      "node_key": "human_confirm_gate",
-      "display_name": "Step 5: 18765 人工 2 分钟确认门禁（必选）",
+      "node_key": "independent_qa_gate",
+      "display_name": "Step 5: 独立 QA 审校与 4 项硬脱敏门禁（非作者 Agent）",
       "order_index": 4,
       "node_type": "TASK",
-      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "将文章草稿、交互页截图/路径与 5 行导语投递至 18765 端口 /api/human-cockpit/inbox 等待主人 2 分钟审核。未经确认严禁自动外发；不满意可退回改稿，放弃则终止取消。",
-      "primary_advance_transition_key": "human_approved",
+      "instructions": "独立 QA Agent（preferred: agt_qa-reviewer；严禁与上游作者 Agent 同体，SoD 硬约束）执行：① 4 项硬脱敏扫描——真实姓名（允许公开笔名 mayf3）/手机号与邮箱/本机路径（/Users/… 等本机绝对路径）/密钥·Token·内网端口·测试桩词，逐项留痕命中行号，任一命中即判不合格；② 发布平台登录态只读检查（PlatformAuthAndPublishPrecondition：登录态过期则推 18765 /api/human-cockpit/inbox 人工重登卡，严禁强发、严禁回显 Cookie/Token）。全绿 → 直接 ADVANCE 自动进入单平台发布（无需人工确认）；脱敏命中 → RETURN 退回重稿（附命中行号）；登录态异常且重登卡无人响应 → 本轮 TERMINATE 终止（不得带病外发）。",
+      "primary_advance_transition_key": "qa_sanitization_login_green",
       "metadata": {
-        "role_slot": "human_approver",
+        "role_slot": "independent_qa",
+        "preferred_agent": "agt_qa-reviewer",
+        "sod_must_differ_from": "draft_public_article",
         "cockpit_port": 18765,
         "cockpit_path": "/api/human-cockpit/inbox",
-        "assistance_sla_hours": 24
+        "human_approval_on_pass": false,
+        "assistance_sla_hours": 4
       }
     },
     {
@@ -281,9 +297,9 @@
     },
     {
       "transition_key": "article_drafted",
-      "display_name": "公开版草稿与 5 行导语就绪",
+      "display_name": "提交独立 QA 审校",
       "source_node_key": "draft_public_article",
-      "target_node_key": "human_confirm_gate",
+      "target_node_key": "independent_qa_gate",
       "transition_effect": "ADVANCE",
       "submission_schema": {
         "type": "object",
@@ -316,35 +332,49 @@
       "metadata": {}
     },
     {
-      "transition_key": "human_approved",
-      "display_name": "主人确认放行单平台发布",
-      "source_node_key": "human_confirm_gate",
+      "transition_key": "qa_sanitization_login_green",
+      "display_name": "独立 QA 三查全绿自动放行单平台发布",
+      "source_node_key": "independent_qa_gate",
       "target_node_key": "single_publish_and_14d_feedback",
       "transition_effect": "ADVANCE",
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "approved_by_human",
-          "approved_platform"
+          "qa_reviewer_id",
+          "sanitization_four_item_green",
+          "login_state_ok"
         ],
         "properties": {
-          "approved_by_human": {
+          "qa_reviewer_id": {
+            "type": "string",
+            "minLength": 4
+          },
+          "sanitization_four_item_green": {
             "type": "boolean",
             "const": true
           },
-          "approved_platform": {
-            "type": "string",
-            "minLength": 2
+          "login_state_ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "sanitization_hit_lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "qa_note": {
+            "type": "string"
           }
         }
       },
       "metadata": {}
     },
     {
-      "transition_key": "human_return_rewrite",
-      "display_name": "主人退回修改文章草稿",
-      "source_node_key": "human_confirm_gate",
+      "transition_key": "qa_return_for_revision",
+      "display_name": "脱敏命中退回重稿（附行号）",
+      "source_node_key": "independent_qa_gate",
       "target_node_key": "draft_public_article",
       "transition_effect": "RETURN",
       "submission_schema": {
@@ -380,9 +410,9 @@
       "metadata": {}
     },
     {
-      "transition_key": "human_cancel",
-      "display_name": "主人决定终止本轮",
-      "source_node_key": "human_confirm_gate",
+      "transition_key": "qa_terminate_round",
+      "display_name": "登录态异常无人响应终止本轮（不带病外发）",
+      "source_node_key": "independent_qa_gate",
       "target_node_key": "cancelled",
       "transition_effect": "TERMINATE",
       "submission_schema": {
