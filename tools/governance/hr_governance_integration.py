@@ -531,6 +531,7 @@ def check_lean_proof_gate(repo_root: Path) -> dict[str, Any]:
         repo_root / "formal" / "AutoPublishSafetyAndIdempotency.lean",
         repo_root / "formal" / "ActiveDispatchAndHumanRoutingLiveness.lean",
         repo_root / "formal" / "CrossLayerContractTotalityAndLedgerSafety.lean",
+        repo_root / "formal" / "DeliveryAccountabilityAndHonestClosure.lean",
     ]
     findings: list[str] = []
     checked: list[str] = []
