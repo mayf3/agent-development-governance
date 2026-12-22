@@ -51,7 +51,11 @@
       ],
       "login_state_required": true,
       "escalation_only_via": "18765 /api/human-cockpit/inbox（登录态异常重登卡与终态回执）"
-    }
+    },
+    "single_pain_point_only": true,
+    "default_single_funnel_entry": "map.mayf3.com/qa",
+    "feedback_loop_helper": "tools/governance/qa_feedback_loop_helper.py",
+    "forbid_comment_crawler_and_multiplatform": true
   },
   "context_schema": {
     "type": "object",
@@ -99,6 +103,24 @@
       "life_dir": {
         "type": "string",
         "default": "/Users/yanfenma/.openclaw/groups/workspace-oc_3ce9cb52ea6d64f64a3197a978dd8c89/life"
+      },
+      "pasted_comment_feedback": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "可选：手工粘贴的评论区/听友群真实反馈原话，用于作为本轮单一高频痛点输入"
+      },
+      "single_funnel_entry": {
+        "type": "string",
+        "default": "map.mayf3.com/qa",
+        "description": "单一固定承接入口（默认 map.mayf3.com/qa，或指定听友群）"
+      },
+      "single_pain_point_only": {
+        "type": "boolean",
+        "default": true,
+        "description": "每轮只收敛 1 个具体高频痛点，不铺多主题"
       }
     }
   },
@@ -111,7 +133,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "读取线上统计接口 map.mayf3.com/api/qa-votes/stats（topOpens/topVotes/events/daily）与本地 /Users/yanfenma/workspace/project/ai-academic-podcast-map/releases/community-qa.json，按展开与点赞增量识别 Top 高频主题，产出结构化素材包。硬约束：必须附带原始 faq/qa id 与真实计数，严禁编造数据；若 context.pre_drafted_artifact_dir 已提供现成基准样板，可核验其原始 QA 溯源后直接引用推进。",
+      "instructions": "读取线上统计接口 map.mayf3.com/api/qa-votes/stats 与本地 /Users/yanfenma/workspace/project/ai-academic-podcast-map/releases/community-qa.json，或读取 context.pasted_comment_feedback 中手工粘贴的评论区反馈，每轮硬约束只收敛选出 1 个具体高频痛点（不铺多主题），附带原始 faq/qa id 与真实计数，严禁编造数据；若 context.pre_drafted_artifact_dir 已提供现成样板（如 A7），核验溯源后直接复用推进。",
       "primary_advance_transition_key": "signals_clustered",
       "metadata": {
         "role_slot": "signal_analyst",
@@ -127,7 +149,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "将高频主题压缩为可独立复用的外部交付草稿，必须包含四要素：① 一页决策表或操作清单；② 核心避坑点；③ 文末 20 秒真实使用反馈问题；④ 5 行群聊/评论区导语。格式对齐 /Users/yanfenma/.local/share/pca-life/2026-12-21/A7-AI模型与客户端选型一页决策表.md。严禁虚构评测数据或泄露内部路径/密钥。",
+      "instructions": "将单一高频痛点压缩为「陌生人无需一对一解释就能直接套用的一页小成品」（一页决策表/步骤清单/避坑对照表）。文末必须自动附带两个强制组件：① 10 秒填空式评论钩子（如“你正在用什么工具 + 卡在哪个场景？评论区回一句，我把高频坑补进下一版”，严禁只写“欢迎点赞关注/欢迎提建议”）；② 单一固定承接入口（统一指向 context.single_funnel_entry，默认 map.mayf3.com/qa）。同时调用 tools/governance/qa_feedback_loop_helper.py 校验末尾组件并同步生成一张 3 数字 14 天轻量跟踪卡（仅记：本轮投入总分钟数、独立使用并回传反馈人数、用户真实卡点原话）。",
       "primary_advance_transition_key": "draft_ready",
       "metadata": {
         "role_slot": "content_drafter",
@@ -143,7 +165,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "独立 QA Agent（preferred: agt_qa-reviewer；严禁与上游作者 Agent 同体，SoD 硬约束）执行：① 4 项硬脱敏扫描——真实姓名（允许公开笔名 mayf3）/手机号与邮箱/本机路径（/Users/… 等本机绝对路径）/密钥·Token·内网端口·测试桩词，逐项留痕命中行号，任一命中即判不合格；② 发布平台登录态只读检查（PlatformAuthAndPublishPrecondition：登录态过期则推 18765 /api/human-cockpit/inbox 人工重登卡，严禁强发、严禁回显 Cookie/Token）；③ 事实抽查（草稿引用数据与原始出处 id 一致）。全绿 → 直接 ADVANCE 自动进入单平台发布（无需人工确认）；脱敏命中 → RETURN 退回重稿（附命中行号）；登录态异常且重登卡无人响应 → 本轮 TERMINATE 终止（不得带病外发）。",
+      "instructions": "独立 QA Agent（preferred: agt_qa-reviewer；严禁与上游作者 Agent 同体，SoD 硬约束）执行：① 4 项硬脱敏扫描——真实姓名（允许公开笔名 mayf3）/手机号与邮箱/本机路径（/Users/… 等本机绝对路径）/密钥·Token·内网端口·测试桩词，逐项留痕命中行号，任一命中即判不合格；② 发布平台登录态只读检查（PlatformAuthAndPublishPrecondition：登录态过期则推 18765 /api/human-cockpit/inbox 人工重登卡，严禁强发、严禁回显 Cookie/Token）；③ 事实抽查（草稿引用数据与原始出处 id 一致）。全绿 → 直接 ADVANCE 自动进入单平台发布（无需人工确认）；脱敏命中 → RETURN 退回重稿（附命中行号）；登录态异常且重登卡无人响应 → 本轮 TERMINATE 终止（不得带病外发）。 额外核验：文末必须同时包含 10 秒填空式评论钩子与单一固定承接入口（qa_feedback_loop_helper.py --check-draft 全绿），并附带 3 数字 14 天跟踪卡。",
       "primary_advance_transition_key": "qa_sanitization_login_green",
       "metadata": {
         "role_slot": "independent_qa",
@@ -180,7 +202,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "绑定 context.activity_id 与 context.deadline_date（如 A7 / 2027-01-04）。到期后汇总真实外部指标（打开/使用/外部真实反馈原话、本人投入分钟数、被打断次数），在 life/observation/ 生成带 observation_kind=MEASUREMENT 或 EVENT 的 O* 观测并挂接到 context.target_claim_ids（如 C30/C32/C36）与 context.activity_id。每次写入 life/ 后必须运行 python3 /Users/yanfenma/workspace/project/personal-cognition-audit/bin/life_invariants_gate.py --strict 且 exit_code == 0 方可结案。硬约束（对齐 D6）：严禁自动修改 Decision、严禁新增 INCONCLUSIVE Claim（WIP <= 8）、严禁写入无关联 C*/A* 的孤儿观测，纯主观总结留在素材目录。",
+      "instructions": "绑定 context.activity_id 与 14 天硬结案日 context.deadline_date（不延期）。收到手工粘贴的评论区/群真实反馈原话后，执行两项轻量迭代并收口：① 把高频卡点补回原成品（输出精简修改建议或 v2 新版），并生成一句可直接发在评论区的统一回复（“高频问题已补进最新版”）；② 调用 tools/governance/qa_feedback_loop_helper.py 把新冒出的真实问题提炼为 1–3 条标准 QA 草稿（对齐 community-qa.json），供合并进 QA 库并作为下轮选题；③ 填完 3 数字 14 天跟踪卡，在 life/observation/ 写入带关联 C*/A* 的 O*（MEASUREMENT/EVENT）并运行 python3 /Users/yanfenma/workspace/project/personal-cognition-audit/bin/life_invariants_gate.py --strict（exit_code == 0）结案。严禁写跨平台抓评论爬虫、严禁新建平台、严禁修改 Decision 或新增 INCONCLUSIVE Claim。",
       "primary_advance_transition_key": "life_gate_passed_and_closed",
       "metadata": {
         "role_slot": "life_state_auditor",
@@ -271,7 +293,10 @@
           "draft_markdown_path",
           "record_card_path",
           "feedback_question_20s",
-          "chat_teaser_5lines"
+          "chat_teaser_5lines",
+          "comment_hook_10s",
+          "single_funnel_entry",
+          "tracking_card_path"
         ],
         "properties": {
           "draft_markdown_path": {
@@ -289,6 +314,18 @@
           "chat_teaser_5lines": {
             "type": "string",
             "minLength": 10
+          },
+          "comment_hook_10s": {
+            "type": "string",
+            "minLength": 8
+          },
+          "single_funnel_entry": {
+            "type": "string",
+            "minLength": 2
+          },
+          "tracking_card_path": {
+            "type": "string",
+            "minLength": 1
           }
         }
       },
@@ -307,7 +344,8 @@
           "qa_reviewer_id",
           "sanitization_four_item_green",
           "login_state_ok",
-          "fact_check_passed"
+          "fact_check_passed",
+          "trailing_hook_and_funnel_verified"
         ],
         "properties": {
           "qa_reviewer_id": {
@@ -332,6 +370,10 @@
             "type": "string"
           },
           "fact_check_passed": {
+            "type": "boolean",
+            "const": true
+          },
+          "trailing_hook_and_funnel_verified": {
             "type": "boolean",
             "const": true
           }
@@ -451,7 +493,11 @@
           "external_feedback_quotes",
           "human_minutes_spent",
           "interruption_count",
-          "strict_gate_exit_code"
+          "strict_gate_exit_code",
+          "independent_feedback_users",
+          "v2_revision_path",
+          "comment_reply_one_liner",
+          "qa_draft_entries_path"
         ],
         "properties": {
           "activity_id": {
@@ -500,6 +546,22 @@
           "strict_gate_exit_code": {
             "type": "integer",
             "const": 0
+          },
+          "independent_feedback_users": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v2_revision_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "comment_reply_one_liner": {
+            "type": "string",
+            "minLength": 6
+          },
+          "qa_draft_entries_path": {
+            "type": "string",
+            "minLength": 1
           }
         }
       },

@@ -580,5 +580,34 @@ class TestHrGovernanceIntegration(unittest.TestCase):
         d_def = opr.decide_owner_pending_action("OWNER_PENDING", "human_only_policy_or_auth", age_hours=25.0)
         self.assertEqual(d_def["next_state"], "DEFERRED")
 
+
+    def test_qa_feedback_loop_helper_and_upgraded_template(self):
+        from tools.governance import qa_feedback_loop_helper as qfh
+
+        bad = qfh.check_trailing_components("写完了，欢迎点赞关注，欢迎提建议。")
+        self.assertFalse(bad["passed"])
+        self.assertIn("missing_10s_fill_in_blank_comment_hook", bad["issues"])
+
+        good_md = (
+            "一页决策表正文...\n"
+            "你正在用什么工具 + 卡在哪个场景？直接评论区回一句，我把高频坑补进下一版。\n"
+            "完整问答统一归档在 map.mayf3.com/qa。"
+        )
+        good = qfh.check_trailing_components(good_md, expected_funnel="map.mayf3.com/qa")
+        self.assertTrue(good["passed"], good)
+
+        card = qfh.render_14d_tracking_card("A7选型", "2027-01-04", "map.mayf3.com/qa")
+        self.assertIn("human_minutes_spent", card)
+        self.assertIn("independent_feedback_users", card)
+        self.assertIn("real_friction_quotes", card)
+
+        out = qfh.build_qa_draft_entries(
+            ["用 Cursor 接本地模型总是超时怎么办？", "Claude 和 Gemini 写长文怎么分工？"],
+            topic="A7选型",
+            date_str="2026-12-22",
+        )
+        self.assertEqual(len(out["qa_draft_entries"]), 2)
+        self.assertIn("最新版", out["comment_reply_one_liner"])
+
 if __name__ == "__main__":
     unittest.main()
