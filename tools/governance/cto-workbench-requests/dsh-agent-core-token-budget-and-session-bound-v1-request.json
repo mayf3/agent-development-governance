@@ -33,7 +33,9 @@
         "max_global_daily_tokens": 80000000,
         "core_reserve_daily_tokens": 30000000,
         "cron_cap_daily_tokens": 50000000,
-        "behavior_on_breach": "Reject non-core/cron calls cleanly with structured budget_exceeded status (no retry loop); preserve 30M daily reserve for human interactive turns and active workflow instances."
+        "behavior_on_breach": "Reject non-core/cron calls cleanly with structured budget_exceeded status (no retry loop); preserve 30M daily reserve for human interactive turns and active workflow instances.",
+        "max_single_turn_tokens": 500000,
+        "max_single_call_context_tokens": 60000
       }
     },
     {
@@ -72,5 +74,7 @@
     "compaction_high_watermark": "compaction triggers at ~218k and only compresses down to ~90k, trapping main in a 90k<->218k sawtooth",
     "reasoning_effort_max": "93/93 agents in homes/agt_*/settings.yaml have reasoningEffort: max",
     "prepared_fix_branch": "/private/tmp/dsh-token-bound-fix (branch fix/wae-fresh-session-and-main-reset off main 5c7b62055): WAE defaults to sessionMode:'fresh' + MAIN_SESSION_RESET_V1 implemented in agent-definition & agent-router"
-  }
+  },
+  "companion_workbench_order": "tools/governance/cto-workbench-requests/token-quota-workbench-v1-request.json (127.0.0.1:8798)",
+  "post_deploy_rollout_step": "After merging & deploying fix/wae-fresh-session-and-main-reset (48af886c2), run tools/governance/enable_daily_main_reset_0400.py --apply to enable daily 04:00 Asia/Shanghai main reset for all 90 agents in agents.json."
 }
