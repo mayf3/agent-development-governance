@@ -1,0 +1,25 @@
+{
+  "request_id": "cto-wb-req-owner-pending-to-human-card-bridge-v1-20261224",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "formal/OwnerPendingToHumanDecisionCard.lean",
+  "workbench_name": "svc-workflow-owner-pending-human-card-bridge",
+  "display_name": "OWNER_PENDING 自动升级为 personal HUMAN_REQUIRED 决策卡闭环",
+  "target_repo_path": "/Users/yanfenma/workspace/project/svc-workflow",
+  "repo_mode": "existing",
+  "core_problem": "当前 svc-workflow 的 assistance_case 进入 OWNER_PENDING 后，若域主（如 agt_hr-agent）无法自行裁定或超过 4h 未收敛，既不会自动升级为 HUMAN_REQUIRED（PERSONAL_DECISION 问题），也不会触发 personal 项目（personal_agent/assistance_decisions.py + feishu_cards.py，CTR-ADH-001..007）生成网页与飞书 JSON 2.0 决策卡，导致 4 张 CTO 建单在 OWNER_PENDING 静默挂起。",
+  "formal_proof_ref": "formal/OwnerPendingToHumanDecisionCard.lean (Module 22, 5 theorems, 0 sorry)",
+  "required_subtasks": [
+    "在 /Users/yanfenma/workspace/project/svc-workflow（基于线上分支独立 git worktree）为 OWNER_PENDING 协助单补齐确定性升级路径：当域主显式提交 owner_cannot_resolve / requires_human_authority，或 OWNER_PENDING 驻留时长 >= 240 分钟（可配置）时，自动将协助单升级为 HUMAN_REQUIRED 并生成带结构化 options（CHOOSE/DECLINE）与 sourceRevision>=1 的 PERSONAL_DECISION 问题，供 personal 项目现有 WorkflowDecisionService 无缝拉取",
+    "核验与 /Users/yanfenma/workspace/project/personal（personal_agent/assistance_decisions.py & feishu_cards.py）的端到端联调：确认升级后的 PERSONAL_DECISION 自动投影为个人工作台决策卡与飞书 JSON 2.0 卡片（含 5 阶段诚实进度条），且同 sourceRevision 幂等不重复推卡；用户点击 CHOOSE/DECLINE 携带 RS256 decision_confirmation 回执后原工作流自动解案恢复",
+    "补充单元测试与集成测试覆盖 Module 22 的 5 条不变量（无静默饥饿、SLA 内零提前打扰、严格卡片边界、单卡幂等、有界可见时延），全量单测与 check_owner_pending_card_gate.py 全绿"
+  ],
+  "mandatory_7_gates": [
+    "严守 CTR-ADH-001..007 契约，不绕过 workflow_decision_human 作用域与 RS256 decision_confirmation 校验",
+    "域主在 SLA 内可自解的普通 OWNER_PENDING 保持静默，严禁提前发卡打扰主人",
+    "同一 (questionId, sourceRevision) 严格单卡幂等，禁止重复推送飞书或工作台卡片",
+    "所有升级生成的 PERSONAL_DECISION 必须携带明确 options 与摘要，禁止空选项卡片",
+    "在独立 git worktree 开发与测试，严禁直接热改线上运行检区或直写生产 DB",
+    "Module 22 formal/OwnerPendingToHumanDecisionCard.lean 保持 Lean 4.19 编译 0 error / 0 sorry",
+    "端到端实测验证：OWNER_PENDING 触发升级 -> personal 拉取浮卡 -> 人类答复 -> 原案解案恢复"
+  ]
+}
