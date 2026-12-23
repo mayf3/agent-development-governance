@@ -1,0 +1,27 @@
+{
+  "workflow_definition_key": "hr_bip_definition_repair_v1",
+  "idempotency_key": "hr-workflow-version-upgrade-channel-20261223",
+  "target_workflow_definition_key": "hr-workflow-definition-creation-v1",
+  "current_version": "v1",
+  "target_version": "v2",
+  "summary": "为 HR 正规建流流程补齐「已发布工作流定义版本升级（vN -> vN+1）」官方通道，解决升级请求在 deduplicate/validate 节点被误判为重复创建而拒收的合同空白",
+  "reason": "2026-12-23 现场实证：qa_to_life_feedback_v1 从 v1 升级到 v2 连续两次走 HR 建流流程分别在 deduplicate（03c8a9d7: reuse_existing）和 validate（42d8c262: validation_failed）被拒收，确认现有 HR 建流合同仅覆盖从零新建，缺少对已发布定义发布新版本的合规路径。",
+  "required_definition_changes": [
+    {
+      "area": "deduplicate_upgrade_mode",
+      "spec": "在 deduplicate 节点支持显式版本升级模式（change_mode='version_upgrade'，携带 target_definition_key、base_version、target_version 与 upgrade_reason）。当目标定义已存在且请求属于合法版本递增升级时，禁止按 reuse_existing 终止，必须核验基线版本存在后放行至 validate 节点。"
+    },
+    {
+      "area": "validate_upgrade_contract",
+      "spec": "在 validate 节点为 version_upgrade 模式增加升级校验规则：1) target_version 严格大于当前已发布版本；2) 新模板已通过 register_workflow_template.py 与 check_delivery_accountability.py 全量门禁；3) 保留旧版本定义供在途实例自然收口，不强行覆盖或删除旧版本。"
+    },
+    {
+      "area": "publish_and_audit_trail",
+      "spec": "发布新版本时记录完整的 parent_version_id 与变更摘要，发布成功后返回新的 published definition_version_id，供业务侧立即拉起新版本实例验真（如 qa_to_life_feedback_v1 v2）。"
+    },
+    {
+      "area": "formal_gate_admission",
+      "spec": "验收前须运行 python3 tools/governance/startup_preflight_check.py（6/6 PASS）及 python3 tools/governance/check_formal_invariants_binding.py --check-live-wakes（0 trapped），保持 Lean 4 全部 18 个模块 0 sorry / 0 custom axiom。"
+    }
+  ]
+}
