@@ -1,0 +1,29 @@
+{
+  "request_id": "cto-wb-req-external-wisdom-workbench-v1-20261223",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "shared_sdk": "packages/workbench-bridge/",
+  "visual_system_ref": "/Users/yanfenma/workspace/project/mayf3-visual-system",
+  "formal_proof_ref": "formal/ContentPrimitivesAndFeedbackClosure.lean",
+  "workbench_name": "external-wisdom-workbench",
+  "display_name": "外部思想原语与灵魂拷问工作台（外库独立承载｜只读对照 life/｜统一 UI）",
+  "target_binding": "127.0.0.1",
+  "target_port": 8797,
+  "core_problem": "外部书籍、哲学家与顶级实践者的思想原语拆解需要独立于 life/ 的物理隔离工作台来承载，避免污染内库，同时提供直观的卡片检索、每周最多 1 次的三方灵魂拷问 Diff、立新 Claim 前的反方压测与月度减法体检视图。",
+  "mvp_scope": [
+    "严格遵循 CTO Workbench Factory 8 道强制门禁：接入 packages/workbench-bridge/（workbench-bridge.lock.json）+ mayf3-visual-system（visual-system.lock.json，body.mf-theme-seaside）+ 仅绑 127.0.0.1:8797 + 注册至总门户 18900。",
+    "建立独立外库存储（Markdown W* 原语卡 + SQLite WAL 索引），固定 5 节结构（核心命题 / 成立前提 / 反例与失效边界 / 灵魂拷问模板 / 最小验证动作），全程对 life/ 与 agent-futures/data/prediction_log.json 保持严格只读（禁止任何写回）。",
+    "提供 4 个简洁视图承接 4 条轻量工作流：1) 拆书原语卡片库与标签检索；2) 灵魂拷问 Diff 面板（强制周频 <=1 次、<=300 字、附单向手动晋升按钮直达 18765）；3) Claim/Decision 反方压测台；4) 月度减法与红线体检单。",
+    "内置隔离门禁校验：每次写入外库自动核验 life/ 零修改、W* 5 节完整、周频不超限。"
+  ],
+  "mandatory_8_gates": [
+    "仅绑 127.0.0.1:8797 本机回环地址，零公网暴露",
+    "通过 packages/workbench-bridge/sync_bridge.py 同步共享底座并生成 workbench-bridge.lock.json",
+    "暴露只读 GET /api/health 并登记 workbench.manifest.json（alignment='aligned'）",
+    "自带自动化契约测试（拆书幂等、life/ 只读隔离红线、周频 <=1 限流拦截）",
+    "严守人类拍板主权：任何向 life/ 的单向晋升均须经主人手动确认（18765/18768），工作台与 Agent 严禁直写 life/",
+    "在独立 git worktree 开发与验证",
+    "不退化原则：零修改 life/ 与 agent-futures/ 源文件",
+    "通过 mayf3-visual-system/tools/sync-consumer.py 同步视觉包并生成 visual-system.lock.json，交付前跑通 tools/governance/check_workbench_compliance.py EXIT 0"
+  ]
+}

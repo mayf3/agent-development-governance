@@ -1,0 +1,31 @@
+{
+  "request_id": "cto-wb-req-legacy-ui-bridge-wave1-20261223",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "shared_sdk": "packages/workbench-bridge/",
+  "visual_system_ref": "/Users/yanfenma/workspace/project/mayf3-visual-system",
+  "workbench_name": "core-workbenches-ui-bridge-wave1",
+  "display_name": "核心旧工作台统一 UI 与共享底座升级（Wave 1：portal 18900 / publish 18770 / article-review-platform）",
+  "target_binding": "127.0.0.1",
+  "target_repos": [
+    "/Users/yanfenma/workspace/project/portal",
+    "/Users/yanfenma/workspace/project/publish",
+    "/Users/yanfenma/workspace/project/article-review-platform"
+  ],
+  "core_problem": "全量巡检发现 17/25 个既有工作台未接入 mayf3-visual-system（缺少 visual-system.lock.json），且尚未同步 workbench-bridge.lock.json，导致各工作台视觉割裂、缺少统一发件箱与机器门禁校验。",
+  "mvp_scope": [
+    "按波次先完成 3 个最高频核心工作台（portal 18900、publish 18770、article-review-platform）的统一换装与底座同步。",
+    "每个仓库均在独立 git worktree 中执行 packages/workbench-bridge/sync_bridge.py 与 mayf3-visual-system/tools/sync-consumer.py，替换孤立内联样式为 body.mf-theme-seaside 与 --mf-* 变量，并更新 workbench.manifest.json alignment='aligned'。",
+    "逐仓跑通原有全部回归测试 + python3 tools/governance/check_workbench_compliance.py <repo> EXIT 0。"
+  ],
+  "mandatory_8_gates": [
+    "全部维持 127.0.0.1 本机回环绑定",
+    "逐仓生成并校验 workbench-bridge.lock.json",
+    "保持 /api/health 与总门户 18900 注册可用",
+    "跑通各仓既有契约测试不回退",
+    "严守 18770 与 18765/18768 人工审批边界不变",
+    "全部在独立 git worktree 开发与验证",
+    "不退化原则：既有发布、审稿、门户路由 100% 保持绿灯",
+    "逐仓生成并校验 visual-system.lock.json（mayf3-visual-system）且 check_workbench_compliance.py EXIT 0"
+  ]
+}

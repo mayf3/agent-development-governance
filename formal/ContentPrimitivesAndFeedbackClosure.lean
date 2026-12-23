@@ -1,19 +1,8 @@
 /-
-  Module 20: Cross-Platform Content Primitives (G/S/O/C/D/A) &
-  Online Feedback Relay Closure.
+  Module 20: Cross-Platform Content Primitives (G/S/O/C/D/A),
+  Online Feedback Relay Closure & External Wisdom Read-Only Isolation.
 
-  Formalizes the 5 structural invariants of the unified Build-in-Public
-  content review loop (podcast + article + video -> 18770 publish-cdw ->
-  online T+7 / T+42 fetch -> Content Review Workbench -> primitives):
-    1. Feedback Relay Boundedness & Dual-Window Idempotency (T+7, T+42).
-    2. Epistemic Lattice & Anti-Hearsay (external benchmarks cannot
-       directly prove Claims or mutate Decisions).
-    3. WIP Cap (<= 8 INCONCLUSIVE) & 3-Episode Hysteresis Anti-Jitter.
-    4. Online Provenance Precondition (drafts/test_voided/premature
-       windows cannot pollute State or Claim evidence).
-    5. Privacy Redaction & Human Decision Sovereignty.
-
-  Target: Lean 4.37.1 with `-DwarningAsError=true`.
+  Target: Lean 4.19+ / 4.37+ with `-DwarningAsError=true`.
   Zero `sorry`, zero custom axioms.
 -/
 
@@ -38,7 +27,7 @@ structure RelayState where
   deriving DecidableEq, Repr
 
 def canTriggerWindow (st : RelayState) (w : ReviewWindow) : Bool :=
-  if st.epochUsed >= st.epochBudget then false
+  if st.epochUsed ≥ st.epochBudget then false
   else match w with
     | .t7 => !st.t7Done
     | .t42 => !st.t42Done
@@ -54,28 +43,43 @@ def triggeredCount (st : RelayState) : Nat :=
 
 theorem triggered_count_le_two (st : RelayState) :
     triggeredCount st ≤ 2 := by
-  unfold triggeredCount
-  cases st.t7Done <;> cases st.t42Done <;> decide
+  cases st with
+  | mk t7 t42 _ _ =>
+    cases t7 <;> cases t42 <;> decide
 
 theorem record_trigger_idempotent (st : RelayState) (w : ReviewWindow) :
     recordTrigger (recordTrigger st w) w = recordTrigger st w := by
-  unfold recordTrigger canTriggerWindow
-  cases h : (st.epochUsed >= st.epochBudget)
-  · cases w
-    · cases ht7 : st.t7Done <;> simp [h, ht7]
-    · cases ht42 : st.t42Done <;> simp [h, ht42]
-  · simp [h]
+  cases st with
+  | mk t7 t42 used budget =>
+    by_cases hge : used ≥ budget
+    · cases w <;> simp [recordTrigger, canTriggerWindow, hge]
+    · cases w with
+      | t7 =>
+        cases t7 with
+        | true => simp [recordTrigger, canTriggerWindow, hge]
+        | false =>
+          by_cases hge1 : used + 1 ≥ budget <;>
+            simp [recordTrigger, canTriggerWindow, hge, hge1]
+      | t42 =>
+        cases t42 with
+        | true => simp [recordTrigger, canTriggerWindow, hge]
+        | false =>
+          by_cases hge1 : used + 1 ≥ budget <;>
+            simp [recordTrigger, canTriggerWindow, hge, hge1]
 
 theorem record_trigger_respects_budget (st : RelayState) (w : ReviewWindow)
     (h : st.epochUsed ≤ st.epochBudget) :
     (recordTrigger st w).epochUsed ≤ st.epochBudget := by
-  unfold recordTrigger canTriggerWindow
-  by_cases hge : st.epochUsed ≥ st.epochBudget
-  · simp [hge, h]
-  · have hlt : st.epochUsed < st.epochBudget := Nat.lt_of_not_ge hge
-    cases w
-    · cases ht7 : st.t7Done <;> simp [hge, ht7] <;> omega
-    · cases ht42 : st.t42Done <;> simp [hge, ht42] <;> omega
+  cases st with
+  | mk t7 t42 used budget =>
+    dsimp at h
+    by_cases hge : used ≥ budget
+    · simp [recordTrigger, canTriggerWindow, hge, h]
+    · cases w with
+      | t7 =>
+        cases t7 <;> simp [recordTrigger, canTriggerWindow, hge] <;> omega
+      | t42 =>
+        cases t42 <;> simp [recordTrigger, canTriggerWindow, hge] <;> omega
 
 /-! ## 2. Epistemic Lattice & Anti-Hearsay -/
 
@@ -83,14 +87,6 @@ inductive ObservationKind where
   | subjectiveReport
   | externalSourceRecord
   | ownPlatformMeasurement
-  deriving DecidableEq, Repr
-
-inductive ClaimStatus where
-  | inconclusive
-  | supported
-  | weakened
-  | contradicted
-  | retired
   deriving DecidableEq, Repr
 
 def canPromoteClaim (kind : ObservationKind) (contradictions : Nat) : Bool :=
@@ -128,10 +124,11 @@ theorem wip_cap_preserved (cur next : Nat) (retireOne : Bool)
   by_cases hlt : cur < 8
   · simp [hlt] at hadmit
     omega
-  · simp [hlt] at hadmit
-    cases retireOne
-    · simp at hadmit
-    · simp at hadmit
+  · cases retireOne with
+    | false => simp [hlt] at hadmit
+    | true =>
+      have heq : cur = 8 := by omega
+      simp [heq] at hadmit
       omega
 
 def canSolidifyDecision (streak : Nat) (ownerApproved : Bool) : Bool :=
@@ -220,5 +217,30 @@ theorem agent_cannot_mutate_decision_or_activate_activity (red : Bool) :
     allowPrimitiveWrite .otherAgent (.writeDecision red) = false ∧
     allowPrimitiveWrite .otherAgent (.activateActivity red) = false := by
   simp [allowPrimitiveWrite]
+
+/-! ## 6. External Wisdom Dual-Library Isolation -/
+
+inductive LibraryTarget where
+  | externalWisdom
+  | lifeInternal
+  deriving DecidableEq, Repr
+
+def allowExternalWisdomWrite (target : LibraryTarget) : Bool :=
+  match target with
+  | .externalWisdom => true
+  | .lifeInternal => false
+
+theorem external_wisdom_never_writes_life :
+    allowExternalWisdomWrite .lifeInternal = false := by
+  rfl
+
+def allowWeeklySoulDiff (diffsSentThisWeek : Nat) : Bool :=
+  decide (diffsSentThisWeek < 1)
+
+theorem weekly_soul_diff_capped_at_one (n : Nat) (h : n ≥ 1) :
+    allowWeeklySoulDiff n = false := by
+  unfold allowWeeklySoulDiff
+  have hnot : ¬ (n < 1) := by omega
+  simp [hnot]
 
 end ContentPrimitivesClosure
