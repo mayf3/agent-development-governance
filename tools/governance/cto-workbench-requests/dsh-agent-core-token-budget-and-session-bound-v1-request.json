@@ -65,5 +65,12 @@
     "Module 21 formal/TokenBudgetAndSessionBound.lean compiles cleanly under Lean 4.19.0",
     "dsh-agent-core unit tests verify TB-1 (run/agent/global/cron-reserve rejection) and TB-2 (rotation at 50k)",
     "check_token_budget_gate.py returns EXIT 0 on cron fanout and surfaces any >60k session in wf-observer"
-  ]
+  ],
+  "forensic_code_findings_20261223": {
+    "wae_hardcoded_main": "packages/production-runtime/src/workflow-execution-runtime.js:91 hardcoded sessionMode:'main' (51 unrelated workflow wakes/24h dumped into agt_hr-agent|main, causing 176k median context & 130k-184k uncached cache-miss spikes)",
+    "main_never_reset": "MAIN_SESSION_RESET_V1.md stayed proposed; 0/90 agents in agents.json have mainSessionReset; agt_hr-agent|main ran 48 days (2026-11-05 -> 2026-12-23, 25MB) without reset",
+    "compaction_high_watermark": "compaction triggers at ~218k and only compresses down to ~90k, trapping main in a 90k<->218k sawtooth",
+    "reasoning_effort_max": "93/93 agents in homes/agt_*/settings.yaml have reasoningEffort: max",
+    "prepared_fix_branch": "/private/tmp/dsh-token-bound-fix (branch fix/wae-fresh-session-and-main-reset off main 5c7b62055): WAE defaults to sessionMode:'fresh' + MAIN_SESSION_RESET_V1 implemented in agent-definition & agent-router"
+  }
 }
