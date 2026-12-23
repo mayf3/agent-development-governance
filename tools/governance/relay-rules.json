@@ -62,7 +62,7 @@
       "min_delay_sec": 604800,
       "budget_per_epoch": 2,
       "enabled": true,
-      "description": "发布拿到真实 remote_url 7 天后自动拉起数据复盘"
+      "description": "发布拿到真实线上 remote_url 7 天后自动拉起跨平台数据复盘（播客/文章/视频）并写入内容复盘工作台原语库"
     },
     {
       "id": "t7_review_to_editorial_pool",
@@ -75,7 +75,20 @@
       "min_delay_sec": 604800,
       "budget_per_epoch": 2,
       "enabled": true,
-      "description": "7 天高表现数据沉淀至 llm-wiki:8000 并反哺下周选题"
+      "description": "经内容复盘工作台（8796）原语门禁核验后，将已固化 Decision 与高置信缺口反哺 editorial-desk，并同步脱敏知识至 knowledgeOS"
+    },
+    {
+      "id": "publish_to_t42_review",
+      "edge_type": "feedback",
+      "source_workflow": "publish-cdw",
+      "target_workflow": "content-t42-review",
+      "artifact_kinds": [
+        "release"
+      ],
+      "min_delay_sec": 3628800,
+      "budget_per_epoch": 2,
+      "enabled": true,
+      "description": "发布拿到真实线上 remote_url 42 天后自动拉起长尾复利复盘，补齐长尾 O 观测并验证在研 Claim"
     }
   ]
 }

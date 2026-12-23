@@ -152,6 +152,7 @@ def run_master_verification(
         "SystemResilienceAndBlastRadius.lean",
         "EventDrivenLivenessAndFormatPreservation.lean",
         "WorkflowPlatformTotalityAndLifecycle.lean",
+        "ContentPrimitivesAndFeedbackClosure.lean",
     ]:
         checks.append(_check_lean_clean(adg_root / "formal" / mod))
 

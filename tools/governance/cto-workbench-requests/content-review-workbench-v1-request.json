@@ -1,0 +1,29 @@
+{
+  "request_id": "cto-wb-req-content-review-workbench-v1-20261223",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "shared_sdk": "packages/workbench-bridge/",
+  "visual_system_ref": "/Users/yanfenma/workspace/project/mayf3-visual-system",
+  "formal_proof_ref": "formal/ContentPrimitivesAndFeedbackClosure.lean",
+  "workbench_name": "content-review-workbench",
+  "display_name": "跨平台内容复盘与原语进化工作台（播客 + 文章 + 视频｜数据·代码·工作流·Agent 四位一体优化）",
+  "target_binding": "127.0.0.1",
+  "target_port": 8796,
+  "core_problem": "内容复盘数据分散在本地归档、小宇宙/公众号/B站/YouTube 等外部平台与零散脚本中，缺乏一个统一工作台把“线上实测数据拉取 -> G/S/O/C/D/A 原语沉淀 -> 发现瓶颈 -> 同步优化工作台代码/Workflow/Agent 提示词”串成可追溯闭环。",
+  "mvp_scope": [
+    "严格遵循 CTO Workbench Factory 8 道强制门禁：接入 packages/workbench-bridge/（workbench-bridge.lock.json）+ mayf3-visual-system（visual-system.lock.json，body.mf-theme-seaside）+ 仅绑 127.0.0.1:8796 + 注册至总门户 18900。",
+    "承接 agt_content-ops-agent 在 T+7 / T+42 从线上平台（小宇宙、公众号、B站、YouTube）拉取的真实指标与脱敏评论，统一以 G/S/O/C/D/A 原语账本（SQLite WAL + Markdown SSOT）沉淀，每次写入自动运行 tools/governance/check_content_primitives_gate.py。",
+    "内置「同行标杆拆解 -> Claim 候选 -> 最小 Activity 实验 -> 3 期连胜 Decision 固化提案（18765 拍板）」全链路看板。",
+    "内置「三位一体进化单（Workbench 代码优化 / Workflow 节点优化 / Agent AGENTS.md 能力优化）」：复盘发现的系统性短板可直接生成标准 HR/CTO 变更单草案送 18765 确认，实现数据驱动代码、工作流与 Agent 同步进化。"
+  ],
+  "mandatory_8_gates": [
+    "仅绑 127.0.0.1:8796 本机回环地址，零公网暴露",
+    "通过 packages/workbench-bridge/sync_bridge.py 同步共享底座并生成 workbench-bridge.lock.json",
+    "暴露只读 GET /api/health 并登记 workbench.manifest.json（alignment='aligned'）",
+    "自带自动化契约测试与 Module 20 原语门禁测试（check_content_primitives_gate.py）",
+    "严守人类拍板主权：任何 Decision 固化、Activity 激活及 HR/CTO 进化单派发均经 18765/18768 确认",
+    "在独立 git worktree 开发与验证",
+    "不退化原则：接入 18770 与 18900 不影响现有发布和门户服务",
+    "通过 mayf3-visual-system/tools/sync-consumer.py 同步视觉包并生成 visual-system.lock.json，交付前跑通 tools/governance/check_workbench_compliance.py EXIT 0"
+  ]
+}
