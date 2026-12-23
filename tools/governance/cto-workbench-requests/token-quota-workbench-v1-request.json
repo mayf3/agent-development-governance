@@ -70,5 +70,7 @@
     "python3 tools/governance/check_workbench_compliance.py <repo> EXIT 0 (Gate #8 mayf3-visual-system + workbench-bridge)",
     "4 核心视图（全系统 / 按 Agent / 按会话 / 按群组 Workspace）全部读真实本机数据，零 mock",
     "与 Module 21 限额策略一致（单次 turn 500k / 单任务 2M / 单 Agent 5M~20M / 全局 80M）"
-  ]
+  ],
+  "target_repo_path": "/Users/yanfenma/workspace/project/token-quota-workbench",
+  "repo_mode": "create_new"
 }

@@ -21,7 +21,9 @@
       "packet_git_ref",
       "baseline_sha",
       "required_subtasks",
-      "mandatory_7_gates"
+      "mandatory_7_gates",
+      "target_repo_path",
+      "repo_mode"
     ],
     "properties": {
       "workbench_name": {
@@ -52,6 +54,21 @@
       },
       "schedule_note": {
         "type": "string"
+      },
+      "target_repo_path": {
+        "type": "string",
+        "minLength": 2,
+        "pattern": "^/",
+        "description": "目标代码仓库的绝对路径（如 /Users/.../my-workbench），禁止留空或只写相对名，确保 fresh 隔离会话可直接定位。"
+      },
+      "repo_mode": {
+        "type": "string",
+        "enum": [
+          "existing",
+          "create_new",
+          "init_existing"
+        ],
+        "description": "existing=已有 Git 仓直接开 worktree；create_new=目录不存在时先在 target_repo_path 初始化 Git 仓再开发；init_existing=目录已存在但非 Git 仓时先补建基线 Git 仓再开发。"
       }
     }
   },
@@ -64,7 +81,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "通过 git show main:... 读取最新提单包（严禁直读过期检区路径），锚定 baseline_sha 与全量必做子任务列表，在 2 小时内派发给 CTO；若超 2 小时未受理则直接走 TERMINATE 升级人工，杜绝 intake 饥饿。",
+      "instructions": "核验 context.target_repo_path 必须是绝对路径（以 / 开头）且 repo_mode 已显式声明（existing/create_new/init_existing）；缺路径直接退回/升级，严禁带着空路径派发。通过 git show main:... 读取最新提单包，锚定 baseline_sha 与全量必做子任务列表，在 2 小时内派发给 CTO；若超 2 小时未受理则走 TERMINATE 升级人工。",
       "primary_advance_transition_key": "dispatch_to_cto",
       "metadata": {
         "role_slot": "hr",
@@ -80,7 +97,7 @@
       "assignee_ref_type": "FIXED_PRINCIPAL",
       "fixed_principal_id": "4e5a4578-0645-4133-bd35-b80e453dfee9",
       "assignee_input_key": null,
-      "instructions": "按 required_subtasks 派发研发小组或本机编码子任务完成真实代码开发、测试与门户清单更新。提交验收时必须提供严格不同于 baseline_sha 的新 commit SHA、全部子任务逐项完成证据及实跑测试日志；严禁以“老基线已存在”重复交差。若无法直接写代码，必须显式派发编码执行器或在 2 次内触发熔断升级。",
+      "instructions": "必须直接使用 context.target_repo_path 与 context.repo_mode：若为 existing 则在独立 git worktree 开发；若为 create_new（目录尚不存在）或 init_existing（目录存在但非 Git），先在 target_repo_path 完成 git init 与基线提交后再开发，严禁因未初始化新仓就直接开 OWNER_PENDING 退回。按 required_subtasks 完成真实代码、测试与门户清单更新，提交验收时提供严格不同于 baseline_sha 的新 commit SHA 与实跑测试日志。",
       "primary_advance_transition_key": "submit_for_verify",
       "metadata": {
         "role_slot": "cto",

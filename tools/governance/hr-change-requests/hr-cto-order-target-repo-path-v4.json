@@ -1,0 +1,22 @@
+{
+  "workflow_definition_key": "hr_bip_definition_repair_v1",
+  "idempotency_key": "hr-cto-order-target-repo-path-v4-20261223",
+  "target_workflow_definition_key": "cto_workbench_build_order_v2",
+  "target_version": "v4",
+  "summary": "升级 cto_workbench_build_order_v2 至 v4：context_schema 强制必填绝对路径 target_repo_path 与 repo_mode（existing/create_new/init_existing），消除 fresh 隔离会话缺仓空转",
+  "reason": "2026-12-23 复盘确认 4 张 v3 CTO 建单（c6b13555 / f1c86cc6 / 183b033e / cf262e28）全部在 build 节点因找不到目标仓库路径或新仓未初始化而开 OWNER_PENDING 阻塞。根因是 cto_workbench_build_order_v2 的 context_schema 未把 target_repo_path 与 repo_mode 设为必填。",
+  "required_definition_changes": [
+    {
+      "area": "context_schema_repo_contract",
+      "spec": "新增必填字段 target_repo_path（type=string, pattern='^/'）与 repo_mode（enum=['existing','create_new','init_existing']）。"
+    },
+    {
+      "area": "intake_and_build_instructions",
+      "spec": "intake 必须校验 target_repo_path 为绝对路径；build 按 repo_mode 直接定位 existing 仓，或对 create_new/init_existing 先执行 git init + 基线提交后再开发，不得仅因新仓未建而开 OWNER_PENDING。"
+    },
+    {
+      "area": "gate_check",
+      "spec": "发布前运行 python3 tools/governance/check_cto_order_packet_gate.py --template tools/governance/workflow-templates/cto_workbench_build_order_v2.json 必须 PASS。"
+    }
+  ]
+}

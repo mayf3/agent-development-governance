@@ -76,5 +76,7 @@
     "prepared_fix_branch": "/private/tmp/dsh-token-bound-fix (branch fix/wae-fresh-session-and-main-reset off main 5c7b62055): WAE defaults to sessionMode:'fresh' + MAIN_SESSION_RESET_V1 implemented in agent-definition & agent-router"
   },
   "companion_workbench_order": "tools/governance/cto-workbench-requests/token-quota-workbench-v1-request.json (127.0.0.1:8798)",
-  "post_deploy_rollout_step": "After merging & deploying fix/wae-fresh-session-and-main-reset (48af886c2), run tools/governance/enable_daily_main_reset_0400.py --apply to enable daily 04:00 Asia/Shanghai main reset for all 90 agents in agents.json."
+  "post_deploy_rollout_step": "After merging & deploying fix/wae-fresh-session-and-main-reset (48af886c2), run tools/governance/enable_daily_main_reset_0400.py --apply to enable daily 04:00 Asia/Shanghai main reset for all 90 agents in agents.json.",
+  "target_repo_path": "/Users/yanfenma/workspace/project/dsh-agent-core",
+  "repo_mode": "existing"
 }

@@ -93,5 +93,7 @@
     "必须沿用并校验 mayf3-visual-system（visual-system.lock.json + body.mf-theme-seaside + --mf-* 变量），交付前跑通 tools/governance/check_workbench_compliance.py 全绿"
   ],
   "visual_system_ref": "/Users/yanfenma/workspace/project/mayf3-visual-system",
-  "compliance_gate_cmd": "python3 tools/governance/check_workbench_compliance.py /Users/yanfenma/workspace/project/boke/podcast-workbench-v2"
+  "compliance_gate_cmd": "python3 tools/governance/check_workbench_compliance.py /Users/yanfenma/workspace/project/boke/podcast-workbench-v2",
+  "target_repo_path": "/Users/yanfenma/workspace/project/boke/podcast-workbench-v2",
+  "repo_mode": "init_existing"
 }

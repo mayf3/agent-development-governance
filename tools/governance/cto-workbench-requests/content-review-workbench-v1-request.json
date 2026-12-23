@@ -25,5 +25,7 @@
     "在独立 git worktree 开发与验证",
     "不退化原则：接入 18770 与 18900 不影响现有发布和门户服务",
     "通过 mayf3-visual-system/tools/sync-consumer.py 同步视觉包并生成 visual-system.lock.json，交付前跑通 tools/governance/check_workbench_compliance.py EXIT 0"
-  ]
+  ],
+  "target_repo_path": "/Users/yanfenma/workspace/project/content-review-workbench",
+  "repo_mode": "create_new"
 }
