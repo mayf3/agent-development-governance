@@ -23,6 +23,88 @@ SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
+UI_SOURCE_EXTS = {".html", ".htm", ".mjs", ".js", ".jsx", ".ts", ".tsx", ".css"}
+UI_SEARCH_ROOTS = ("src", "public", "web", "app", "frontend")
+UI_IGNORED_DIRS = {"vendor", "node_modules", "tests", "test", "dist", "build", ".git", "__pycache__"}
+
+LEGACY_PAPER_RE = re.compile(r"--mf-paper\s*:\s*#(?:f3f1e8|f9f7f1)\b", re.IGNORECASE)
+SEASIDE_BG_SHORTHAND_RE = re.compile(
+    r"body\.mf-theme-seaside\s*\{[^}]*\bbackground\s*:", re.IGNORECASE | re.DOTALL
+)
+SEASIDE_CSS_REF_RE = re.compile(r"seaside(?:\.inline)?\.css", re.IGNORECASE)
+
+
+def _iter_ui_source_files(repo_dir: Path) -> list[Path]:
+    found: list[Path] = []
+    root_index = repo_dir / "index.html"
+    if root_index.is_file():
+        found.append(root_index)
+    for sub in UI_SEARCH_ROOTS:
+        base = repo_dir / sub
+        if not base.is_dir():
+            continue
+        for p in sorted(base.rglob("*")):
+            if not p.is_file() or p.suffix.lower() not in UI_SOURCE_EXTS:
+                continue
+            rel_parts = p.relative_to(repo_dir).parts
+            if any(part in UI_IGNORED_DIRS for part in rel_parts):
+                continue
+            found.append(p)
+    return found
+
+
+def _check_rendered_visual_ui(repo_dir: Path, visual_asset_dir: Path | None) -> list[dict[str, str]]:
+    """Verify UI sources genuinely load mayf3-visual-system rather than renaming legacy CSS."""
+    ui_files = _iter_ui_source_files(repo_dir)
+    if not ui_files:
+        return []
+
+    violations: list[dict[str, str]] = []
+    combined_has_theme_class = False
+    combined_has_seaside_css = False
+    combined_serves_seaside_hero = False
+    has_hero_asset = bool(visual_asset_dir and (visual_asset_dir / "seaside-hero.jpg").is_file())
+
+    for p in ui_files:
+        try:
+            text = p.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            continue
+        rel = str(p.relative_to(repo_dir))
+        if "mf-theme-seaside" in text:
+            combined_has_theme_class = True
+        if SEASIDE_CSS_REF_RE.search(text):
+            combined_has_seaside_css = True
+        if "seaside-hero.jpg" in text:
+            combined_serves_seaside_hero = True
+        if LEGACY_PAPER_RE.search(text):
+            violations.append({
+                "gate": "gate_8_visual_ui_runtime",
+                "reason": f"{rel} overrides --mf-paper back to legacy warm-beige (#f3f1e8/#f9f7f1) instead of using seaside.css tokens",
+            })
+        if SEASIDE_BG_SHORTHAND_RE.search(text):
+            violations.append({
+                "gate": "gate_8_visual_ui_runtime",
+                "reason": f"{rel} uses 'background:' shorthand inside body.mf-theme-seaside, which wipes out seaside-hero.jpg background-image",
+            })
+
+    if not combined_has_theme_class:
+        violations.append({
+            "gate": "gate_8_visual_ui_runtime",
+            "reason": "UI source files never apply class 'mf-theme-seaside'",
+        })
+    if not combined_has_seaside_css:
+        violations.append({
+            "gate": "gate_8_visual_ui_runtime",
+            "reason": "UI source files never load or link seaside.css (visual-system.lock.json present but stylesheet unused)",
+        })
+    if has_hero_asset and not combined_serves_seaside_hero:
+        violations.append({
+            "gate": "gate_8_visual_ui_runtime",
+            "reason": "Synced seaside-hero.jpg is never statically served or referenced by UI server/sources",
+        })
+    return violations
+
 
 def check_workbench(repo_dir: Path) -> dict[str, Any]:
     repo_dir = repo_dir.resolve()
@@ -31,6 +113,7 @@ def check_workbench(repo_dir: Path) -> dict[str, Any]:
         "manifest_loopback_and_health": False,
         "workbench_bridge_lock": False,
         "visual_system_lock": False,
+        "visual_system_rendered_ui": False,
     }
 
     # --- Gates 1 & 3: workbench.manifest.json ---
@@ -135,6 +218,20 @@ def check_workbench(repo_dir: Path) -> dict[str, Any]:
 
     if not any(v["gate"] == "gate_8_visual_system" for v in violations):
         checks["visual_system_lock"] = True
+
+    visual_asset_dir = None
+    if visual_lock_path.is_file():
+        try:
+            vl_tmp = json.loads(visual_lock_path.read_text(encoding="utf-8"))
+            rel_tmp = str(vl_tmp.get("path") or "").strip()
+            if rel_tmp and (repo_dir / rel_tmp).is_dir():
+                visual_asset_dir = repo_dir / rel_tmp
+        except Exception:
+            pass
+    ui_violations = _check_rendered_visual_ui(repo_dir, visual_asset_dir)
+    violations.extend(ui_violations)
+    if not ui_violations:
+        checks["visual_system_rendered_ui"] = True
 
     return {
         "repo": str(repo_dir),

@@ -97,5 +97,55 @@ class TestWorkbenchCompliance(unittest.TestCase):
             self.assertFalse(res["checks"]["visual_system_lock"])
 
 
+    def test_fake_css_rename_fails_gate_8_rendered_ui(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _make_compliant_repo(root)
+            (root / "src").mkdir(exist_ok=True)
+            (root / "src/web-server.mjs").write_text(
+                'const CSS = `body.mf-theme-seaside { --mf-paper:#f3f1e8; }`;\n'
+                'const HTML = `<body class="mf-theme-seaside"></body>`;\n',
+                encoding="utf-8",
+            )
+            res = check_workbench(root)
+            self.assertFalse(res["ok"])
+            self.assertFalse(res["checks"]["visual_system_rendered_ui"])
+            reasons = " ".join(v["reason"] for v in res["violations"])
+            self.assertIn("#f3f1e8", reasons)
+            self.assertIn("seaside.css", reasons)
+
+    def test_background_shorthand_wiping_hero_fails_gate_8_rendered_ui(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _make_compliant_repo(root)
+            (root / "static/visual/seaside-hero.jpg").write_bytes(b"fakejpg")
+            (root / "src").mkdir(exist_ok=True)
+            (root / "src/web-server.mjs").write_text(
+                'const CSS = `body.mf-theme-seaside { background: var(--mf-paper-raised); }`;\n'
+                'const HTML = `<link rel="stylesheet" href="/vendor/seaside.css"><body class="mf-theme-seaside"></body>`;\n',
+                encoding="utf-8",
+            )
+            res = check_workbench(root)
+            self.assertFalse(res["ok"])
+            self.assertFalse(res["checks"]["visual_system_rendered_ui"])
+            reasons = " ".join(v["reason"] for v in res["violations"])
+            self.assertIn("background:", reasons)
+            self.assertIn("seaside-hero.jpg", reasons)
+
+    def test_real_seaside_serving_passes_gate_8_rendered_ui(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _make_compliant_repo(root)
+            (root / "static/visual/seaside-hero.jpg").write_bytes(b"fakejpg")
+            (root / "src").mkdir(exist_ok=True)
+            (root / "src/web-server.mjs").write_text(
+                'const ASSETS = ["/vendor/seaside.css", "/vendor/seaside-hero.jpg"];\n'
+                'const HTML = `<link rel="stylesheet" href="/vendor/seaside.css"><body class="mf-theme-seaside"></body>`;\n',
+                encoding="utf-8",
+            )
+            res = check_workbench(root)
+            self.assertTrue(res["ok"], res)
+            self.assertTrue(res["checks"]["visual_system_rendered_ui"])
+
 if __name__ == "__main__":
     unittest.main()

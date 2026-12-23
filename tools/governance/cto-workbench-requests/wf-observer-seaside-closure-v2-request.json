@@ -1,0 +1,27 @@
+{
+  "request_id": "cto-wb-req-wf-observer-seaside-closure-v2-20261223",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "shared_sdk": "packages/workbench-bridge/",
+  "visual_system_ref": "/Users/yanfenma/workspace/project/mayf3-visual-system",
+  "workbench_name": "wf-observer",
+  "display_name": "wf-observer (8795) Seaside 真实视觉收口与根目录底座合规单",
+  "target_binding": "127.0.0.1",
+  "target_port": 8795,
+  "upgrade_existing_repo": "/Users/yanfenma/workspace/project/wf-observer",
+  "core_problem": "上一轮 61aada8 存在 3 处未收口缺陷：1）src/web-server.mjs 第 37 行用 background: var(--mf-paper-raised) 简写清空了 seaside-hero.jpg 背景图，且未静态托管 /vendor/mayf3-visual/0.1.0/seaside.css 与 seaside-hero.jpg（实测 404）；2）workbench-bridge.lock.json 放错在子目录而非仓库根目录，导致治理仓 check_workbench_compliance.py FAIL；3）com.wf-observer.web (8795) 未重启加载新代码。",
+  "required_subtasks": [
+    "在 src/web-server.mjs 静态托管 /vendor/mayf3-visual/0.1.0/seaside.css 与 /vendor/mayf3-visual/0.1.0/seaside-hero.jpg，并在 PAGE_HEAD 中使用 <link rel=\"stylesheet\" href=\"/vendor/mayf3-visual/0.1.0/seaside.css\">；彻底删除 body.mf-theme-seaside 中的 background: 简写覆盖，确保真实的 Sky/Seaside 雾蓝渐变 + seaside-hero.jpg 背景图与半透明 mf-card 正常渲染",
+    "运行治理仓 packages/workbench-bridge/sync_bridge.py 在 /Users/yanfenma/workspace/project/wf-observer 仓库根目录生成合法 workbench-bridge.lock.json，确保运行治理仓真实脚本 python3 /private/tmp/adg-check/tools/governance/check_workbench_compliance.py /Users/yanfenma/workspace/project/wf-observer 返回 EXIT 0（全部 4 项 checks OK）",
+    "重启 com.wf-observer.web (127.0.0.1:8795) 并实测 HTTP 200 回读：GET / 包含 seaside.css 链接、GET /vendor/mayf3-visual/0.1.0/seaside.css 为 200、GET /vendor/mayf3-visual/0.1.0/seaside-hero.jpg 为 200，且 wf-observer 既有单测全绿"
+  ],
+  "mandatory_7_gates": [
+    "仅绑 127.0.0.1 本机回环地址，零公网暴露",
+    "仓库根目录存在合法 workbench-bridge.lock.json 且 SHA-256 校验通过",
+    "保留只读 GET /healthz 与 workbench.manifest.json 注册",
+    "自带自动化单测回归全绿",
+    "严守只读观测边界，人工拍板跳转 18765/18768",
+    "在独立 git worktree 开发验证后合入 main 并重启 8795",
+    "通过治理仓真实 check_workbench_compliance.py EXIT 0（含 visual_system_rendered_ui 真换肤防作弊校验）且三项静态资源 HTTP 200 实测通过"
+  ]
+}
