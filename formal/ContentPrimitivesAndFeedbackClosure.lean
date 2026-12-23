@@ -45,7 +45,9 @@ theorem triggered_count_le_two (st : RelayState) :
     triggeredCount st ≤ 2 := by
   cases st with
   | mk t7 t42 _ _ =>
-    cases t7 <;> cases t42 <;> decide
+    -- Lean 4.19: `decide` chokes on the anonymous epochUsed/epochBudget free
+    -- variables; simp+omega reduces the boolean sum without them.
+    cases t7 <;> cases t42 <;> simp [triggeredCount] <;> omega
 
 theorem record_trigger_idempotent (st : RelayState) (w : ReviewWindow) :
     recordTrigger (recordTrigger st w) w = recordTrigger st w := by

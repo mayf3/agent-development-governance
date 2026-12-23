@@ -74,7 +74,9 @@ def admitCall (lim : BudgetLimits) (u : BudgetUsage) (est : Nat) : Bool :=
 theorem three_tier_admission_sound
     (lim : BudgetLimits) (u : BudgetUsage) (est : Nat)
     (hOk : admitCall lim u est = true) :
-    u.runTokens + est <= lim.maxRunTokens /    u.agentDayTokens + est <= lim.maxAgentDayTokens /    u.globalDayTokens + est <= lim.maxGlobalDayTokens := by
+    u.runTokens + est <= lim.maxRunTokens /\
+      u.agentDayTokens + est <= lim.maxAgentDayTokens /\
+      u.globalDayTokens + est <= lim.maxGlobalDayTokens := by
   simp [admitCall] at hOk
   exact ⟨hOk.1.1, hOk.1.2, hOk.2⟩
 
