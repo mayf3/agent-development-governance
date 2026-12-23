@@ -110,15 +110,12 @@ def check_hr_wakes_no_silent_trap(wakes_dir: pathlib.Path, max_age_sec: int = 30
         except Exception:
             trapped.append(f"{f.name}:corrupt")
             continue
-        if (
-            rec.get("state") == "ACCEPTED"
-            and rec.get("dispatchedAtMs") is None
-            and rec.get("lastErrorCode") is None
-        ):
+        if rec.get("state") == "ACCEPTED" and rec.get("dispatchedAtMs") is None:
             accepted_ms = int(rec.get("acceptedAtMs") or 0)
             age_sec = (now_ms - accepted_ms) / 1000.0 if accepted_ms else 999999.0
-            if age_sec > max_age_sec:
-                trapped.append(f"{rec.get('requestId', f.name)} (age={int(age_sec)}s)")
+            err = rec.get("lastErrorCode")
+            if age_sec > max_age_sec or err is not None:
+                trapped.append(f"{rec.get('requestId', f.name)} (age={int(age_sec)}s, err={err})")
     ok = len(trapped) == 0
     return {
         "name": "hr_wakes_no_silent_trap",
