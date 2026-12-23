@@ -1,0 +1,25 @@
+{
+  "request_id": "cto-wb-req-personal-thin-shell-workflow-unification-v1-20261224",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "formal/PersonalThinShellBoundary.lean",
+  "workbench_name": "personal-thin-shell-workflow-unification",
+  "display_name": "personal 薄壳化瘦身：统一工作流入口 API 与唯一决策卡渲染层",
+  "target_repo_path": "/Users/yanfenma/workspace/project/personal",
+  "repo_mode": "existing",
+  "core_problem": "当前 /Users/yanfenma/workspace/project/personal 同时存在三套割裂的卡片/分诊逻辑：assistance_decisions.py（接 svc-workflow 决策卡）、card_triage.py（在 personal 本地手写正则分类和 card_triage_records SQLite 表）以及 human_cockpit.py（直接扫其他工作台私有 SQLite 库）。这导致每新增工作流或决策场景都要改动 personal 代码，违背「personal 只做薄入口 API + 统一卡片渲染，完整流程全归 svc-workflow」的架构边界。",
+  "formal_proof_ref": "formal/PersonalThinShellBoundary.lean (Module 23, 5 theorems, 0 sorry)",
+  "required_subtasks": [
+    "入口薄壳化（清除 personal 本地分诊编排）：重构 /Users/yanfenma/workspace/project/personal/personal_agent/card_triage.py 与 server.py 的 POST /api/workflow-triage/candidates，移除本地正则分类（OPS_KEYWORDS_RE / FORMAL_KEYWORDS_RE / MAKE_KEYWORDS_RE / CONTENT_KEYWORDS_RE / pick_short_template / classify_candidate 业务路由逻辑），改为纯薄转发网关——只做基础幂等指纹校验并将候选事件直接提交给 svc-workflow 的官方工作流入口（card_triage_v1），返回 instance_id 与追踪句柄；保留只读审计查询兼容接口，不在 personal 本地做流程状态决策",
+    "卡片渲染与回执单一契约收敛：将个人工作台与飞书 JSON 2.0 卡片展示统一收敛到唯一契约（personal_agent/assistance_decisions.py + feishu_cards.py，SVC_WORKFLOW_ASSISTANCE_DECISION_HANDOFF_V1），同时支持 svc-workflow 的 HUMAN_REQUIRED (PERSONAL_DECISION) 与 WORKFLOW_CREATOR human_gate 节点统一拉取、展示与 RS256 回执；将 human_cockpit.py 中对外部工作台私有 SQLite（publish/video/podcast）的直扫退化为只读兼容兜底或标记 deprecated 桥接，新增任何工作流零需改动 personal 代码",
+    "补齐边界回归测试与门禁验证：更新 tests/test_card_triage.py 与新增薄壳边界测试，验证 POST /api/workflow-triage/candidates 纯转发至 svc-workflow、零本地路由决策、统一决策卡渲染与回执幂等，确保 personal 全量单测与治理仓 check_personal_thin_shell_gate.py 全绿"
+  ],
+  "mandatory_7_gates": [
+    "personal 严禁保留或新增工作流业务分类、正则路由或本地状态机编排逻辑，所有复杂流程必须由 svc-workflow 驱动",
+    "新增任何 svc-workflow 工作流定义时，personal 侧必须做到零代码改动即可接入统一发单 API 与统一卡片渲染",
+    "统一决策卡渲染严格遵守 SVC_WORKFLOW_ASSISTANCE_DECISION_HANDOFF_V1（CTR-ADH-001..007）与 RS256 decision_confirmation 校验，严禁旁路写状态",
+    "保留现有 HTTP 路径（/api/workflow-triage/candidates、/api/workflow-decisions、/api/human-cockpit/inbox）向后兼容，不破坏手机端与网页端现有调用方",
+    "在独立 git worktree 开发与测试，严禁直接热改运行中服务目录或直写 svc-workflow 生产 DB",
+    "Module 23 formal/PersonalThinShellBoundary.lean 保持 Lean 4.19 编译 0 error / 0 sorry",
+    "personal 全量单测与治理仓 check_personal_thin_shell_gate.py、check_cto_order_packet_gate.py 全部 PASS"
+  ]
+}
