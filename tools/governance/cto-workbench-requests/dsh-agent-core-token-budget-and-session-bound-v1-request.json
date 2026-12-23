@@ -1,0 +1,69 @@
+{
+  "order_key": "dsh-agent-core-token-budget-and-session-bound-v1",
+  "version": "1.0.0",
+  "created_at": "2026-12-23T20:14:00+08:00",
+  "owner": "agt_cto-agent",
+  "target_repos": [
+    "/Users/yanfenma/workspace/project/dsh-agent-core",
+    "/Users/yanfenma/workspace/project/wf-observer"
+  ],
+  "formal_spec_ref": "formal/TokenBudgetAndSessionBound.lean (Module 21)",
+  "gate_script_ref": "tools/governance/check_token_budget_gate.py",
+  "measured_baseline_20261223": {
+    "last_7d_total_tokens": 736360000,
+    "last_7d_cache_read_ratio": 0.927,
+    "last_7d_cron_tokens": 310870000,
+    "top_consumer": "agt_hr-agent (350.10M / 47.5% of 7d, 58.52M / 68.4% of 24h)",
+    "root_causes": [
+      "Unbounded main session growth (25MB-40MB) causing 100k-208k cacheRead per step",
+      "Zero proactive token budget enforcement in dsh-agent-core/packages/agent-router",
+      "Unthrottled HR wake/cron fanout (360 cron-run sessions in 7d)"
+    ]
+  },
+  "required_changes": [
+    {
+      "id": "TB-1",
+      "component": "dsh-agent-core/packages/agent-router",
+      "title": "Three-tier pre-flight token circuit breaker + priority reserve",
+      "spec": {
+        "max_run_tokens": 2000000,
+        "max_run_steps": 20,
+        "max_agent_daily_tokens_core": 20000000,
+        "max_agent_daily_tokens_default": 5000000,
+        "max_global_daily_tokens": 80000000,
+        "core_reserve_daily_tokens": 30000000,
+        "cron_cap_daily_tokens": 50000000,
+        "behavior_on_breach": "Reject non-core/cron calls cleanly with structured budget_exceeded status (no retry loop); preserve 30M daily reserve for human interactive turns and active workflow instances."
+      }
+    },
+    {
+      "id": "TB-2",
+      "component": "dsh-agent-core/packages/agent-memory & production-runtime",
+      "title": "Automatic main session compaction / rotation at 50k context tokens + per-instance workflow session isolation",
+      "spec": {
+        "compact_trigger_tokens": 50000,
+        "hard_rotate_tokens": 60000,
+        "workflow_isolation": "Workflow node executions must use instance-scoped short sessions rather than appending to agent main session."
+      }
+    },
+    {
+      "id": "TB-3",
+      "component": "wf-observer (127.0.0.1:8795)",
+      "title": "Daily Token Burn & Bloated Session Panel",
+      "spec": {
+        "metrics": [
+          "24h/7d total tokens by Agent",
+          "cron vs main vs workflow split",
+          "active sessions exceeding 60k context ceiling",
+          "budget utilization % vs daily cap"
+        ],
+        "ui_compliance": "Must pass Gate #8 (mayf3-visual-system / mf-theme-seaside)."
+      }
+    }
+  ],
+  "acceptance_criteria": [
+    "Module 21 formal/TokenBudgetAndSessionBound.lean compiles cleanly under Lean 4.19.0",
+    "dsh-agent-core unit tests verify TB-1 (run/agent/global/cron-reserve rejection) and TB-2 (rotation at 50k)",
+    "check_token_budget_gate.py returns EXIT 0 on cron fanout and surfaces any >60k session in wf-observer"
+  ]
+}
