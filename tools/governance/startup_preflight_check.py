@@ -67,6 +67,20 @@ def check_templates() -> tuple[bool, str]:
     r = subprocess.run([sys.executable, checker], capture_output=True, text=True)
     return (r.returncode == 0, (r.stdout or r.stderr).strip().splitlines()[0])
 
+def check_formal_binding() -> tuple[bool, str]:
+    checker = os.path.join(os.path.dirname(__file__), "check_formal_invariants_binding.py")
+    r = subprocess.run([sys.executable, checker], capture_output=True, text=True)
+    try:
+        data = json.loads(r.stdout or "{}")
+        checks = data.get("checks", [])
+        passed = sum(1 for c in checks if c.get("ok"))
+        bad = [f"{c['name']}({c.get('detail')})" for c in checks if not c.get("ok")]
+        if r.returncode == 0:
+            return (True, f"{passed}/{len(checks)} formal binding checks PASS")
+        return (False, f"FAIL: {'; '.join(bad)}")
+    except Exception:
+        return (r.returncode == 0, (r.stdout or r.stderr).strip()[:160])
+
 def main() -> int:
     checks = [
         ("svc_workflow_readyz", check_readyz),
@@ -74,6 +88,7 @@ def main() -> int:
         ("active_fences_without_abandon", check_active_fences),
         ("runtime_err_log_tail", check_err_log),
         ("attempts_ledger_v8_ceiling", check_attempts_ledger_size),
+        ("formal_invariants_binding", check_formal_binding),
     ]
     failed = 0
     for name, fn in checks:
