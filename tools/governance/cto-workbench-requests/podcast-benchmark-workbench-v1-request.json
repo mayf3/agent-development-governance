@@ -1,0 +1,94 @@
+{
+  "request_id": "cto-wb-req-podcast-benchmark-workbench-v1-20261223",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "shared_sdk": "packages/workbench-bridge/",
+  "workbench_name": "podcast-benchmark-workbench",
+  "display_name": "播客原语沉淀与顶级对标双闭环工作台（基于 podcast-workbench-v2 8776 扩展）",
+  "target_binding": "127.0.0.1",
+  "target_port": 8776,
+  "upgrade_existing_repo": "/Users/yanfenma/workspace/project/boke/podcast-workbench-v2",
+  "core_problem": "当前播客的内部复盘、外部竞品学习笔记和日常制作稿件分散在零散 Markdown 目录中，没有结构化沉淀为统一的播客原语数据库，导致外部顶级播客/博主的拆解无法与我方播客现状做量化对标，也无法形成“拆解 -> 改造处方 -> 拍板 -> 下期制作生效 -> 下期复盘验收”的持久化闭环。",
+  "database_schema_spec": {
+    "engine": "sqlite3-wal",
+    "db_path": "var/podcast_primitives.sqlite3",
+    "tables": [
+      {
+        "name": "primitive_taxonomy",
+        "purpose": "统一播客原语词典（4大类：topic_framing 选题破题 / structure_pacing 结构节奏 / persona_contrast 对谈反差 / production_packaging 制作包装，及可演进子原语定义）"
+      },
+      {
+        "name": "internal_episode_audits",
+        "purpose": "内部播客复盘基线库（每期播客按原语维度评分、完播/互动指标、暴露短板与复盘结论，幂等键防重）"
+      },
+      {
+        "name": "external_benchmark_cards",
+        "purpose": "外部顶级播客/头部博主拆书库（节目/博主名、领域分类、按同原语维度拆解的打法、真实原文/时间戳证据与适用边界）"
+      },
+      {
+        "name": "gap_prescriptions",
+        "purpose": "内外差距对标改造处方与实验台（具体下期改造动作、关联内部基线与外部原语卡、18765 拍板状态、绑定下期剧集、执行后复盘验收 verdict: effective/neutral/reverted）"
+      },
+      {
+        "name": "capability_evolution_backlog",
+        "purpose": "长期播客能力进化池（从对标拆书中沉淀的团队/脚本/人设/制作能力升级项、优先级与演进状态）"
+      }
+    ]
+  },
+  "mvp_scope": [
+    "沿用通用工作台骨架（packages/workbench-bridge/ SQLite WAL 发件箱 + 幂等键），在现有 podcast-workbench-v2（127.0.0.1:8776）上以模块化扩展落地 var/podcast_primitives.sqlite3，不另起重复烟囱。",
+    "提供结构化 REST API：/api/primitives/taxonomy、/api/primitives/internal-audits、/api/primitives/benchmarks、/api/primitives/prescriptions、/api/primitives/evolution-backlog 及 /api/primitives/active-rules（供每日 16:00 播客生产工作流直接读取生效中的改造处方）。",
+    "前端双闭环看板：1) 播客原语词典与能力雷达；2) 内部复盘基线 vs 外部顶级博主拆书卡并排对标视图；3) 下期改造实验看板（待拍板 / 进行中 / 已复盘验收）与一键直达 18765 拍板入口。",
+    "对接工作流接力：通过 workbench-bridge 承接 podcast_benchmark_deconstruction_v1 的结构化写入，并向每日播客生产流程暴露只读 active-rules 快照，形成“内部复盘 <-> 外部拆书 <-> 生产生效 <-> 下期验收”持久闭环。",
+    "更新总门户（18900）workbench.manifest.json 注册信息并暴露只读健康检查接口 /api/primitives/health。"
+  ],
+  "team_dispatch_subtasks": [
+    {
+      "subtask_id": "pod-bench-sub-1-sqlite-schema-api",
+      "team_role": "backend_storage_and_api",
+      "title": "构建 var/podcast_primitives.sqlite3 五表 WAL 持久化与 REST API",
+      "deliverables": [
+        "幂等建表与版本迁移脚本（5 张核心表 + 唯一幂等键约束）",
+        "完整 CRUD 与 /api/primitives/active-rules 只读规则快照接口",
+        "对接 workbench-bridge SQLite WAL 发件箱保证跨工作台派发不丢"
+      ]
+    },
+    {
+      "subtask_id": "pod-bench-sub-2-dual-loop-ui",
+      "team_role": "frontend_workbench_ui",
+      "title": "构建播客原语拆解与内外对标双闭环工作台界面",
+      "deliverables": [
+        "原语词典与 4 大维度短板热力图",
+        "内部复盘 vs 外部拆书卡并排对比与改造处方卡片",
+        "18765 拍板直达按钮与实验验收状态流转视图"
+      ]
+    },
+    {
+      "subtask_id": "pod-bench-sub-3-workflow-and-portal",
+      "team_role": "integration_and_portal",
+      "title": "打通 podcast_benchmark_deconstruction_v1 与总门户 18900 注册",
+      "deliverables": [
+        "验证 workflow 节点写入 SQLite 与 active-rules 读取端到端闭环",
+        "更新 workbench.manifest.json 并在总门户（18900）核验入口可访问"
+      ]
+    },
+    {
+      "subtask_id": "pod-bench-sub-4-independent-qa",
+      "team_role": "independent_qa_verification",
+      "title": "独立 QA 验收与 7 道强制门禁复核（严守 SoD）",
+      "deliverables": [
+        "跑通新增 SQLite 持久化/幂等/接口单测与 podcast-workbench-v2 既有测试不回退",
+        "核验全部 7 道准入门禁并通过 release_smoke_verify_v1 验收"
+      ]
+    }
+  ],
+  "mandatory_7_gates": [
+    "仅绑 127.0.0.1 本机回环地址，零公网暴露",
+    "跨工作台派发与规则同步先落本地 SQLite WAL 发件箱防丢",
+    "改造处方进入生产硬约束或对外发布前必须走 18765 人工拍板门禁",
+    "内部复盘入库、外部拆书入库与处方派发严格幂等",
+    "连续写入或同步失败自愈超限自动升级至个人工作台（18765/18768）",
+    "跑通共享底座验收脚本、五表数据库单测与 podcast-workbench-v2 既有测试",
+    "升级后保持 podcast-workbench-v2 既有音频制作与分发能力 100% 不回退"
+  ]
+}
