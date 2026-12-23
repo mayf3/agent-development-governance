@@ -1,0 +1,61 @@
+{
+  "request_id": "cto-wb-req-wf-observer-visual-and-bridge-upgrade-v1-20261223",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "shared_sdk": "packages/workbench-bridge/",
+  "visual_system_ref": "/Users/yanfenma/workspace/project/mayf3-visual-system",
+  "workbench_name": "wf-observer",
+  "display_name": "工作流总账观测台升级（接入共享底座 + mayf3-visual-system 视觉系统 + 一页零打扰工作流总账）",
+  "target_binding": "127.0.0.1",
+  "target_port": 8795,
+  "upgrade_existing_repo": "/Users/yanfenma/workspace/project/wf-observer",
+  "core_problem": "当前 wf-observer（8795）仍处于 legacy 状态：1）未通过 packages/workbench-bridge/sync_bridge.py 接入共享工作台底座（无 workbench-bridge.lock.json）；2）未接入 mayf3-visual-system（无 visual-system.lock.json，前端直接手写内联 PAGE_CSS，画风与主人统一 UI 不一致）；3）缺少面向主人的“一页零打扰工作流总账”视图，导致主人提出的多条闭环/复盘/制作类工作流难以一眼确认是否已挂定时并稳定跑起来。",
+  "mvp_scope": [
+    "接入共享工作台底座：执行 packages/workbench-bridge/sync_bridge.py 同步 JS 底座并生成 workbench-bridge.lock.json，消除自研孤岛。",
+    "接入统一视觉设计系统：执行 /Users/yanfenma/workspace/project/mayf3-visual-system/tools/sync-consumer.py 同步静态资产并生成 visual-system.lock.json，全面替换 src/web-server.mjs 的内联 CSS，启用 body.mf-theme-seaside 与 --mf-paper/--mf-card/--mf-mist/--mf-border/--mf-ink/--mf-accent/--mf-moss 设计变量，并更新 workbench.manifest.json 中 architecture.visualSystem='mayf3-visual-system'、architecture.alignment='aligned'。",
+    "新增首页“我的全部工作流总账”一页零打扰视图（聚合 /api/workflow-board、/api/scheduler、/api/runs 与 18765/18768 只读待办摘要），按 3 个清晰分区展示：1) 已在定时/自动跑（显示名称、频率、最近一次成功时间与产物）；2) 正在 HR/CTO 建流开发中（显示单号、当前节点与最近推进时间）；3) 待你拍板/异常告警（无事时自动折叠不占眼，有事时高亮置顶并附直达 18765 链接）；另附“已入库待激活模板”折叠抽屉。",
+    "在总门户（18900）验证入口可达，且通过机器合规门禁：python3 tools/governance/check_workbench_compliance.py /Users/yanfenma/workspace/project/wf-observer 全绿。"
+  ],
+  "team_dispatch_subtasks": [
+    {
+      "subtask_id": "wf-obs-sub-1-bridge-and-manifest",
+      "team_role": "backend_bridge_and_api",
+      "title": "同步 workbench-bridge 底座并补齐一页工作流总账聚合 API",
+      "deliverables": [
+        "运行 packages/workbench-bridge/sync_bridge.py 生成 workbench-bridge.lock.json",
+        "新增只读聚合接口 GET /api/workflow-inventory（按 running_scheduled / in_flight_factory / needs_attention / templates_ready 4 组输出）",
+        "更新 workbench.manifest.json 清除 legacy 标记并登记新接口"
+      ]
+    },
+    {
+      "subtask_id": "wf-obs-sub-2-mayf3-visual-ui",
+      "team_role": "frontend_visual_system",
+      "title": "接入 mayf3-visual-system 并重构 8795 前端为统一画风一页总账",
+      "deliverables": [
+        "运行 mayf3-visual-system/tools/sync-consumer.py 生成 visual-system.lock.json 与静态资源",
+        "替换 src/web-server.mjs 内联样式，全面采用 body.mf-theme-seaside 及 --mf-* token",
+        "上线“我的全部工作流总账”3 分区首页 + 模板抽屉，确保 5 秒一眼看清全部工作流状态"
+      ]
+    },
+    {
+      "subtask_id": "wf-obs-sub-3-independent-qa",
+      "team_role": "independent_qa_verification",
+      "title": "独立 QA 验收与 8 道强制门禁复核（严守 SoD）",
+      "deliverables": [
+        "跑通 wf-observer 既有全部单测 + 新增 /api/workflow-inventory 契约测试不回退",
+        "跑通 python3 tools/governance/check_workbench_compliance.py /Users/yanfenma/workspace/project/wf-observer 必须 EXIT 0",
+        "核验 127.0.0.1:8795 页面渲染与总门户 18900 链接正常"
+      ]
+    }
+  ],
+  "mandatory_8_gates": [
+    "仅绑 127.0.0.1 本机回环地址，零公网暴露",
+    "通过 packages/workbench-bridge/sync_bridge.py 同步底座并生成 workbench-bridge.lock.json",
+    "保留只读 GET /healthz（及 /api/health）与 workbench.manifest.json 注册",
+    "自带自动化契约测试（正常响应、异常兜底、只读边界）",
+    "严守只读观测边界，任何人工拍板均跳转 18765/18768 执行",
+    "在独立 git worktree 开发验证，不直接污染运行中 main",
+    "不退化原则：wf-observer 既有 /api/runs、/api/workflow-board、/api/scheduler、/api/timeline 全部单测回归全绿",
+    "通过 mayf3-visual-system/tools/sync-consumer.py 同步视觉包并生成 visual-system.lock.json，全面使用 mf-theme-seaside 且 check_workbench_compliance.py 验收全绿"
+  ]
+}

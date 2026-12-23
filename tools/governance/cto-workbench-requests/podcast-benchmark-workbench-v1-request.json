@@ -89,6 +89,9 @@
     "内部复盘入库、外部拆书入库与处方派发严格幂等",
     "连续写入或同步失败自愈超限自动升级至个人工作台（18765/18768）",
     "跑通共享底座验收脚本、五表数据库单测与 podcast-workbench-v2 既有测试",
-    "升级后保持 podcast-workbench-v2 既有音频制作与分发能力 100% 不回退"
-  ]
+    "升级后保持 podcast-workbench-v2 既有音频制作与分发能力 100% 不回退",
+    "必须沿用并校验 mayf3-visual-system（visual-system.lock.json + body.mf-theme-seaside + --mf-* 变量），交付前跑通 tools/governance/check_workbench_compliance.py 全绿"
+  ],
+  "visual_system_ref": "/Users/yanfenma/workspace/project/mayf3-visual-system",
+  "compliance_gate_cmd": "python3 tools/governance/check_workbench_compliance.py /Users/yanfenma/workspace/project/boke/podcast-workbench-v2"
 }
