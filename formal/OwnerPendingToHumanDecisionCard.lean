@@ -1,23 +1,21 @@
 /-
-Module 22: OwnerPendingToHumanDecisionCard
-Formalizes the escalation bridge from `svc-workflow` `OWNER_PENDING` assistance cases
+Module 22: OwnerPendingToHumanDecisionCard (v2 — Agent-First Conscious Escalation + Timeout Backstop)
+Formalizes the dual-path escalation bridge from `svc-workflow` `OWNER_PENDING` assistance cases
 to `HUMAN_REQUIRED` (`PERSONAL_DECISION`) cards projected by `personal`
 (`personal_agent/assistance_decisions.py` + `personal_agent/feishu_cards.py`,
 contract `SVC_WORKFLOW_ASSISTANCE_DECISION_HANDOFF_V1` / CTR-ADH-001..007).
 
-Design goals (0 sorry, 0 custom axioms, Lean 4.19 pure core):
-  1. No Silent Starvation: if the Domain Owner cannot resolve, requires human authority,
-     or exceeds the SLA (`ageMinutes >= slaMinutes`), `OWNER_PENDING` MUST escalate to
-     `HUMAN_REQUIRED` (`PERSONAL_DECISION`).
-  2. Zero Premature Interruption: owner-resolvable non-human-authority cases within SLA
-     stay silent in `OWNER_PENDING` and never emit a human card.
-  3. Exact Card Boundary: `personal` projects a decision card iff state is
-     `humanRequiredCard`, `hasValidOptions = true`, `sourceRevision >= 1`, and not yet
-     projected.
-  4. Single-Card Idempotency: once projected for a revision, no duplicate card is emitted.
-  5. Bounded Visibility Latency: unresolved `OWNER_PENDING` reaches human visibility in
-     at most `slaMinutes` (and 0 minutes when human authority is required or owner cannot
-     resolve).
+Core design principle:
+  Escalation to the human is NOT blind auto-escalation.
+  1. Primary Path (Owner Agent Conscious Escalation):
+     The assigned Domain Owner Agent triages `OWNER_PENDING`. If it can resolve, it calls
+     `resolveCase`. If it realizes it cannot resolve, it explicitly calls `escalateToHuman`
+     with structured options -> `(.humanRequiredCard, .ownerAgentExplicit)`.
+  2. Fallback Safety-Net (SLA Timeout Backstop):
+     Only when the Owner Agent takes `noActionYet` AND `ageMinutes >= slaMinutes` does the
+     system fall back to `(.humanRequiredCard, .slaTimeoutBackstop)` so no case starves silently.
+
+Zero `sorry`, zero custom axioms, Lean 4.19 pure core.
 -/
 
 namespace OwnerPendingToHumanDecisionCard
@@ -30,10 +28,21 @@ inductive AssistanceState where
   | cancelled
   deriving DecidableEq, Repr
 
+inductive OwnerAction where
+  | noActionYet
+  | resolveCase
+  | escalateToHuman
+  deriving DecidableEq, Repr
+
+inductive EscalationOrigin where
+  | none
+  | ownerAgentExplicit
+  | slaTimeoutBackstop
+  deriving DecidableEq, Repr
+
 structure EscalationContext where
   state : AssistanceState
-  ownerCanResolve : Bool
-  requiresHumanAuthority : Bool
+  ownerAction : OwnerAction
   ageMinutes : Nat
   slaMinutes : Nat
   hasValidOptions : Bool
@@ -41,16 +50,19 @@ structure EscalationContext where
   cardProjected : Bool
   deriving Repr
 
-/-- Whether an `ownerPending` case must escalate to `humanRequiredCard` (`PERSONAL_DECISION`). -/
-def mustEscalateToHuman (ctx : EscalationContext) : Bool :=
-  ctx.requiresHumanAuthority || (!ctx.ownerCanResolve) || decide (ctx.ageMinutes >= ctx.slaMinutes)
-
-/-- Deterministic governance transition for an `OWNER_PENDING` assistance case. -/
-def stepOwnerPending (ctx : EscalationContext) : AssistanceState :=
+/-- Deterministic dual-path transition for an `OWNER_PENDING` assistance case. -/
+def stepOwnerPending (ctx : EscalationContext) : AssistanceState × EscalationOrigin :=
   match ctx.state with
   | .ownerPending =>
-      if mustEscalateToHuman ctx then .humanRequiredCard else .ownerPending
-  | s => s
+      match ctx.ownerAction with
+      | .resolveCase => (.resolvedByOwner, .none)
+      | .escalateToHuman => (.humanRequiredCard, .ownerAgentExplicit)
+      | .noActionYet =>
+          if ctx.ageMinutes >= ctx.slaMinutes then
+            (.humanRequiredCard, .slaTimeoutBackstop)
+          else
+            (.ownerPending, .none)
+  | s => (s, .none)
 
 /-- Exact projection predicate for `personal` (`WorkflowDecisionService` + Feishu JSON 2.0 card). -/
 def shouldProjectCard (ctx : EscalationContext) : Bool :=
@@ -59,50 +71,66 @@ def shouldProjectCard (ctx : EscalationContext) : Bool :=
     && decide (ctx.sourceRevision >= 1)
     && (!ctx.cardProjected)
 
-/-- Remaining wait minutes before an unresolved `OWNER_PENDING` case becomes human-visible. -/
-def remainingWaitMinutes (ctx : EscalationContext) : Nat :=
-  if ctx.requiresHumanAuthority || (!ctx.ownerCanResolve) then
-    0
-  else
-    ctx.slaMinutes - ctx.ageMinutes
-
-/-- Theorem 1 (No Silent Starvation):
-    Any `ownerPending` case that requires human authority, cannot be resolved by the owner,
-    or has reached `slaMinutes` strictly transitions to `humanRequiredCard`. -/
-theorem no_silent_owner_pending_starvation
+/-- Theorem 1 (Primary Path — Agent Conscious Escalation):
+    When the Owner Agent explicitly invokes `escalateToHuman` on an `ownerPending` case,
+    it immediately transitions to `humanRequiredCard` with origin `ownerAgentExplicit`,
+    without waiting for SLA timeout. -/
+theorem agent_conscious_escalation_is_primary
     (ctx : EscalationContext)
     (hState : ctx.state = .ownerPending)
-    (hTrigger : ctx.requiresHumanAuthority = true
-                ∨ ctx.ownerCanResolve = false
-                ∨ ctx.ageMinutes >= ctx.slaMinutes) :
-    stepOwnerPending ctx = .humanRequiredCard := by
-  unfold stepOwnerPending mustEscalateToHuman
-  rw [hState]
-  rcases hTrigger with hReq | hCant | hSla
-  · simp [hReq]
-  · simp [hCant]
-  · simp [hSla]
+    (hAct : ctx.ownerAction = .escalateToHuman) :
+    stepOwnerPending ctx = (.humanRequiredCard, .ownerAgentExplicit) := by
+  unfold stepOwnerPending
+  rw [hState, hAct]
 
-/-- Theorem 2 (Zero Premature Human Interruption):
-    An owner-resolvable, non-human-authority `ownerPending` case strictly within SLA
-    stays in `ownerPending` and does not project a card. -/
-theorem zero_premature_human_interruption
+/-- Theorem 2 (No Premature Auto-Escalation Before SLA):
+    While the Owner Agent has not acted yet (`noActionYet`) and `ageMinutes < slaMinutes`,
+    the system MUST NOT auto-escalate: state stays `ownerPending`, origin is `none`,
+    and no human card is projected. -/
+theorem no_premature_auto_escalation_before_sla
     (ctx : EscalationContext)
     (hState : ctx.state = .ownerPending)
-    (hCan : ctx.ownerCanResolve = true)
-    (hNoHuman : ctx.requiresHumanAuthority = false)
+    (hNoAct : ctx.ownerAction = .noActionYet)
     (hWithinSla : ctx.ageMinutes < ctx.slaMinutes) :
-    stepOwnerPending ctx = .ownerPending ∧ shouldProjectCard ctx = false := by
+    stepOwnerPending ctx = (.ownerPending, .none) ∧ shouldProjectCard ctx = false := by
   constructor
-  · unfold stepOwnerPending mustEscalateToHuman
-    rw [hState, hCan, hNoHuman]
+  · unfold stepOwnerPending
+    rw [hState, hNoAct]
     have hNotGe : ¬ (ctx.ageMinutes >= ctx.slaMinutes) := by omega
     simp [hNotGe]
   · unfold shouldProjectCard
     rw [hState]
     simp
 
-/-- Theorem 3 (Exact Card Boundary):
+/-- Theorem 3 (Owner Self-Resolution Never Interrupts Human):
+    When the Owner Agent resolves the case (`resolveCase`), state moves to `resolvedByOwner`
+    with origin `none` and never triggers a human decision card. -/
+theorem owner_resolve_never_interrupts_human
+    (ctx : EscalationContext)
+    (hState : ctx.state = .ownerPending)
+    (hRes : ctx.ownerAction = .resolveCase) :
+    stepOwnerPending ctx = (.resolvedByOwner, .none) ∧ shouldProjectCard ctx = false := by
+  constructor
+  · unfold stepOwnerPending
+    rw [hState, hRes]
+  · unfold shouldProjectCard
+    rw [hState]
+    simp
+
+/-- Theorem 4 (Timeout Backstop Prevents Silent Starvation):
+    If the Owner Agent takes no action and `ageMinutes >= slaMinutes`, the safety-net backstop
+    strictly transitions the case to `humanRequiredCard` tagged as `slaTimeoutBackstop`. -/
+theorem timeout_backstop_prevents_starvation
+    (ctx : EscalationContext)
+    (hState : ctx.state = .ownerPending)
+    (hNoAct : ctx.ownerAction = .noActionYet)
+    (hSla : ctx.ageMinutes >= ctx.slaMinutes) :
+    stepOwnerPending ctx = (.humanRequiredCard, .slaTimeoutBackstop) := by
+  unfold stepOwnerPending
+  rw [hState, hNoAct]
+  simp [hSla]
+
+/-- Theorem 5 (Exact Card Projection Boundary):
     `personal` projects a decision card only when the case is `humanRequiredCard`,
     carries valid options, has `sourceRevision >= 1`, and has not already been projected. -/
 theorem card_projection_exact_boundary
@@ -117,7 +145,7 @@ theorem card_projection_exact_boundary
   rcases hProj with ⟨⟨⟨hS, hOpt⟩, hRev⟩, hNotProj⟩
   exact ⟨hS, hOpt, hRev, hNotProj⟩
 
-/-- Theorem 4 (Single-Card Idempotency):
+/-- Theorem 6 (Single-Card Idempotency):
     Once `cardProjected = true` for a revision, `shouldProjectCard` is strictly `false`,
     preventing duplicate workbench or Feishu pushes. -/
 theorem card_idempotency_no_duplicate_push
@@ -126,23 +154,5 @@ theorem card_idempotency_no_duplicate_push
     shouldProjectCard ctx = false := by
   unfold shouldProjectCard
   simp [hAlready]
-
-/-- Theorem 5 (Bounded Visibility Latency):
-    Every unresolved `OWNER_PENDING` case has remaining wait time `<= slaMinutes`,
-    and wait time is `0` immediately when human authority is required or owner cannot resolve. -/
-theorem bounded_time_to_human_visibility (ctx : EscalationContext) :
-    remainingWaitMinutes ctx <= ctx.slaMinutes
-    ∧ ((ctx.requiresHumanAuthority = true ∨ ctx.ownerCanResolve = false) ->
-        remainingWaitMinutes ctx = 0) := by
-  constructor
-  · unfold remainingWaitMinutes
-    split
-    · omega
-    · omega
-  · intro hImmediate
-    unfold remainingWaitMinutes
-    rcases hImmediate with hReq | hCant
-    · simp [hReq]
-    · simp [hCant]
 
 end OwnerPendingToHumanDecisionCard

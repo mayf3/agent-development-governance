@@ -1,50 +1,40 @@
 #!/usr/bin/env python3
-"""Deterministic gate mirroring Lean Module 22 (OwnerPendingToHumanDecisionCard).
+"""Deterministic gate mirroring Lean Module 22 v2 (OwnerPendingToHumanDecisionCard).
 
-Evaluates `OWNER_PENDING` assistance cases and determines:
-  1. Whether the case must escalate to `HUMAN_REQUIRED` (`PERSONAL_DECISION`) for `personal`
-     card projection (`WorkflowDecisionService` + `build_workflow_decision_card`).
-  2. Whether a `PERSONAL_DECISION` card is eligible to project without duplicating an already
-     projected revision.
+Dual-path escalation model:
+  1. Primary Path (`OWNER_AGENT_EXPLICIT`): the Domain Owner Agent triages `OWNER_PENDING`
+     and explicitly invokes `escalate_to_human` when it realizes it cannot resolve.
+  2. Fallback Safety-Net (`SLA_TIMEOUT_BACKSTOP`): only when `owner_action == NO_ACTION_YET`
+     and `age_minutes >= sla_minutes` does the system auto-escalate to prevent silent starvation.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import sys
 from typing import Any
 
 DEFAULT_SLA_MINUTES = 240  # 4 hours
-
-
-def must_escalate_to_human(
-    *,
-    owner_can_resolve: bool,
-    requires_human_authority: bool,
-    age_minutes: int,
-    sla_minutes: int = DEFAULT_SLA_MINUTES,
-) -> bool:
-    return bool(requires_human_authority or (not owner_can_resolve) or (age_minutes >= sla_minutes))
+VALID_OWNER_ACTIONS = {"NO_ACTION_YET", "RESOLVE_CASE", "ESCALATE_TO_HUMAN"}
 
 
 def step_owner_pending(
     *,
     state: str,
-    owner_can_resolve: bool,
-    requires_human_authority: bool,
+    owner_action: str,
     age_minutes: int,
     sla_minutes: int = DEFAULT_SLA_MINUTES,
-) -> str:
+) -> tuple[str, str]:
+    if owner_action not in VALID_OWNER_ACTIONS:
+        raise ValueError(f"invalid owner_action: {owner_action!r}")
     if state != "OWNER_PENDING":
-        return state
-    if must_escalate_to_human(
-        owner_can_resolve=owner_can_resolve,
-        requires_human_authority=requires_human_authority,
-        age_minutes=age_minutes,
-        sla_minutes=sla_minutes,
-    ):
-        return "HUMAN_REQUIRED"
-    return "OWNER_PENDING"
+        return state, "NONE"
+    if owner_action == "RESOLVE_CASE":
+        return "RESOLVED_BY_OWNER", "NONE"
+    if owner_action == "ESCALATE_TO_HUMAN":
+        return "HUMAN_REQUIRED", "OWNER_AGENT_EXPLICIT"
+    if age_minutes >= sla_minutes:
+        return "HUMAN_REQUIRED", "SLA_TIMEOUT_BACKSTOP"
+    return "OWNER_PENDING", "NONE"
 
 
 def should_project_card(
@@ -65,18 +55,16 @@ def should_project_card(
 
 def evaluate_case(case: dict[str, Any]) -> dict[str, Any]:
     state = str(case.get("state") or "OWNER_PENDING")
-    owner_can_resolve = bool(case.get("owner_can_resolve", False))
-    requires_human = bool(case.get("requires_human_authority", False))
+    owner_action = str(case.get("owner_action") or "NO_ACTION_YET")
     age_minutes = int(case.get("age_minutes", 0))
     sla_minutes = int(case.get("sla_minutes", DEFAULT_SLA_MINUTES))
     has_valid_options = bool(case.get("has_valid_options", False))
     source_revision = int(case.get("source_revision", 1))
     card_projected = bool(case.get("card_projected", False))
 
-    next_state = step_owner_pending(
+    next_state, escalation_origin = step_owner_pending(
         state=state,
-        owner_can_resolve=owner_can_resolve,
-        requires_human_authority=requires_human,
+        owner_action=owner_action,
         age_minutes=age_minutes,
         sla_minutes=sla_minutes,
     )
@@ -88,13 +76,14 @@ def evaluate_case(case: dict[str, Any]) -> dict[str, Any]:
     )
     return {
         "next_state": next_state,
+        "escalation_origin": escalation_origin,
         "escalated_to_human_card": state == "OWNER_PENDING" and next_state == "HUMAN_REQUIRED",
         "should_project_card": project,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Evaluate OWNER_PENDING -> HUMAN_REQUIRED card escalation rules.")
+    parser = argparse.ArgumentParser(description="Evaluate OWNER_PENDING dual-path escalation rules.")
     parser.add_argument("--case-json", required=True, help="JSON object describing an assistance case")
     args = parser.parse_args(argv)
     res = evaluate_case(json.loads(args.case_json))
