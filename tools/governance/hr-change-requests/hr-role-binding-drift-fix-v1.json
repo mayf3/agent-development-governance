@@ -1,0 +1,21 @@
+{
+  "workflow_definition_key": "hr_bip_definition_repair_v1",
+  "idempotency_key": "hr-role-binding-drift-fix-v1-20261223",
+  "target_workflow_definition_key": "cto_workbench_build_order_v2",
+  "summary": "修复工作流角色路由漂移：将 cto_workbench_build_order_v2 的 build 节点绑定为 FIXED_PRINCIPAL(agt_cto-agent)，并排查其余多角色模板的 DOMAIN_OWNER 坍缩问题",
+  "reason": "2026-12-23 Token 根因审计发现 agt_hr-agent 在 7 天内消耗 350.10M tokens（占全系统 47.5%，近 24h 占 68.4%）。核心原因之一是 cto_workbench_build_order_v2、release_smoke_verify_v1、weekly_ops_digest_v1 等模板虽在 metadata.preferred_agent 写了 agt_cto-agent / agt_qa-reviewer / agt_knowledge-curator-agent，但 assignee_ref_type 仍全设为 DOMAIN_OWNER 且 fixed_principal_id 为 null；svc-workflow 仅按 assignee_ref_type 路由并忽略 preferred_agent，导致 hr-governance 域下所有节点（含 5 张 CTO 工作台建单的 build 节点）全部坍缩回 agt_hr-agent，既撑爆 HR 额度又破坏了写者不自审（SoD）约束。",
+  "required_definition_changes": [
+    {
+      "area": "cto_workbench_build_order_v2_build_node",
+      "spec": "将 build 节点从 assignee_ref_type='DOMAIN_OWNER', fixed_principal_id=null 改为 assignee_ref_type='FIXED_PRINCIPAL', fixed_principal_id='4e5a4578-0645-4133-bd35-b80e453dfee9'（agt_cto-agent），恢复 intake(HR) -> build(CTO) -> verify(HR/QA) 的真实分工与 SoD 隔离。"
+    },
+    {
+      "area": "multi_role_templates_sweep",
+      "spec": "按 tools/governance/check_role_binding_gate.py 输出清单，分批为 release_smoke_verify_v1、weekly_ops_digest_v1 及跨角色模板补齐各非域主节点的 FIXED_PRINCIPAL（经官方 HTTP API 查主身份 UUID 后发新版，严禁直写 svc-workflow DB）。"
+    },
+    {
+      "area": "gate_enforcement",
+      "spec": "后续新注册或升级工作流定义前，须运行 python3 tools/governance/check_role_binding_gate.py，禁止同一模板内多个不同 preferred_agent 共用 DOMAIN_OWNER。"
+    }
+  ]
+}
