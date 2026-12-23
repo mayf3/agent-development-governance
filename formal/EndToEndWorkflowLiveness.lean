@@ -209,7 +209,7 @@ theorem strict_machine_progress_measure
   cases hP : s.phase <;> cases ev <;>
     simp [isEnabled, hP] at hEn <;>
     simp [stepMachine, remainingMachineBudget, phaseWeight, hP] <;>
-    try (split <;> omega) <;>
+    try (split <;> simp_all [phaseWeight] <;> omega) <;>
     omega
 
 /-- Theorem 3 (Cap-Exhausted Rework Forces Human Visibility):
