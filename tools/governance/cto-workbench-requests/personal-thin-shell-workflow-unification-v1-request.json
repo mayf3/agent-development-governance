@@ -9,6 +9,7 @@
   "core_problem": "当前 /Users/yanfenma/workspace/project/personal 同时存在三套割裂的卡片/分诊逻辑：assistance_decisions.py（接 svc-workflow 决策卡）、card_triage.py（在 personal 本地手写正则分类和 card_triage_records SQLite 表）以及 human_cockpit.py（直接扫其他工作台私有 SQLite 库）。这导致每新增工作流或决策场景都要改动 personal 代码，违背「personal 只做薄入口 API + 统一卡片渲染，完整流程全归 svc-workflow」的架构边界。",
   "formal_proof_ref": "formal/PersonalThinShellBoundary.lean (Module 23, 5 theorems, 0 sorry)",
   "required_subtasks": [
+    "前置就绪核验（先接通后端，再拆薄前端）：在拆除 personal_agent/card_triage.py 本地分类前，必须先确认 card_triage_v1 已发布到 svc-workflow、写入 ~/.local/share/personal-agent/workflow-templates.json，且有真实 Worker 能消费分诊节点并跑通 ≥1 条真实分诊实例；未就绪前不得让 /api/workflow-triage/candidates 转发悬空",
     "前置闭环（先接通后端再拆薄前端）：在拆掉 personal_agent/card_triage.py 本地分类前，必须先确认 card_triage_v1（源自 personal/docs/workflow-templates/card_triage_v1.json）已通过官方 HR 通道发布到 svc-workflow、已写入 ~/.local/share/personal-agent/workflow-templates.json，且有真实 Worker 能消费 triage_classify 节点并跑通至少 1 条分诊实例；未就绪前严禁让 POST /api/workflow-triage/candidates 转发悬空",
     "入口薄壳化（清除 personal 本地分诊编排）：前置闭环核验通过后，重构 /Users/yanfenma/workspace/project/personal/personal_agent/card_triage.py 与 server.py 的 POST /api/workflow-triage/candidates，移除本地正则分类（OPS_KEYWORDS_RE / FORMAL_KEYWORDS_RE / MAKE_KEYWORDS_RE / CONTENT_KEYWORDS_RE / pick_short_template / classify_candidate 业务路由逻辑），改为纯薄转发网关——只做基础幂等指纹校验并直接提交给 svc-workflow 的 card_triage_v1，返回 instance_id 与追踪句柄；保留只读审计查询兼容接口，不在 personal 本地做流程状态决策",
     "卡片渲染与回执单一契约收敛：将个人工作台与飞书 JSON 2.0 卡片展示统一收敛到唯一契约（personal_agent/assistance_decisions.py + feishu_cards.py，SVC_WORKFLOW_ASSISTANCE_DECISION_HANDOFF_V1），同时支持 svc-workflow 的 HUMAN_REQUIRED (PERSONAL_DECISION) 与 WORKFLOW_CREATOR human_gate 节点统一拉取、展示与 RS256 回执；将 human_cockpit.py 对外部工作台私有 SQLite（publish/video/podcast）的直扫降级为只读兼容兜底，新增任何工作流零需改动 personal 代码",
@@ -21,6 +22,7 @@
     "保留现有 HTTP 路径（/api/workflow-triage/candidates、/api/workflow-decisions、/api/human-cockpit/inbox）向后兼容，不破坏手机端与网页端现有调用方",
     "真实端到端 4 场景联调必须实测留证（运维噪声拦截 + 已有主线并父卡 + 人工节点推卡 + 签名回执消卡），不能仅以 Lean 证明替代运行验收",
     "在独立 git worktree 开发与测试，严禁直接热改运行中服务目录或直写 svc-workflow 生产 DB",
-    "Module 23/24 Lean 4.19 编译 0 error / 0 sorry，且 personal 全量单测与治理仓门禁脚本全部 PASS"
+    "Module 23/24 Lean 4.19 编译 0 error / 0 sorry，且 personal 全量单测与治理仓门禁脚本全部 PASS",
+    "拆除 personal_agent/card_triage.py 本地分诊前，必须先确认 card_triage_v1 已发布注册到 svc-workflow 并写入 workflow-templates.json，且有真实 Worker 跑通 ≥1 条分诊实例；未就绪前严禁让 /api/workflow-triage/candidates 转发悬空"
   ]
 }
