@@ -72,6 +72,32 @@
         "podcast-workbench-v2 (8776)"
       ],
       "verification_cmd": "python3 packages/workbench-bridge/sync_bridge.py --check"
+    },
+    {
+      "gap_id": "GAP-5",
+      "title": "System C: Domain-Indexed Shared-Fault Incident Aggregation & Cockpit Anti-Flood (<= 1 card per FaultDomain)",
+      "lean_anchor": "UnifiedWorkflowChainModel.lean Part F (shared_fault_cockpit_cards_le_one, resolve_shared_fault_resets_cleanly, cross_domain_fault_isolation)",
+      "target_repos": [
+        "agent-development-governance"
+      ],
+      "status": "CLOSED",
+      "implementation": [
+        "agent-development-governance/tools/governance/human_cockpit_aggregator.py (FaultBucket, CockpitRegistry, classify_fault_domain)"
+      ],
+      "verification_cmd": "python3 -m unittest tests.test_shared_fault_aggregation tests.test_supervision_gaps -v"
+    },
+    {
+      "gap_id": "GAP-6",
+      "title": "System B: Cross-Instance Dependency DAG (Acyclicity & Guarded Cascading Parent Wake)",
+      "lean_anchor": "UnifiedWorkflowChainModel.lean Part E (zero_cross_instance_deadlock, incomplete_child_never_wakes_parent, child_completion_cascades_parent_wake)",
+      "target_repos": [
+        "svc-workflow"
+      ],
+      "status": "IN_PROGRESS",
+      "implementation": [
+        "svc-workflow/src/domain/workflow_instance/dependency_dag.rs"
+      ],
+      "verification_cmd": "cargo test dependency_dag"
     }
   ]
 }
