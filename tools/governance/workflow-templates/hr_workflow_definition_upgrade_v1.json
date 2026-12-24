@@ -1,0 +1,302 @@
+{
+  "definition_key": "hr-workflow-definition-upgrade-v1",
+  "display_name": "HR 域工作流定义版本升级与架构准入门控流程 v1",
+  "description": "归属 HR Domain 的标准「更新 Workflow 的 Workflow」：用于将任意已有 PUBLISHED 工作流定义安全升级至下一单调版本（vN -> vN+1）。强制核验版本单调性、在途实例零破坏、register_workflow_template.py 门禁全绿、AgentArchitectureBoundaryAndHrGate.lean 全部 11 项架构护栏、物理只读独立 SoD 审查（显式支持 INSUFFICIENT_EVIDENCE 弃权），严禁绕过 HR 直写数据库。",
+  "recommended_domain": "hr-agent-onboarding",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "tier": "L2_hr_workflow_lifecycle_governance",
+    "formal_proof_anchors": [
+      "formal/AgentArchitectureBoundaryAndHrGate.lean",
+      "formal/WorkflowPlatformTotalityAndLifecycle.lean",
+      "formal/UnifiedWorkflowChainModel.lean"
+    ],
+    "forbid_direct_svc_workflow_db_write": true,
+    "template_gate_cmd": "python3 tools/governance/register_workflow_template.py --template <path>",
+    "human_cockpit_port": 18765,
+    "human_cockpit_path": "/api/external-worker/escalate",
+    "assistance_sla_hours": 12,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "target_definition_key",
+      "base_version",
+      "target_version",
+      "template_repo_path",
+      "git_commit_sha",
+      "upgrade_reason"
+    ],
+    "properties": {
+      "target_definition_key": { "type": "string", "minLength": 3 },
+      "base_version": { "type": "integer", "minimum": 1 },
+      "target_version": { "type": "integer", "minimum": 2 },
+      "template_repo_path": { "type": "string", "minLength": 3 },
+      "git_commit_sha": { "type": "string", "minLength": 7 },
+      "upgrade_reason": { "type": "string", "minLength": 4 },
+      "breaking_change": { "type": "boolean" }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "hr_intake_and_arch_gate",
+      "display_name": "1. HR 升级受理、版本单调性与架构门控预检",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "【HR 更新 Workflow 准入硬门控 · AgentArchitectureBoundaryAndHrGate.lean】对拟升级模板执行四项确定性预检：1) 校验 target_version > base_version（单调递增）且核查旧版本在途实例数（在途实例活跃时严禁归档旧版）；2) 运行 python3 tools/governance/register_workflow_template.py --template <template_repo_path> 确认 exit code = 0；3) 核验 6 项架构不变量：无自由对话/Forum 仅 oneWayAuditSink、同安全域子任务合并为动态 Skill 且单次挂载工具 <= 15、Default-FAIL 客观验收、Freshness Hash 绑定 head_commit_sha、3-Strike 断路器 + 负面知识账本 + 单段会话 <= 60 分钟、独立质检节点物理只读且支持 INSUFFICIENT_EVIDENCE 弃权；4) 打包结构化预检结果与 rollback_version 提交独立审查。",
+      "primary_advance_transition_key": "submit_upgrade_proposal",
+      "metadata": {
+        "role_slot": "hr_upgrade_intake",
+        "preferred_agent": "agt_hr-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "independent_sod_review",
+      "display_name": "2. 零共享上下文独立 SoD 审查（支持弃权与 18765 升级）",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "以物理只读身份（严禁修改模板源码，满足 SoD）独立复核 diff、git_commit_sha 新鲜度哈希、register_workflow_template.py 客观回执与 architecture_gate 全部 12 个字段。若涉及破坏性变更（breaking_change=true）或角色拓扑调整，须通过 18765 驾驶舱发起 2 分钟人工确认。若证据不足或任一不变量存疑，显式以 reasonCode='INSUFFICIENT_EVIDENCE' 走 return_for_evidence_or_fix（RETURN）退回补证，不得强迫二选一；确认违规且无必要升级则走 reject_upgrade（TERMINATE）；全部合规走 approve_upgrade（ADVANCE）。",
+      "primary_advance_transition_key": "approve_upgrade",
+      "metadata": {
+        "role_slot": "independent_upgrade_auditor",
+        "cockpit_port": 18765,
+        "cockpit_path": "/api/external-worker/escalate",
+        "sod_must_differ_from": "hr_intake_and_arch_gate",
+        "assistance_sla_hours": 12
+      }
+    },
+    {
+      "node_key": "publish_and_smoke_verify",
+      "display_name": "3. 受控发布新版本与客观回读首测（Default-FAIL）",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "严禁直接写入 PostgreSQL。通过 svc-workflow 正规定义发布接口将目标模板发布为新版本（保留旧版本供在途实例继续完结），随后按 Default-FAIL 契约执行宿主确定性回读验真：确认 published_definition_version_id 状态为 PUBLISHED、head_commit_sha 与审查通过版本一致、Schema 校验接口返回 200，并登记回滚版本号后完结。",
+      "primary_advance_transition_key": "complete_upgrade",
+      "metadata": {
+        "role_slot": "hr_publisher",
+        "preferred_agent": "agt_hr-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "upgraded_and_verified",
+      "display_name": "4. 工作流新版本已发布并完成客观回读验真",
+      "order_index": 3,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "upgraded_and_verified" }
+    },
+    {
+      "node_key": "rejected_no_change",
+      "display_name": "5. 升级申请已驳回（线上定义保持不变）",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "rejected_no_change" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "submit_upgrade_proposal",
+      "display_name": "提交门禁全绿的工作流升级提案进入独立审查",
+      "source_node_key": "hr_intake_and_arch_gate",
+      "target_node_key": "independent_sod_review",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "template_repo_path",
+          "head_commit_sha",
+          "gate_exit_code",
+          "inflight_instance_count",
+          "rollback_version",
+          "architecture_gate"
+        ],
+        "properties": {
+          "template_repo_path": { "type": "string", "minLength": 3 },
+          "head_commit_sha": { "type": "string", "minLength": 7 },
+          "gate_exit_code": { "type": "integer", "const": 0 },
+          "inflight_instance_count": { "type": "integer", "minimum": 0 },
+          "rollback_version": { "type": "integer", "minimum": 1 },
+          "architecture_gate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "split_tier",
+              "physical_isolation_reason",
+              "mounted_tool_count",
+              "handoff_channel",
+              "forum_mode",
+              "default_fail_host_gate",
+              "freshness_hash_bound",
+              "three_strike_breaker",
+              "negative_knowledge_ledger",
+              "max_session_minutes",
+              "auditor_read_only",
+              "auditor_allows_abstain"
+            ],
+            "properties": {
+              "split_tier": {
+                "type": "string",
+                "enum": [
+                  "merge_as_dynamic_skill",
+                  "separate_staged_agent",
+                  "parallel_subagent_whitelist"
+                ]
+              },
+              "physical_isolation_reason": { "type": "string", "minLength": 4 },
+              "mounted_tool_count": { "type": "integer", "minimum": 1, "maximum": 15 },
+              "handoff_channel": { "type": "string", "const": "structured_artifact_gate" },
+              "forum_mode": { "type": "string", "const": "one_way_audit_sink" },
+              "default_fail_host_gate": { "type": "boolean", "const": true },
+              "freshness_hash_bound": { "type": "boolean", "const": true },
+              "three_strike_breaker": { "type": "boolean", "const": true },
+              "negative_knowledge_ledger": { "type": "boolean", "const": true },
+              "max_session_minutes": { "type": "integer", "minimum": 5, "maximum": 60 },
+              "auditor_read_only": { "type": "boolean", "const": true },
+              "auditor_allows_abstain": { "type": "boolean", "const": true }
+            }
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "approve_upgrade",
+      "display_name": "独立 SoD 审查通过，放行发布新版本",
+      "source_node_key": "independent_sod_review",
+      "target_node_key": "publish_and_smoke_verify",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verified_commit_sha", "review_note"],
+        "properties": {
+          "verified_commit_sha": { "type": "string", "minLength": 7 },
+          "review_note": { "type": "string", "minLength": 2 },
+          "human_decision_card_id": { "type": "string" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "return_for_evidence_or_fix",
+      "display_name": "证据不足（弃权）或门控缺陷退回 HR 修订",
+      "source_node_key": "independent_sod_review",
+      "target_node_key": "hr_intake_and_arch_gate",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "findings"],
+        "properties": {
+          "rootCauseNodeVisitId": { "type": "string" },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "INSUFFICIENT_EVIDENCE",
+              "STALE_FRESHNESS_HASH",
+              "ARCHITECTURE_GATE_VIOLATION",
+              "INFLIGHT_COMPATIBILITY_RISK"
+            ]
+          },
+          "reason": { "type": "string", "minLength": 1 },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "findings": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "reject_upgrade",
+      "display_name": "驳回升级申请（线上定义保持不变）",
+      "source_node_key": "independent_sod_review",
+      "target_node_key": "rejected_no_change",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rejection_reason"],
+        "properties": {
+          "rejection_reason": { "type": "string", "minLength": 2 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "complete_upgrade",
+      "display_name": "新版本已受控发布并通过宿主客观回读验真",
+      "source_node_key": "publish_and_smoke_verify",
+      "target_node_key": "upgraded_and_verified",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "published_definition_id",
+          "published_definition_version_id",
+          "published_version_number",
+          "verified_commit_sha",
+          "runner_verified"
+        ],
+        "properties": {
+          "published_definition_id": { "type": "string", "minLength": 4 },
+          "published_definition_version_id": { "type": "string", "minLength": 4 },
+          "published_version_number": { "type": "integer", "minimum": 2 },
+          "verified_commit_sha": { "type": "string", "minLength": 7 },
+          "runner_verified": { "type": "boolean", "const": true }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "publish_failed_return_to_intake",
+      "display_name": "发布或客观回读验真失败退回 HR 排查",
+      "source_node_key": "publish_and_smoke_verify",
+      "target_node_key": "hr_intake_and_arch_gate",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "failure_detail"],
+        "properties": {
+          "rootCauseNodeVisitId": { "type": "string" },
+          "reasonCode": { "type": "string" },
+          "reason": { "type": "string", "minLength": 1 },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "failure_detail": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}

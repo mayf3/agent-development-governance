@@ -1,0 +1,358 @@
+{
+  "definition_key": "hr-agent-onboarding-v1",
+  "display_name": "新员工（Agent）入职、三档物理边界门控与查重审批上线流程 v4",
+  "description": "由 HR 主导的标准新 Agent 入职工作流（v4 升级草案）：在 v3 结构化查重与 18765 人工拍板基础上，正式嵌入 AgentArchitectureBoundaryAndHrGate.lean 的三档物理边界准入门控与四大静默故障护栏校验。凡同安全权限域、工具集重合且非独立只读审计的申请，强制重定向为已有同域 Agent 挂载动态 Skill（终止新建实体角色），从源头消除伪多 Agent 膨胀与 HR 入职税。",
+  "recommended_domain": "hr-agent-onboarding",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "change_mode": "version_upgrade",
+    "target_definition_key": "hr-agent-onboarding-v1",
+    "base_version": 3,
+    "target_version": 4,
+    "formal_proof_anchor": "formal/AgentArchitectureBoundaryAndHrGate.lean",
+    "upgrade_reason": "嵌入三档物理边界准入门控（同域强制合并为动态 Skill）、工具挂载上限 <=15、无自由对话/Forum 只读铁律、Default-FAIL/Freshness Hash/3-Strike/负面知识账本/60m单段视界与独立审查弃权契约。",
+    "human_cockpit_port": 18765,
+    "human_cockpit_path": "/api/external-worker/escalate",
+    "assistance_sla_hours": 24,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "proposed_agent_id",
+      "display_name",
+      "role_summary",
+      "write_scope",
+      "target_project"
+    ],
+    "properties": {
+      "proposed_agent_id": { "type": "string", "minLength": 3 },
+      "display_name": { "type": "string", "minLength": 2 },
+      "role_summary": { "type": "string", "minLength": 4 },
+      "write_scope": { "type": "string", "minLength": 2 },
+      "target_project": { "type": "string", "minLength": 2 },
+      "feishu_group_name": { "type": "string" }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "hr_intake_and_dedup",
+      "display_name": "1. HR 查重与三档物理边界架构门控",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "【架构准入硬门控 · AgentArchitectureBoundaryAndHrGate.lean】调用 agent_definition_read(list) 与花名册比对拟建角色 ID 与职责边界，必须按三档准则先判后建：1) A 档（禁止新建实体 Agent）：若拟建角色与任一已有 Agent 处于同一安全权限域（相同仓库/写入边界/密钥域）、核心工具集重合、不承担零历史污染独立审查（SoD）且无需不同模型成本层级，必须判定 recommended_action='merge_as_dynamic_skill'，改为向已有同域 Agent 挂载动态 Skill（单次挂载工具 <= 15）；2) 仅当满足物理权限/密钥隔离、互斥工具集/知识库、零共享上下文只读独立质检或显著不同模型层级之一时，才允许推荐 B 档新建独立分阶段 Agent；3) 必须完整填写 architecture_gate（结构化交接禁自由聊、Forum 仅单向只读审计流、Default-FAIL 宿主断言、Freshness Hash、3-Strike 断路器、负面知识账本、单段会话 <= 60 分钟、独立审查只读且允许弃权）。",
+      "primary_advance_transition_key": "submit_dedup_and_jd",
+      "metadata": {
+        "role_slot": "hr_intake",
+        "preferred_agent": "agt_hr-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "owner_and_overlap_decision",
+      "display_name": "2. 架构边界与重叠角色拍板（18765 决策卡）",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "核查上一步查重结论与 architecture_gate 字段。若 recommended_action='merge_as_dynamic_skill'，直接走 close_merge_as_skill（TERMINATE），严禁建同域伪多 Agent；若 overlap_detected=true，通过 18765 统一决策卡向人类确认「复用/升级已有角色（close_reuse_existing）」或「仍新建独立角色（approve_create_new）」；若 architecture_gate 任何护栏项不达标或证据不足（INSUFFICIENT_EVIDENCE），走 request_jd_revision（RETURN）退回 HR 补齐。",
+      "primary_advance_transition_key": "approve_create_new",
+      "metadata": {
+        "role_slot": "owner_approver",
+        "cockpit_port": 18765,
+        "cockpit_path": "/api/external-worker/escalate",
+        "sod_must_differ_from": "hr_intake_and_dedup",
+        "assistance_sla_hours": 24
+      }
+    },
+    {
+      "node_key": "provision_core_and_feishu",
+      "display_name": "3. Agent Core 建档、受控 Auth 签发与工作台注册",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "仅在批准 B 档物理隔离新建后幂等执行：agent_definition_write(create) -> 飞书拉群与 bindings.json 热绑定 -> seed_workspace_agents_md（严守 AGENTS.md <= 150 行、工具挂载 <= 15）-> register_model_route -> 经 auth-service 受控接口签发凭据（secretResponsePolicy=never，严禁直写 DB）-> 工作台白名单热注册 -> 更新 HR 花名册。",
+      "primary_advance_transition_key": "complete_provisioning",
+      "metadata": {
+        "role_slot": "hr_provisioner",
+        "preferred_agent": "agt_hr-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "verify_and_handoff",
+      "display_name": "4. 客观只读首测与交付（Default-FAIL）",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "按 Default-FAIL 契约由确定性检查脚本核验三项：agent_definition_read(get) 返回 enabled；飞书 bindingId 与 workspace 目录就绪；/api/core/agents 可见且只读首测返回 200。仅在宿主检查全绿后提交完结回执。",
+      "primary_advance_transition_key": "finish_onboarding",
+      "metadata": {
+        "role_slot": "hr_verifier",
+        "preferred_agent": "agt_hr-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "onboarded",
+      "display_name": "5. 已正式入职上线（B 档独立角色）",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "onboarded" }
+    },
+    {
+      "node_key": "reused_existing_role",
+      "display_name": "6. 决定复用已有角色（终止新建）",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "reused_existing" }
+    },
+    {
+      "node_key": "merged_as_dynamic_skill",
+      "display_name": "7. 同域收敛为动态 Skill（终止新建实体角色）",
+      "order_index": 6,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "merged_as_dynamic_skill" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "submit_dedup_and_jd",
+      "display_name": "提交查重报告、三档架构门控与岗位草案",
+      "source_node_key": "hr_intake_and_dedup",
+      "target_node_key": "owner_and_overlap_decision",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "overlap_detected",
+          "matched_existing_agents",
+          "overlap_summary",
+          "recommended_action",
+          "jd_summary",
+          "architecture_gate"
+        ],
+        "properties": {
+          "overlap_detected": { "type": "boolean" },
+          "matched_existing_agents": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "overlap_summary": { "type": "string", "minLength": 1 },
+          "recommended_action": {
+            "type": "string",
+            "enum": [
+              "create_new",
+              "reuse_existing",
+              "upgrade_existing",
+              "merge_as_dynamic_skill"
+            ]
+          },
+          "jd_summary": { "type": "string", "minLength": 4 },
+          "architecture_gate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "split_tier",
+              "physical_isolation_reason",
+              "mounted_tool_count",
+              "handoff_channel",
+              "forum_mode",
+              "default_fail_host_gate",
+              "freshness_hash_bound",
+              "three_strike_breaker",
+              "negative_knowledge_ledger",
+              "max_session_minutes",
+              "auditor_read_only",
+              "auditor_allows_abstain"
+            ],
+            "properties": {
+              "split_tier": {
+                "type": "string",
+                "enum": [
+                  "merge_as_dynamic_skill",
+                  "separate_staged_agent",
+                  "parallel_subagent_whitelist"
+                ]
+              },
+              "physical_isolation_reason": { "type": "string", "minLength": 4 },
+              "mounted_tool_count": { "type": "integer", "minimum": 1, "maximum": 15 },
+              "handoff_channel": { "type": "string", "const": "structured_artifact_gate" },
+              "forum_mode": { "type": "string", "const": "one_way_audit_sink" },
+              "default_fail_host_gate": { "type": "boolean", "const": true },
+              "freshness_hash_bound": { "type": "boolean", "const": true },
+              "three_strike_breaker": { "type": "boolean", "const": true },
+              "negative_knowledge_ledger": { "type": "boolean", "const": true },
+              "max_session_minutes": { "type": "integer", "minimum": 5, "maximum": 60 },
+              "auditor_read_only": { "type": "boolean", "const": true },
+              "auditor_allows_abstain": { "type": "boolean", "const": true }
+            }
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "approve_create_new",
+      "display_name": "批准 B 档物理隔离新建独立角色",
+      "source_node_key": "owner_and_overlap_decision",
+      "target_node_key": "provision_core_and_feishu",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["decision", "approval_note"],
+        "properties": {
+          "decision": { "type": "string", "const": "create_new" },
+          "approval_note": { "type": "string", "minLength": 2 },
+          "human_override_reason": { "type": "string" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "close_reuse_existing",
+      "display_name": "拍板复用/升级已有角色并终止新建",
+      "source_node_key": "owner_and_overlap_decision",
+      "target_node_key": "reused_existing_role",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "target_existing_agent_id",
+          "handoff_to_role_upgrade"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["reuse_existing", "upgrade_existing"]
+          },
+          "target_existing_agent_id": { "type": "string", "minLength": 3 },
+          "handoff_to_role_upgrade": { "type": "boolean" },
+          "decision_note": { "type": "string" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "close_merge_as_skill",
+      "display_name": "同域收敛为已有 Agent 动态 Skill 并终止新建",
+      "source_node_key": "owner_and_overlap_decision",
+      "target_node_key": "merged_as_dynamic_skill",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "host_agent_id",
+          "skill_name"
+        ],
+        "properties": {
+          "decision": { "type": "string", "const": "merge_as_dynamic_skill" },
+          "host_agent_id": { "type": "string", "minLength": 3 },
+          "skill_name": { "type": "string", "minLength": 2 },
+          "decision_note": { "type": "string" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "request_jd_revision",
+      "display_name": "退回 HR 补齐查重、架构门控或证据（支持弃权）",
+      "source_node_key": "owner_and_overlap_decision",
+      "target_node_key": "hr_intake_and_dedup",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "revision_notes"],
+        "properties": {
+          "rootCauseNodeVisitId": { "type": "string" },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "INSUFFICIENT_EVIDENCE",
+              "MISSING_ARCHITECTURE_GATE",
+              "UNJUSTIFIED_AGENT_SPLIT",
+              "JD_REVISION_REQUIRED"
+            ]
+          },
+          "reason": { "type": "string", "minLength": 1 },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "revision_notes": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "complete_provisioning",
+      "display_name": "建档与受控绑定完成进入客观首测",
+      "source_node_key": "provision_core_and_feishu",
+      "target_node_key": "verify_and_handoff",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent_id", "principal_id", "workspace_path"],
+        "properties": {
+          "agent_id": { "type": "string", "minLength": 3 },
+          "principal_id": { "type": "string", "minLength": 4 },
+          "workspace_path": { "type": "string", "minLength": 2 },
+          "chat_id": { "type": "string" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "finish_onboarding",
+      "display_name": "宿主客观首测全绿正式上线",
+      "source_node_key": "verify_and_handoff",
+      "target_node_key": "onboarded",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent_id", "principal_id", "smoke_verified"],
+        "properties": {
+          "agent_id": { "type": "string", "minLength": 3 },
+          "principal_id": { "type": "string", "minLength": 4 },
+          "smoke_verified": { "type": "boolean", "const": true }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}
