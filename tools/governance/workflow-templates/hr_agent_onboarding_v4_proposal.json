@@ -1,7 +1,7 @@
 {
   "definition_key": "hr-agent-onboarding-v1",
   "display_name": "新员工（Agent）入职、三档物理边界门控与查重审批上线流程 v4",
-  "description": "由 HR 主导的标准新 Agent 入职工作流（v4 升级草案）：在 v3 结构化查重与 18765 人工拍板基础上，正式嵌入 AgentArchitectureBoundaryAndHrGate.lean 的三档物理边界准入门控与四大静默故障护栏校验。凡同安全权限域、工具集重合且非独立只读审计的申请，强制重定向为已有同域 Agent 挂载动态 Skill（终止新建实体角色），从源头消除伪多 Agent 膨胀与 HR 入职税。",
+  "description": "由 HR 主导的标准新 Agent 入职工作流（v4.1 加固版）：在 v3 结构化查重与 18765 人工拍板基础上，嵌入 AgentArchitectureBoundaryAndHrGate.lean v2.0 全部 21 条形式化不变量：1) 同权限域收敛为动态 Skill 时豁免物理隔离理由并校核合并后宿主工具总数 <= 15（消除 schema 死锁）；2) 用宿主运行器签发的 host_runner_receipt 取代 Agent 自填布尔值（强执行 Default-FAIL + Freshness Hash）；3) 3-Strike 反参数微调熔断（(toolId, errorSignature) + 单会话总失败上限 10）、负面知识账本、60m 单段视界、主账号级 SoD 与独立审查弃权契约。",
   "recommended_domain": "hr-agent-onboarding",
   "semantic_model_version": 3,
   "json_schema_dialect": "https://json-schema.org/draft/2020-12",
@@ -12,7 +12,9 @@
     "base_version": 3,
     "target_version": 4,
     "formal_proof_anchor": "formal/AgentArchitectureBoundaryAndHrGate.lean",
-    "upgrade_reason": "嵌入三档物理边界准入门控（同域强制合并为动态 Skill）、工具挂载上限 <=15、无自由对话/Forum 只读铁律、Default-FAIL/Freshness Hash/3-Strike/负面知识账本/60m单段视界与独立审查弃权契约。",
+    "formal_proof_version": "2.0",
+    "upgrade_reason": "嵌入三档物理边界准入门控（支持 merge_as_dynamic_skill 条件豁免与合并后工具上限 <=15）、宿主运行器不可伪造回执 host_runner_receipt、无自由对话/Forum 只读铁律、反微调 3-Strike/负面知识账本/60m 单段视界与主账号级 SoD/弃权契约。",
+    "host_receipt_enforcement": "svc-workflow / host runner must verify receipt_id against host runner ledger and assert runner_principal_id != submitter_principal_id",
     "human_cockpit_port": 18765,
     "human_cockpit_path": "/api/external-worker/escalate",
     "assistance_sla_hours": 24,
@@ -46,7 +48,7 @@
       "assignee_ref_type": "WORKFLOW_CREATOR",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "【架构准入硬门控 · AgentArchitectureBoundaryAndHrGate.lean】调用 agent_definition_read(list) 与花名册比对拟建角色 ID 与职责边界，必须按三档准则先判后建：1) A 档（禁止新建实体 Agent）：若拟建角色与任一已有 Agent 处于同一安全权限域（相同仓库/写入边界/密钥域）、核心工具集重合、不承担零历史污染独立审查（SoD）且无需不同模型成本层级，必须判定 recommended_action='merge_as_dynamic_skill'，改为向已有同域 Agent 挂载动态 Skill（单次挂载工具 <= 15）；2) 仅当满足物理权限/密钥隔离、互斥工具集/知识库、零共享上下文只读独立质检或显著不同模型层级之一时，才允许推荐 B 档新建独立分阶段 Agent；3) 必须完整填写 architecture_gate（结构化交接禁自由聊、Forum 仅单向只读审计流、Default-FAIL 宿主断言、Freshness Hash、3-Strike 断路器、负面知识账本、单段会话 <= 60 分钟、独立审查只读且允许弃权）。",
+      "instructions": "【架构准入硬门控 · AgentArchitectureBoundaryAndHrGate.lean v2.0】调用 agent_definition_read(list) 与花名册比对拟建角色 ID 与职责边界，必须按三档准则先判后建：1) A 档（禁止新建实体 Agent）：若拟建角色与任一已有 Agent 处于同一安全权限域（相同仓库/写入边界/密钥域）、核心工具集重合、不承担零历史污染独立审查（SoD）且无经核验的防套利拆分证明，必须判定 recommended_action='merge_as_dynamic_skill' 且 split_tier='merge_as_dynamic_skill'，填写 host_agent_id 与 post_merge_total_tool_count（严格 <= 15），无需捏造 physical_isolation_reason；2) 仅当满足物理权限/密钥隔离、零共享上下文只读独立质检，或经核验的同域互斥工具/模型层级拆分证明时，才允许推荐 B 档新建独立分阶段 Agent（工具 <= 15）；3) 并发 Sub-Agent 仅限三类白名单且 max_parallel_subagents <= 5；4) 必须附带宿主运行器签发的 host_runner_receipt（严禁 Agent 自评通过），并完整声明无自由对话/Forum 只读、反微调 3-Strike（(toolId, errorSignature) + 单会话总失败 <= 10）、负面知识账本、单段会话 <= 60 分钟与独立审查主账号级 SoD 及弃权契约。",
       "primary_advance_transition_key": "submit_dedup_and_jd",
       "metadata": {
         "role_slot": "hr_intake",
@@ -62,7 +64,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "核查上一步查重结论与 architecture_gate 字段。若 recommended_action='merge_as_dynamic_skill'，直接走 close_merge_as_skill（TERMINATE），严禁建同域伪多 Agent；若 overlap_detected=true，通过 18765 统一决策卡向人类确认「复用/升级已有角色（close_reuse_existing）」或「仍新建独立角色（approve_create_new）」；若 architecture_gate 任何护栏项不达标或证据不足（INSUFFICIENT_EVIDENCE），走 request_jd_revision（RETURN）退回 HR 补齐。",
+      "instructions": "核查上一步查重结论、host_runner_receipt 有效性（非伪造且新鲜度哈希一致）与 architecture_gate 字段。若 recommended_action='merge_as_dynamic_skill'，直接走 close_merge_as_skill（TERMINATE），严禁建同域伪多 Agent；若 overlap_detected=true，通过 18765 统一决策卡向人类确认「复用/升级已有角色（close_reuse_existing）」或「仍新建独立角色（approve_create_new）」；若 architecture_gate 任何护栏项不达标、同域软拆分缺乏防套利证明或证据不足（INSUFFICIENT_EVIDENCE），走 request_jd_revision（RETURN）退回 HR 补齐。",
       "primary_advance_transition_key": "approve_create_new",
       "metadata": {
         "role_slot": "owner_approver",
@@ -90,13 +92,13 @@
     },
     {
       "node_key": "verify_and_handoff",
-      "display_name": "4. 客观只读首测与交付（Default-FAIL）",
+      "display_name": "4. 客观只读首测与交付（宿主回执 Default-FAIL）",
       "order_index": 3,
       "node_type": "TASK",
       "assignee_ref_type": "WORKFLOW_CREATOR",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "按 Default-FAIL 契约由确定性检查脚本核验三项：agent_definition_read(get) 返回 enabled；飞书 bindingId 与 workspace 目录就绪；/api/core/agents 可见且只读首测返回 200。仅在宿主检查全绿后提交完结回执。",
+      "instructions": "按 Default-FAIL 契约由外层宿主运行器执行确定性只读首测脚本核验三项：agent_definition_read(get) 返回 enabled；飞书 bindingId 与 workspace 目录就绪；/api/core/agents 可见且只读首测返回 200。仅在宿主运行器签发有效 host_runner_receipt（含 receipt_id、verified_head_sha、runner_principal_id、gate_command_digest）后提交完结回执，严禁 Agent 自填通过。",
       "primary_advance_transition_key": "finish_onboarding",
       "metadata": {
         "role_slot": "hr_verifier",
@@ -144,7 +146,7 @@
   "transitions": [
     {
       "transition_key": "submit_dedup_and_jd",
-      "display_name": "提交查重报告、三档架构门控与岗位草案",
+      "display_name": "提交查重报告、三档架构门控与宿主预检回执",
       "source_node_key": "hr_intake_and_dedup",
       "target_node_key": "owner_and_overlap_decision",
       "transition_effect": "ADVANCE",
@@ -157,6 +159,7 @@
           "overlap_summary",
           "recommended_action",
           "jd_summary",
+          "host_runner_receipt",
           "architecture_gate"
         ],
         "properties": {
@@ -176,22 +179,38 @@
             ]
           },
           "jd_summary": { "type": "string", "minLength": 4 },
+          "host_runner_receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "receipt_id",
+              "verified_head_sha",
+              "runner_principal_id",
+              "gate_command_digest",
+              "gate_exit_code"
+            ],
+            "properties": {
+              "receipt_id": { "type": "string", "minLength": 8 },
+              "verified_head_sha": { "type": "string", "minLength": 7 },
+              "runner_principal_id": { "type": "string", "minLength": 4 },
+              "gate_command_digest": { "type": "string", "minLength": 8 },
+              "gate_exit_code": { "type": "integer", "const": 0 }
+            }
+          },
           "architecture_gate": {
             "type": "object",
             "additionalProperties": false,
             "required": [
               "split_tier",
-              "physical_isolation_reason",
-              "mounted_tool_count",
               "handoff_channel",
               "forum_mode",
-              "default_fail_host_gate",
-              "freshness_hash_bound",
               "three_strike_breaker",
+              "max_session_failures",
               "negative_knowledge_ledger",
               "max_session_minutes",
               "auditor_read_only",
-              "auditor_allows_abstain"
+              "auditor_allows_abstain",
+              "auditor_distinct_principal"
             ],
             "properties": {
               "split_tier": {
@@ -202,18 +221,45 @@
                   "parallel_subagent_whitelist"
                 ]
               },
-              "physical_isolation_reason": { "type": "string", "minLength": 4 },
+              "host_agent_id": { "type": "string", "minLength": 3 },
+              "post_merge_total_tool_count": { "type": "integer", "minimum": 1, "maximum": 15 },
+              "physical_isolation_reason": { "type": "string", "minLength": 8 },
+              "anti_arbitrage_justification": { "type": "string", "minLength": 8 },
               "mounted_tool_count": { "type": "integer", "minimum": 1, "maximum": 15 },
+              "max_parallel_subagents": { "type": "integer", "minimum": 1, "maximum": 5 },
               "handoff_channel": { "type": "string", "const": "structured_artifact_gate" },
               "forum_mode": { "type": "string", "const": "one_way_audit_sink" },
-              "default_fail_host_gate": { "type": "boolean", "const": true },
-              "freshness_hash_bound": { "type": "boolean", "const": true },
               "three_strike_breaker": { "type": "boolean", "const": true },
+              "max_session_failures": { "type": "integer", "minimum": 1, "maximum": 10 },
               "negative_knowledge_ledger": { "type": "boolean", "const": true },
               "max_session_minutes": { "type": "integer", "minimum": 5, "maximum": 60 },
               "auditor_read_only": { "type": "boolean", "const": true },
-              "auditor_allows_abstain": { "type": "boolean", "const": true }
-            }
+              "auditor_allows_abstain": { "type": "boolean", "const": true },
+              "auditor_distinct_principal": { "type": "boolean", "const": true }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": { "split_tier": { "const": "merge_as_dynamic_skill" } },
+                  "required": ["split_tier"]
+                },
+                "then": {
+                  "required": ["host_agent_id", "post_merge_total_tool_count"]
+                },
+                "else": {
+                  "required": ["physical_isolation_reason", "mounted_tool_count"]
+                }
+              },
+              {
+                "if": {
+                  "properties": { "split_tier": { "const": "parallel_subagent_whitelist" } },
+                  "required": ["split_tier"]
+                },
+                "then": {
+                  "required": ["max_parallel_subagents"]
+                }
+              }
+            ]
           }
         }
       },
@@ -228,10 +274,11 @@
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["decision", "approval_note"],
+        "required": ["decision", "approval_note", "verified_receipt_id"],
         "properties": {
           "decision": { "type": "string", "const": "create_new" },
           "approval_note": { "type": "string", "minLength": 2 },
+          "verified_receipt_id": { "type": "string", "minLength": 8 },
           "human_override_reason": { "type": "string" }
         }
       },
@@ -275,12 +322,14 @@
         "required": [
           "decision",
           "host_agent_id",
-          "skill_name"
+          "skill_name",
+          "post_merge_total_tool_count"
         ],
         "properties": {
           "decision": { "type": "string", "const": "merge_as_dynamic_skill" },
           "host_agent_id": { "type": "string", "minLength": 3 },
           "skill_name": { "type": "string", "minLength": 2 },
+          "post_merge_total_tool_count": { "type": "integer", "minimum": 1, "maximum": 15 },
           "decision_note": { "type": "string" }
         }
       },
@@ -304,6 +353,7 @@
               "INSUFFICIENT_EVIDENCE",
               "MISSING_ARCHITECTURE_GATE",
               "UNJUSTIFIED_AGENT_SPLIT",
+              "INVALID_HOST_RUNNER_RECEIPT",
               "JD_REVISION_REQUIRED"
             ]
           },
@@ -338,18 +388,35 @@
     },
     {
       "transition_key": "finish_onboarding",
-      "display_name": "宿主客观首测全绿正式上线",
+      "display_name": "宿主运行器客观首测回执验真后正式上线",
       "source_node_key": "verify_and_handoff",
       "target_node_key": "onboarded",
       "transition_effect": "ADVANCE",
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["agent_id", "principal_id", "smoke_verified"],
+        "required": ["agent_id", "principal_id", "host_runner_receipt"],
         "properties": {
           "agent_id": { "type": "string", "minLength": 3 },
           "principal_id": { "type": "string", "minLength": 4 },
-          "smoke_verified": { "type": "boolean", "const": true }
+          "host_runner_receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "receipt_id",
+              "verified_head_sha",
+              "runner_principal_id",
+              "gate_command_digest",
+              "gate_exit_code"
+            ],
+            "properties": {
+              "receipt_id": { "type": "string", "minLength": 8 },
+              "verified_head_sha": { "type": "string", "minLength": 7 },
+              "runner_principal_id": { "type": "string", "minLength": 4 },
+              "gate_command_digest": { "type": "string", "minLength": 8 },
+              "gate_exit_code": { "type": "integer", "const": 0 }
+            }
+          }
         }
       },
       "metadata": {}

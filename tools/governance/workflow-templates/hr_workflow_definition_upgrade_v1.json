@@ -1,7 +1,7 @@
 {
   "definition_key": "hr-workflow-definition-upgrade-v1",
   "display_name": "HR 域工作流定义版本升级与架构准入门控流程 v1",
-  "description": "归属 HR Domain 的标准「更新 Workflow 的 Workflow」：用于将任意已有 PUBLISHED 工作流定义安全升级至下一单调版本（vN -> vN+1）。强制核验版本单调性、在途实例零破坏、register_workflow_template.py 门禁全绿、AgentArchitectureBoundaryAndHrGate.lean 全部 11 项架构护栏、物理只读独立 SoD 审查（显式支持 INSUFFICIENT_EVIDENCE 弃权），严禁绕过 HR 直写数据库。",
+  "description": "归属 HR Domain 的标准「更新 Workflow 的 Workflow」（v1.1 加固版）：用于将任意已有 PUBLISHED 工作流定义安全升级至下一单调版本（vN -> vN+1）。强制核验：1) 版本单调性与在途实例零破坏；2) 外层宿主运行器签发的不可伪造 host_runner_receipt（取代 Agent 自填 exit code / boolean）；3) AgentArchitectureBoundaryAndHrGate.lean v2.0 全部架构护栏；4) 元工作流自举升级双签铁律（升级本流程或任意 HR 治理元流程时，必须在已发布 base_version 下由独立 SoD 审查 + 18765 人工 Break-Glass 双签）；5) 发布后烟测失败时显式回滚至 base_version 并进入 rolled_back_to_base_version 终态。",
   "recommended_domain": "hr-agent-onboarding",
   "semantic_model_version": 3,
   "json_schema_dialect": "https://json-schema.org/draft/2020-12",
@@ -13,7 +13,10 @@
       "formal/WorkflowPlatformTotalityAndLifecycle.lean",
       "formal/UnifiedWorkflowChainModel.lean"
     ],
+    "formal_proof_version": "2.0",
     "forbid_direct_svc_workflow_db_write": true,
+    "host_receipt_enforcement": "svc-workflow / host runner must verify receipt_id against host runner ledger and assert runner_principal_id != submitter_principal_id",
+    "meta_workflow_bootstrap_rule": "When targets_meta_workflow=true, review must execute under published base_version AND include a 18765 human_break_glass_card_id dual-sign",
     "template_gate_cmd": "python3 tools/governance/register_workflow_template.py --template <path>",
     "human_cockpit_port": 18765,
     "human_cockpit_path": "/api/external-worker/escalate",
@@ -29,7 +32,8 @@
       "target_version",
       "template_repo_path",
       "git_commit_sha",
-      "upgrade_reason"
+      "upgrade_reason",
+      "targets_meta_workflow"
     ],
     "properties": {
       "target_definition_key": { "type": "string", "minLength": 3 },
@@ -38,19 +42,20 @@
       "template_repo_path": { "type": "string", "minLength": 3 },
       "git_commit_sha": { "type": "string", "minLength": 7 },
       "upgrade_reason": { "type": "string", "minLength": 4 },
+      "targets_meta_workflow": { "type": "boolean" },
       "breaking_change": { "type": "boolean" }
     }
   },
   "nodes": [
     {
       "node_key": "hr_intake_and_arch_gate",
-      "display_name": "1. HR 升级受理、版本单调性与架构门控预检",
+      "display_name": "1. HR 升级受理、版本单调性与宿主门控预检",
       "order_index": 0,
       "node_type": "TASK",
       "assignee_ref_type": "WORKFLOW_CREATOR",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "【HR 更新 Workflow 准入硬门控 · AgentArchitectureBoundaryAndHrGate.lean】对拟升级模板执行四项确定性预检：1) 校验 target_version > base_version（单调递增）且核查旧版本在途实例数（在途实例活跃时严禁归档旧版）；2) 运行 python3 tools/governance/register_workflow_template.py --template <template_repo_path> 确认 exit code = 0；3) 核验 6 项架构不变量：无自由对话/Forum 仅 oneWayAuditSink、同安全域子任务合并为动态 Skill 且单次挂载工具 <= 15、Default-FAIL 客观验收、Freshness Hash 绑定 head_commit_sha、3-Strike 断路器 + 负面知识账本 + 单段会话 <= 60 分钟、独立质检节点物理只读且支持 INSUFFICIENT_EVIDENCE 弃权；4) 打包结构化预检结果与 rollback_version 提交独立审查。",
+      "instructions": "【HR 更新 Workflow 准入硬门控 · AgentArchitectureBoundaryAndHrGate.lean v2.0】对拟升级模板执行四项确定性预检：1) 校验 target_version > base_version（单调递增）且核查旧版本在途实例数（在途实例活跃时严禁归档旧版）；2) 由外层宿主运行器执行 python3 tools/governance/register_workflow_template.py --template <template_repo_path> 并签发不可伪造 host_runner_receipt（含 receipt_id、verified_head_sha、runner_principal_id、gate_command_digest、gate_exit_code=0）；3) 核验 6 项架构不变量：无自由对话/Forum 仅 oneWayAuditSink、同域收敛为动态 Skill（合并后宿主工具 <= 15）或物理隔离独立角色（工具 <= 15）、并发 Sub-Agent <= 5、反微调 3-Strike（单会话总失败 <= 10）+ 负面知识账本 + 单段会话 <= 60 分钟、独立质检节点物理只读且支持 INSUFFICIENT_EVIDENCE 弃权；4) 打包结构化预检结果与 rollback_version 提交独立审查。",
       "primary_advance_transition_key": "submit_upgrade_proposal",
       "metadata": {
         "role_slot": "hr_upgrade_intake",
@@ -60,13 +65,13 @@
     },
     {
       "node_key": "independent_sod_review",
-      "display_name": "2. 零共享上下文独立 SoD 审查（支持弃权与 18765 升级）",
+      "display_name": "2. 零共享上下文独立 SoD 审查（支持弃权与元流程双签）",
       "order_index": 1,
       "node_type": "TASK",
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "以物理只读身份（严禁修改模板源码，满足 SoD）独立复核 diff、git_commit_sha 新鲜度哈希、register_workflow_template.py 客观回执与 architecture_gate 全部 12 个字段。若涉及破坏性变更（breaking_change=true）或角色拓扑调整，须通过 18765 驾驶舱发起 2 分钟人工确认。若证据不足或任一不变量存疑，显式以 reasonCode='INSUFFICIENT_EVIDENCE' 走 return_for_evidence_or_fix（RETURN）退回补证，不得强迫二选一；确认违规且无必要升级则走 reject_upgrade（TERMINATE）；全部合规走 approve_upgrade（ADVANCE）。",
+      "instructions": "以物理只读身份（严禁修改模板源码，满足主账号级 SoD）独立复核 diff、host_runner_receipt（核验 receipt_id、runner_principal_id != 提交者、verified_head_sha 与 git_commit_sha 一致）及 architecture_gate 字段。若 targets_meta_workflow=true（升级本流程或任一 HR 治理元流程），必须强制在已发布的 base_version 实例下完成审查并通过 18765 驾驶舱获取人工 Break-Glass 双签（填写 reviewed_under_base_version 与 human_break_glass_card_id），严禁元流程自我放行；若 breaking_change=true 或涉及拓扑变更，同样走 18765 人工确认。证据不足时显式以 reasonCode='INSUFFICIENT_EVIDENCE' 走 return_for_evidence_or_fix（RETURN）；确认违规走 reject_upgrade（TERMINATE）；全部合规走 approve_upgrade（ADVANCE）。",
       "primary_advance_transition_key": "approve_upgrade",
       "metadata": {
         "role_slot": "independent_upgrade_auditor",
@@ -78,13 +83,13 @@
     },
     {
       "node_key": "publish_and_smoke_verify",
-      "display_name": "3. 受控发布新版本与客观回读首测（Default-FAIL）",
+      "display_name": "3. 受控发布新版本、宿主客观回读与显式回滚保护",
       "order_index": 2,
       "node_type": "TASK",
       "assignee_ref_type": "WORKFLOW_CREATOR",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "严禁直接写入 PostgreSQL。通过 svc-workflow 正规定义发布接口将目标模板发布为新版本（保留旧版本供在途实例继续完结），随后按 Default-FAIL 契约执行宿主确定性回读验真：确认 published_definition_version_id 状态为 PUBLISHED、head_commit_sha 与审查通过版本一致、Schema 校验接口返回 200，并登记回滚版本号后完结。",
+      "instructions": "严禁直接写入 PostgreSQL。通过 svc-workflow 正规定义发布接口发布新版本（保留旧版本供在途实例继续完结），随后由外层宿主运行器按 Default-FAIL 契约执行确定性回读验真并签发 host_runner_receipt：确认 published_definition_version_id 状态为 PUBLISHED、verified_head_sha 与审查通过版本一致、Schema 校验接口返回 200。若发布后烟测失败且已影响默认激活指针，立即执行受控回滚至 base_version 并附带回滚验证回执走 rollback_to_base_version（TERMINATE -> rolled_back_to_base_version）；若未触发发布仅需返工排查，走 publish_failed_return_to_intake（RETURN）。",
       "primary_advance_transition_key": "complete_upgrade",
       "metadata": {
         "role_slot": "hr_publisher",
@@ -94,7 +99,7 @@
     },
     {
       "node_key": "upgraded_and_verified",
-      "display_name": "4. 工作流新版本已发布并完成客观回读验真",
+      "display_name": "4. 工作流新版本已发布并完成宿主客观回读验真",
       "order_index": 3,
       "node_type": "TERMINAL",
       "assignee_ref_type": null,
@@ -115,12 +120,24 @@
       "instructions": null,
       "primary_advance_transition_key": null,
       "metadata": { "outcome": "rejected_no_change" }
+    },
+    {
+      "node_key": "rolled_back_to_base_version",
+      "display_name": "6. 烟测异常已受控回滚至 base_version（线上恢复基线）",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "rolled_back_to_base_version" }
     }
   ],
   "transitions": [
     {
       "transition_key": "submit_upgrade_proposal",
-      "display_name": "提交门禁全绿的工作流升级提案进入独立审查",
+      "display_name": "提交宿主门禁全绿的工作流升级提案进入独立审查",
       "source_node_key": "hr_intake_and_arch_gate",
       "target_node_key": "independent_sod_review",
       "transition_effect": "ADVANCE",
@@ -129,34 +146,47 @@
         "additionalProperties": false,
         "required": [
           "template_repo_path",
-          "head_commit_sha",
-          "gate_exit_code",
           "inflight_instance_count",
           "rollback_version",
+          "host_runner_receipt",
           "architecture_gate"
         ],
         "properties": {
           "template_repo_path": { "type": "string", "minLength": 3 },
-          "head_commit_sha": { "type": "string", "minLength": 7 },
-          "gate_exit_code": { "type": "integer", "const": 0 },
           "inflight_instance_count": { "type": "integer", "minimum": 0 },
           "rollback_version": { "type": "integer", "minimum": 1 },
+          "host_runner_receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "receipt_id",
+              "verified_head_sha",
+              "runner_principal_id",
+              "gate_command_digest",
+              "gate_exit_code"
+            ],
+            "properties": {
+              "receipt_id": { "type": "string", "minLength": 8 },
+              "verified_head_sha": { "type": "string", "minLength": 7 },
+              "runner_principal_id": { "type": "string", "minLength": 4 },
+              "gate_command_digest": { "type": "string", "minLength": 8 },
+              "gate_exit_code": { "type": "integer", "const": 0 }
+            }
+          },
           "architecture_gate": {
             "type": "object",
             "additionalProperties": false,
             "required": [
               "split_tier",
-              "physical_isolation_reason",
-              "mounted_tool_count",
               "handoff_channel",
               "forum_mode",
-              "default_fail_host_gate",
-              "freshness_hash_bound",
               "three_strike_breaker",
+              "max_session_failures",
               "negative_knowledge_ledger",
               "max_session_minutes",
               "auditor_read_only",
-              "auditor_allows_abstain"
+              "auditor_allows_abstain",
+              "auditor_distinct_principal"
             ],
             "properties": {
               "split_tier": {
@@ -167,18 +197,45 @@
                   "parallel_subagent_whitelist"
                 ]
               },
-              "physical_isolation_reason": { "type": "string", "minLength": 4 },
+              "host_agent_id": { "type": "string", "minLength": 3 },
+              "post_merge_total_tool_count": { "type": "integer", "minimum": 1, "maximum": 15 },
+              "physical_isolation_reason": { "type": "string", "minLength": 8 },
+              "anti_arbitrage_justification": { "type": "string", "minLength": 8 },
               "mounted_tool_count": { "type": "integer", "minimum": 1, "maximum": 15 },
+              "max_parallel_subagents": { "type": "integer", "minimum": 1, "maximum": 5 },
               "handoff_channel": { "type": "string", "const": "structured_artifact_gate" },
               "forum_mode": { "type": "string", "const": "one_way_audit_sink" },
-              "default_fail_host_gate": { "type": "boolean", "const": true },
-              "freshness_hash_bound": { "type": "boolean", "const": true },
               "three_strike_breaker": { "type": "boolean", "const": true },
+              "max_session_failures": { "type": "integer", "minimum": 1, "maximum": 10 },
               "negative_knowledge_ledger": { "type": "boolean", "const": true },
               "max_session_minutes": { "type": "integer", "minimum": 5, "maximum": 60 },
               "auditor_read_only": { "type": "boolean", "const": true },
-              "auditor_allows_abstain": { "type": "boolean", "const": true }
-            }
+              "auditor_allows_abstain": { "type": "boolean", "const": true },
+              "auditor_distinct_principal": { "type": "boolean", "const": true }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": { "split_tier": { "const": "merge_as_dynamic_skill" } },
+                  "required": ["split_tier"]
+                },
+                "then": {
+                  "required": ["host_agent_id", "post_merge_total_tool_count"]
+                },
+                "else": {
+                  "required": ["physical_isolation_reason", "mounted_tool_count"]
+                }
+              },
+              {
+                "if": {
+                  "properties": { "split_tier": { "const": "parallel_subagent_whitelist" } },
+                  "required": ["split_tier"]
+                },
+                "then": {
+                  "required": ["max_parallel_subagents"]
+                }
+              }
+            ]
           }
         }
       },
@@ -186,18 +243,35 @@
     },
     {
       "transition_key": "approve_upgrade",
-      "display_name": "独立 SoD 审查通过，放行发布新版本",
+      "display_name": "独立 SoD 审查通过，放行发布新版本（元流程须附双签）",
       "source_node_key": "independent_sod_review",
       "target_node_key": "publish_and_smoke_verify",
       "transition_effect": "ADVANCE",
       "submission_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["verified_commit_sha", "review_note"],
+        "required": [
+          "verified_receipt_id",
+          "verified_commit_sha",
+          "reviewed_under_base_version",
+          "targets_meta_workflow",
+          "review_note"
+        ],
         "properties": {
+          "verified_receipt_id": { "type": "string", "minLength": 8 },
           "verified_commit_sha": { "type": "string", "minLength": 7 },
-          "review_note": { "type": "string", "minLength": 2 },
-          "human_decision_card_id": { "type": "string" }
+          "reviewed_under_base_version": { "type": "integer", "minimum": 1 },
+          "targets_meta_workflow": { "type": "boolean" },
+          "human_break_glass_card_id": { "type": "string", "minLength": 4 },
+          "human_decision_card_id": { "type": "string", "minLength": 4 },
+          "review_note": { "type": "string", "minLength": 2 }
+        },
+        "if": {
+          "properties": { "targets_meta_workflow": { "const": true } },
+          "required": ["targets_meta_workflow"]
+        },
+        "then": {
+          "required": ["human_break_glass_card_id"]
         }
       },
       "metadata": {}
@@ -219,7 +293,9 @@
             "enum": [
               "INSUFFICIENT_EVIDENCE",
               "STALE_FRESHNESS_HASH",
+              "INVALID_HOST_RUNNER_RECEIPT",
               "ARCHITECTURE_GATE_VIOLATION",
+              "META_WORKFLOW_DUAL_SIGN_MISSING",
               "INFLIGHT_COMPATIBILITY_RISK"
             ]
           },
@@ -251,7 +327,7 @@
     },
     {
       "transition_key": "complete_upgrade",
-      "display_name": "新版本已受控发布并通过宿主客观回读验真",
+      "display_name": "新版本已受控发布并通过宿主运行器客观回读验真",
       "source_node_key": "publish_and_smoke_verify",
       "target_node_key": "upgraded_and_verified",
       "transition_effect": "ADVANCE",
@@ -262,22 +338,76 @@
           "published_definition_id",
           "published_definition_version_id",
           "published_version_number",
-          "verified_commit_sha",
-          "runner_verified"
+          "host_runner_receipt"
         ],
         "properties": {
           "published_definition_id": { "type": "string", "minLength": 4 },
           "published_definition_version_id": { "type": "string", "minLength": 4 },
           "published_version_number": { "type": "integer", "minimum": 2 },
-          "verified_commit_sha": { "type": "string", "minLength": 7 },
-          "runner_verified": { "type": "boolean", "const": true }
+          "host_runner_receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "receipt_id",
+              "verified_head_sha",
+              "runner_principal_id",
+              "gate_command_digest",
+              "gate_exit_code"
+            ],
+            "properties": {
+              "receipt_id": { "type": "string", "minLength": 8 },
+              "verified_head_sha": { "type": "string", "minLength": 7 },
+              "runner_principal_id": { "type": "string", "minLength": 4 },
+              "gate_command_digest": { "type": "string", "minLength": 8 },
+              "gate_exit_code": { "type": "integer", "const": 0 }
+            }
+          }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "rollback_to_base_version",
+      "display_name": "发布后客观烟测异常，执行受控回滚至 base_version 并终止",
+      "source_node_key": "publish_and_smoke_verify",
+      "target_node_key": "rolled_back_to_base_version",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rolled_back_to_version",
+          "rollback_reason",
+          "host_runner_receipt"
+        ],
+        "properties": {
+          "rolled_back_to_version": { "type": "integer", "minimum": 1 },
+          "rollback_reason": { "type": "string", "minLength": 4 },
+          "host_runner_receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "receipt_id",
+              "verified_head_sha",
+              "runner_principal_id",
+              "gate_command_digest",
+              "gate_exit_code"
+            ],
+            "properties": {
+              "receipt_id": { "type": "string", "minLength": 8 },
+              "verified_head_sha": { "type": "string", "minLength": 7 },
+              "runner_principal_id": { "type": "string", "minLength": 4 },
+              "gate_command_digest": { "type": "string", "minLength": 8 },
+              "gate_exit_code": { "type": "integer", "const": 0 }
+            }
+          }
         }
       },
       "metadata": {}
     },
     {
       "transition_key": "publish_failed_return_to_intake",
-      "display_name": "发布或客观回读验真失败退回 HR 排查",
+      "display_name": "发布前校验或前置条件失败退回 HR 排查",
       "source_node_key": "publish_and_smoke_verify",
       "target_node_key": "hr_intake_and_arch_gate",
       "transition_effect": "RETURN",
@@ -287,7 +417,14 @@
         "required": ["reason", "failure_detail"],
         "properties": {
           "rootCauseNodeVisitId": { "type": "string" },
-          "reasonCode": { "type": "string" },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "PRE_PUBLISH_CHECK_FAILED",
+              "STALE_FRESHNESS_HASH",
+              "INVALID_HOST_RUNNER_RECEIPT"
+            ]
+          },
           "reason": { "type": "string", "minLength": 1 },
           "relatedSubmissionIds": {
             "type": "array",
