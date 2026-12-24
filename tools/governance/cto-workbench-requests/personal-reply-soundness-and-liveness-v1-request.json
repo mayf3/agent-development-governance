@@ -1,0 +1,26 @@
+{
+  "request_id": "cto-wb-req-personal-reply-soundness-and-liveness-v1-20261224",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "formal/ReplySoundnessAndLiveness.lean",
+  "workbench_name": "personal-reply-soundness-and-liveness",
+  "display_name": "任务卡回执可靠性与防静默死锁门禁（Module 24：Proof-Carrying Reply Gate + 工作流薄转发合流）",
+  "target_repo_path": "/Users/yanfenma/workspace/project/personal",
+  "repo_mode": "existing",
+  "core_problem": "2026-12-24 22:37 线上实测发现，手机任务卡发出的推进消息进入 router_task（access=read_only）后，助手在没有任何真实派发凭据（writeWitness=none）的情况下口头承诺「下一步轮到助理验证……你暂时不用做其他操作」，造成球权错判与静默死锁，同时复读过期版本号 v1.0.24 覆盖用户刚报告的真机现状。",
+  "formal_proof_ref": "formal/ReplySoundnessAndLiveness.lean (Module 24, 5 theorems, 0 unproven obligations)",
+  "required_subtasks": [
+    "立即止血（Proof-Carrying Reply Gate）：在 personal 网关 router_task 回复返回路径接入确定性结构化回执门禁（ball_owner / claims_future_action / write_witness_id / has_escalation / cited_fact_ts），凡 access=read_only 一律禁止无证未来承诺与 ball_owner=SYSTEM，遇到推进/报进展类意图（DIRECTIVE）自动降级为 ball_owner=USER 并附带可点击的「转交工作流派发」升级动作",
+    "事实单调新鲜度注入：在 router_task 构造上下文前注入实时只读状态快照（最新 APK 哈希/更新时间、最近 1 条任务账本事件时间戳与用户当轮声明），门禁拦截任何 cited_fact_ts < latest_verified_ts 的过期版本号复读",
+    "与 Module 23 薄壳化合流（终局收敛）：将任务卡「发送反馈」的推进类消息通过 ingressForward 统一接入 svc-workflow（card_triage_v1 或已绑定实例），只有拿到真实 workflow_instance_id / dispatch_intent_id 见证后，系统才允许合法接球（ball_owner=SYSTEM）并由工作流 SLA 兜底活性",
+    "真实运行验收与回归闭环：新增 2026-12-24 22:37 read_only 事故的端到端回归测试（覆盖：只读推进强制留球+挂升级按钮、过期版本号拦截、真实派发带 witnessId 合法接球、只读纯咨询放行），确保 personal 全量单测与治理仓 check_reply_soundness_gate.py 全绿"
+  ],
+  "mandatory_7_gates": [
+    "read_only 会话严禁输出任何无 write_witness_id 支撑的未来执行承诺或「你暂时不用做其他操作」式系统接球声明",
+    "read_only 会话收到推进/报进展指令（DIRECTIVE）时，必须强制保持 ball_owner=USER 且附带可执行升级入口（has_escalation=true）",
+    "任何事实断言的时间戳必须满足 cited_fact_ts >= latest_verified_ts，禁止拿陈旧历史版本号覆盖用户当轮声明或实时网关产物状态",
+    "仅在持有效 svc-workflow instance_id / dispatch_intent_id 见证时允许 ball_owner=SYSTEM，且与 Module 23 薄壳边界（严禁在 personal 本地写工作流编排）完全兼容",
+    "必须保留现有 HTTP 路径与手机端 tasks_screen.dart 向后兼容，不破坏已完成 188/188 测试的手机端交互",
+    "在独立 git worktree 开发与测试，严禁热改运行中服务目录或直写 svc-workflow 生产 DB",
+    "Module 24 Lean 4.19 编译 0 error / 0 sorry，治理仓 check_reply_soundness_gate.py 与 personal 全量单测全部 PASS，并完成 22:37 同款消息实测留证"
+  ]
+}
