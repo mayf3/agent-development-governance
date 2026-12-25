@@ -1,0 +1,25 @@
+{
+  "request_id": "cto-wb-req-svc-workflow-intake-sla-and-assistance-visibility-v1-20261225",
+  "assignee": "agt_cto-agent",
+  "spec_ref": "formal/IntakeSlaAndAssistanceVisibility.lean",
+  "workbench_name": "svc-workflow-intake-sla-and-assistance-visibility",
+  "display_name": "svc-workflow 引擎活性补全：intake SLA 定时器执行 + OWNER_PENDING 协助单可见性闭环（Module 25）",
+  "target_repo_path": "/Users/yanfenma/workspace/project/svc-workflow",
+  "repo_mode": "existing",
+  "core_problem": "2026-12-24 线上实锤两处引擎活性缺口（Module 23 工单 e233372a 在 4001 宕机窗口内实锤）：① CTO 工作台模板声明了 intake_sla_hours 与 intake_sla_escalate TERMINATE 转换，但引擎源码零实现（全仓 grep 零命中），intake 超时不会自动升人工决策卡；② OWNER_PENDING assistance case 会以 409 assistance_open 静默锁死当前 visit 的全部转换，且不投影任何决策卡（personal.sqlite workflow_decision_cards=0，18768 工作台无感知），实例 e233372a 因此从 2026-12-24 20:30 静默挂起至 2026-12-25 07:57。",
+  "formal_proof_ref": "formal/IntakeSlaAndAssistanceVisibility.lean (Module 25, 5 theorems, 0 sorry)",
+  "required_subtasks": [
+    "intake SLA 定时器执行：实现模板已声明的 intake_sla_hours / intake_sla_escalate——定时扫描未派发、未升级且超过 enteredAtMs + slaHours*3600000 的 intake visit，确定性触发 intake_sla_escalate TERMINATE 转换升人工决策卡；严格幂等（同一 visit 只触发一次），与 timer_reconciler 现有调度并存",
+    "OWNER_PENDING 协助单可见性闭环：为 workflow_assistance_cases 的非 resolved 状态实现 18768 决策卡投影（经既有 assistance-cases escalate-to-human 官方通道或等价内部投影），确保任何挂起 case 在 SLA 或固定可见时限内必然以 HUMAN_REQUIRED 卡出现在工作台；禁止新增任何静默 assistance_open 锁",
+    "回归测试与门禁全绿：覆盖 SLA 定时器触发/不早触发/不重复触发三态、可见性闭环（open/escalated 必有卡、resolved 无卡）、4001 瞬时故障遗留 case 的官方 resolve 重放，确保 cargo 测试全绿且治理仓 check_intake_sla_visibility_gate.py、check_cto_order_packet_gate.py 全部 PASS"
+  ],
+  "mandatory_7_gates": [
+    "intake_sla_escalate / intake_sla_hours 必须有引擎级确定性实现：超过 deadline 未派发未升级的 intake visit 恰好触发一次升人工，严禁重复触发或早于 deadline 触发",
+    "OWNER_PENDING 协助单可见性闭环：非 resolved 状态的协助单必须投影 18768 决策卡，严禁静默 assistance_open 锁；resolved 后卡随案关闭",
+    "保留既有 HTTP 路径与转换语义向后兼容，严禁破坏 cto_workbench_build_order_v2 既有实例（含 e233372a、fdf5130a）的推进语义",
+    "在独立 git worktree 开发与测试，严禁直接热改运行中服务目录或直写 svc-workflow 生产 DB",
+    "与 Module 23 薄壳边界一致：personal 侧零改动即可获得 SLA 与可见性能力，严禁把引擎逻辑下发 personal",
+    "Module 25 formal/IntakeSlaAndAssistanceVisibility.lean 保持 Lean 4.19 编译 0 error / 0 sorry",
+    "cargo 测试全绿，治理仓 check_intake_sla_visibility_gate.py 与 check_cto_order_packet_gate.py 全部 PASS"
+  ]
+}

@@ -98,6 +98,36 @@
         "svc-workflow/src/domain/workflow_instance/dependency_dag.rs"
       ],
       "verification_cmd": "cargo test dependency_dag"
+    },
+    {
+      "gap_id": "GAP-7",
+      "title": "Intake SLA Timer Enforcement (declared intake_sla_escalate/intake_sla_hours has zero engine implementation)",
+      "lean_anchor": "IntakeSlaAndAssistanceVisibility.lean Theorems 1-3 (sla_never_fires_early, sla_fires_targets_human, sla_no_refire)",
+      "target_repos": [
+        "svc-workflow"
+      ],
+      "status": "SPECIFIED",
+      "evidence": "Module 23 order e233372a parked at intake past its 2h SLA (created 2026-12-24T20:24Z, still intake at 2026-12-25T07:57Z); engine-wide grep for intake_sla_escalate/intake_sla_hours returns zero hits",
+      "implementation": [
+        "svc-workflow/src/application/workflow_instance/timer_reconciler.rs (intake branch)"
+      ],
+      "verification_cmd": "cargo test intake_sla"
+    },
+    {
+      "gap_id": "GAP-8",
+      "title": "OWNER_PENDING Assistance Case Visibility Loop (no silent assistance_open lock; cockpit card projection bound)",
+      "lean_anchor": "IntakeSlaAndAssistanceVisibility.lean Theorems 4-5 (open_or_escalated_has_card, cardless_is_resolved)",
+      "target_repos": [
+        "svc-workflow",
+        "personal"
+      ],
+      "status": "SPECIFIED",
+      "evidence": "Assistance case 9c313913 (ATTEMPTS_EXHAUSTED, opened 2026-12-24T20:30Z) silently gated instance e233372a with 409 assistance_open while personal.sqlite workflow_decision_cards stayed 0 — no cockpit card projected",
+      "implementation": [
+        "svc-workflow/src/store/postgres/workflow_instance_repository/assistance_transaction.rs (projection)",
+        "personal/personal_agent/assistance_decisions.py (ingest)"
+      ],
+      "verification_cmd": "cargo test assistance_visibility"
     }
   ]
 }
