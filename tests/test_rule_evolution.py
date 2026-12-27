@@ -155,6 +155,28 @@ class ComparisonTest(unittest.TestCase):
 
 
 class ModelTest(unittest.TestCase):
+    def test_current_jsonl_reader_against_frozen_lean_export(self):
+        # Independent of Git history or a Lean installation on shallow CI.
+        # Refresh both digests only from a reviewed replay of both snapshots.
+        here = CHECK["FIXTURE"]
+        self.assertEqual(sha((here/"Jsonl.lean").read_bytes()),
+                         "9890530df0076c2dfddf7a181df494ee5d1243c4d2ad1f5ac51c1064fccd485f")
+        replay = runpy.run_path(str(here/"replay.py"))
+        check = runpy.run_path(str(ROOT/replay["CHECKER"]))["check_jsonl_no_banner_corruption"]
+        rows = []
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name)/"events.jsonl"
+            for key, data, valid in replay["corpus"]():
+                path.write_bytes(data)
+                observed = check(path)
+                self.assertIs(observed["ok"], valid)
+                self.assertEqual(observed["status"], "PASS" if valid else ("FAIL" if data else "UNKNOWN"))
+                old = key == "-" or key[0] == key[-1] == "1"
+                rows.append(f"{key}\t{int(old)}\t{int(observed['ok'])}\n")
+        self.assertEqual(len(rows), 511)
+        self.assertEqual(sha("".join(rows).encode()),
+                         "220f9a6ff9fbe618f6433ebde26b22299be2895f412f3a890ce440b0fd7c0e6d")
+
     def test_committed_lean_projection(self):
         self.assertEqual(len(PROFILE["claims"]), 11)
         self.assertEqual(CHECK["check_table"](TABLE, PROFILE, API),
