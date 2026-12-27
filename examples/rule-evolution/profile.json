@@ -1,0 +1,51 @@
+{
+  "claims": {
+    "rule-evolution.all-denied-rejected": {
+      "proposition": "∀ (rows : List Row), (∀ r ∈ rows, r.new = false) → classify rows = .rejected",
+      "theorem": "PrimitiveCore.RuleEvolution.all_denied_rejected"
+    },
+    "rule-evolution.complete-policy-iff": {
+      "proposition": "∀ {S O : Type} (k : Scope S) (a : S → Bool) (observe : S → O), (∃ s, k.inside s ∧ k.mustPass s) → (∃ s, k.inside s ∧ k.mustBlock s) → ((∃ p : O → Bool, Complete k a (p ∘ observe)) ↔ ∀ x y, Required k a true x → Required k a false y → observe x ≠ observe y)",
+      "theorem": "PrimitiveCore.RuleEvolution.complete_policy_iff"
+    },
+    "rule-evolution.equivalent-iff": {
+      "proposition": "∀ (rows : List Row), classify rows = .equivalent ↔ Admissible (table rows) Row.old Row.new ∧ ∀ r ∈ rows, r.old = r.new",
+      "theorem": "PrimitiveCore.RuleEvolution.equivalent_iff"
+    },
+    "rule-evolution.fold-exact": {
+      "proposition": "∀ (rows : List Row), finish (rows.foldl advance emptySummary) = (classify rows, implementsAll rows)",
+      "theorem": "PrimitiveCore.RuleEvolution.fold_exact"
+    },
+    "rule-evolution.implements-all-iff": {
+      "proposition": "∀ (rows : List Row), implementsAll rows = true ↔ classify rows ≠ .rejected ∧ ∀ r ∈ rows, r.mustPass = true → r.new = true",
+      "theorem": "PrimitiveCore.RuleEvolution.complete_fields_iff"
+    },
+    "rule-evolution.packet-repairs": {
+      "proposition": "∀ (root version : Nat), AgentWorkflow.ReflexiveAutonomy.CoreSafetyValid AgentWorkflow.ReflexiveAutonomy.repairedCoreRule ∧ PrimitiveCore.RuleEvolution.Strict (packets root version) (AgentWorkflow.ReflexiveAutonomy.legacyBuggyRule.accepts root version) (AgentWorkflow.ReflexiveAutonomy.repairedCoreRule.accepts root version) ∧ PrimitiveCore.RuleEvolution.Strict (packets root version) (AgentWorkflow.ReflexiveAutonomy.unsafeEmptyAcceptRule.accepts root version) (AgentWorkflow.ReflexiveAutonomy.repairedCoreRule.accepts root version)",
+      "theorem": "AgentWorkflow.RuleEvolution.repair_both_directions"
+    },
+    "rule-evolution.rejected-iff": {
+      "proposition": "∀ (rows : List Row), classify rows = .rejected ↔ ¬ Admissible (table rows) Row.old Row.new",
+      "theorem": "PrimitiveCore.RuleEvolution.rejected_iff"
+    },
+    "rule-evolution.strict-iff": {
+      "proposition": "∀ (rows : List Row), classify rows = .strict ↔ (∀ r ∈ rows, r.mustPass = true → ¬ r.mustBlock = true) ∧ (∃ r ∈ rows, r.mustBlock = true) ∧ (∃ r ∈ rows, r.mustPass = true ∧ r.new = true) ∧ (∀ r ∈ rows, r.mustBlock = true → r.new = false) ∧ (∀ r ∈ rows, r.mustPass = true → r.old = true → r.new = true) ∧ (∀ r ∈ rows, ¬ r.mustPass = true → ¬ r.mustBlock = true → r.old = r.new) ∧ (∃ r ∈ rows, (r.mustPass = true ∧ r.old = false ∧ r.new = true) ∨ (r.mustBlock = true ∧ r.old = true ∧ r.new = false))",
+      "theorem": "PrimitiveCore.RuleEvolution.strict_fields_iff"
+    },
+    "rule-evolution.strict-trans": {
+      "proposition": "∀ {S : Type} (k : Scope S) (a b c : S → Bool), Strict k a b → Admissible k b c → Strict k a c",
+      "theorem": "PrimitiveCore.RuleEvolution.strict_trans"
+    },
+    "rule-evolution.transfer-complete": {
+      "proposition": "∀ {S : Type} (k : Scope S) (a b : S → Bool) (rows : List Row) (encode : S → Row), Aligned k a b rows encode → implementsAll rows = true → Complete k a b",
+      "theorem": "PrimitiveCore.RuleEvolution.transfer_complete"
+    },
+    "rule-evolution.transfer-strict": {
+      "proposition": "∀ {S : Type} (k : Scope S) (a b : S → Bool) (rows : List Row) (encode : S → Row), Aligned k a b rows encode → classify rows = .strict → Strict k a b",
+      "theorem": "PrimitiveCore.RuleEvolution.transfer_strict"
+    }
+  },
+  "model_revision": "a4aaf7d5c24ba922e2d2a54d77c14f620111ba50",
+  "spec_revision": "91a436862967b858b3a822ea321aa420ef0b3284",
+  "table_sha256": "dc6afa8718fa1f532c01d125ca5db4d4b5fdc77edc1d8bcb776c664d5455c210"
+}
