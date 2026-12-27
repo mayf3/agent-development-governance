@@ -528,3 +528,88 @@ For a finite comparison, state the finite domain and corpus even when every
 case in that domain was explored. For an infinite-run certificate record the
 quantification, execution witness and environmental assumptions. The aggregate
 validates conformance evidence and cannot authorize rollout.
+
+## 15. Comparing revisions of a decision rule
+
+Use this optional method inside the existing change and review records when
+claiming a rule got better. The existing authority decides what counts as a
+success, a forbidden effect, an acceptable cost and an operational exit.
+
+1. Before observing the proposed outcomes, freeze the authority revision,
+   baseline, candidate, observation adapter, input universe, independent
+   labels, ordered effects and budgets. Keep previously found counterexamples.
+   Include boundary inputs, a working positive and a prohibited control.
+   Record why the adapter distinguishes cases needing opposite decisions.
+   An observation collision calls for a richer observation or abstention.
+2. Run both on identical inputs in isolation. Choose the same entry point for
+   a revision comparison. Record alternative strategies explicitly. Include
+   context, schedule and seed in each input digest. Record attempts, ordered
+   effects and readback even on errors. Missing decisions are unknown. A
+   decision to withhold admission on missing evidence can itself be observed.
+3. Apply the comparison below. Investigate any failure, unserved positive,
+   changed effect or budget regression. Keep the failing input as a regression
+   case. For liveness include wait, interruption, retry and takeover steps,
+   terminal outcomes and acknowledged transfer. Supply progress assumptions,
+   rank and a bound or a counterexample. A safe stop need not fulfill the task.
+4. Re-run the old and new versions when changing cases, authority, observation
+   semantics, or cost units. Preserve both reports and explain the change of
+   contract separately. Never chain an improvement through a changed scope.
+   If the evaluator changes, use a separately pinned model and reviewer,
+   check the old counterexamples and try a deliberate evaluator mutation.
+   Changing a candidate and its own reference in lockstep gives no independent
+   evidence. Follow the existing review and adoption path before operational use.
+
+### Fixed decision criterion
+
+Inside the frozen scope let P, N, U partition inputs into pass, block and
+preserve. Write A and B for the sets allowed by baseline and candidate.
+Require N nonempty, B meeting P, B disjoint from N, A ∩ P ⊆ B and
+A ∩ U = B ∩ U. A violation is `rejected`. Otherwise the decision result is
+`strict` if (B ∖ A) ∩ P or (A ∖ B) ∩ N is nonempty, and `equivalent` otherwise.
+This order preserves repaired cases through later admissible steps under the
+same contract. Denying everything fails. One gain cannot offset a regression.
+
+`decision_obligations_met` additionally requires P ⊆ B. `contract_met` also
+requires the declared candidate effects in order with multiplicity, unchanged
+preserve effects and all specified cost caps. Without a cap a measured delta
+is descriptive. Unmeasured costs have no efficiency verdict. An improvement
+only in effects stays separate from decision improvement. An existing failure
+can survive a strict improvement. Report `unserved` in both cases.
+
+### Portable comparison
+
+The JSON files use UTF-8 and unique keys. Their SHA-256 digests cover exact
+bytes. Get expected digests through a trusted review or capture channel.
+
+- Plan `rule-comparison/v1` uses `schema`, `subject`, `authority` (reference to
+  the frozen criterion), `baseline`, `candidate`, `adapter` (three full Git
+  revisions), `cost_unit` (identifier or null) and nonempty `cases`. Each case
+  has `id`, unique `input_sha256`, `obligation` (`pass`, `block` or `preserve`),
+  `effects` (ordered identifiers) and `max_cost` (nonnegative integer or null).
+  When varying entry points add `variants` with `baseline` and `candidate` IDs.
+- Each `rule-observation/v1` has `schema`, `side` (`baseline` or `candidate`),
+  `plan_sha256`, `revision`, `adapter`, optional matching `variant` if declared
+  and `cases` with `id`, `input_sha256`, Boolean `allow`, `effects` and `cost`
+  (nonnegative integer in the named unit, null when unmeasured). Use stable
+  identifiers composed of ASCII letters, digits and `_ . : / -`.
+- Require exact coverage. A deterministic replay of the same revision and
+  entry must agree on decisions and effects. Different variants compare
+  strategies. They cannot establish that a new revision shipped.
+
+```sh
+python3 .agents/tools/compare_rule_evolution.py --require-strict \
+  --plan plan.json --plan-sha256 "$PLAN_SHA256" \
+  --baseline baseline.json --baseline-sha256 "$BASELINE_SHA256" \
+  --candidate candidate.json --candidate-sha256 "$CANDIDATE_SHA256"
+```
+
+Exit 0 requires the finite contract and, with `--require-strict`, a strict
+decision gain. Use `--require-revision-gain` to further require distinct commits
+at the same declared entry. Entry IDs are external assumptions. Exit 1 records
+unmet requirements. Exit 2 indicates missing
+or invalid evidence or usage. Preserve product acceptance separately.
+The comparator checks structure and bindings. It cannot authenticate labels,
+prove the runs took place, infer unrecorded effects or extrapolate beyond
+these inputs. Transfer to a larger domain needs proof that the mapping
+preserves labels and decisions, covers that domain and introduces no
+fictitious witnesses. Replay and independent readback support that review.

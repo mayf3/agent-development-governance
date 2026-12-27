@@ -29,6 +29,7 @@ DISTRIBUTED_PATHS = (
     ".agents/tools/validate_verification_evidence.py",
     ".agents/tools/validate_governance_route.py",
     ".agents/tools/validate_conformance_record.py",
+    ".agents/tools/compare_rule_evolution.py",
     ".agents/schemas/distribution-manifest.schema.json",
     ".agents/schemas/spec-frontmatter.schema.json",
     ".agents/schemas/governance-lock.schema.json",

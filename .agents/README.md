@@ -1,7 +1,7 @@
 # Development Grammar V1
 
 ```text
-GRAMMAR_VERSION = 2.0.0-rc.11
+GRAMMAR_VERSION = 2.0.0-rc.12
 GOVERNING_AUTHORITY = AGENT_DEVELOPMENT_GOVERNANCE_V1
 STATUS = accepted
 ENFORCEMENT_LEVEL = manual_policy_plus_deterministic_integrity
@@ -317,6 +317,8 @@ the rules above remain usable without opening it.
 
 
 ## Model-code conformance and assumption probes
+
+For a rule improvement claim, use the optional [fixed comparison](protocol/MODEL_CODE_CONFORMANCE_V1.md#15-comparing-revisions-of-a-decision-rule) to distinguish gains, inherited failures, effects and acceptance.
 
 For critical stateful behavior, apply the supplemental [Model-Code Conformance V1](protocol/MODEL_CODE_CONFORMANCE_V1.md) guidance within existing authority and assurance rules. Establish a concrete-to-abstract relation, initial-state correspondence, step simulation and observation mapping; state I/O/runtime boundaries. For async/concurrent systems, use structured traces with exact model/code revisions and causal IDs. Combine trace replay with reproducible stateful property tests and runtime invariants when risk warrants it; finite traces/tests are not full refinement proofs.
 

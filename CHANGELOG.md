@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2.0.0-rc.12
+
+- Add an optional frozen comparison of governance rules, a model conformance example and a bounded progress proof.
+- Check complete JSONL observations and distinguish unavailable evidence from passing observations. Missing or empty inputs may now withhold preflight. Review the selected checks before adoption.
+
 ## Unreleased — 2.0.0-rc.11
 
 - Add consolidation examples to the repository quality guide. Separate

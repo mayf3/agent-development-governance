@@ -112,6 +112,10 @@ OPERATION_ALLOWED = YES | NO | NOT_APPLICABLE
 NEXT_ACTION = CONTINUE | STOP | RE_PREFLIGHT | OWNER_DECISION
 ```
 
+For a claimed rule improvement, challenge the frozen criterion and observation
+mapping. Reproduce one loss that the [comparison](../../../protocol/MODEL_CODE_CONFORMANCE_V1.md#15-comparing-revisions-of-a-decision-rule)
+should catch, then check the remaining positive obligations and effects.
+
 Review is not acceptance.
 
 Final accepted-Head recheck binds `FINAL_ACCEPTED_HEAD`, `ACCEPTANCE_ACTOR`, `ACCEPTED_AT`, `SEMANTIC_DELTA_AFTER_REVIEW`, and `FINAL_HEAD_RECHECK`. Any normative semantic delta requires a new independent review.

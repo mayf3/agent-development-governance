@@ -162,3 +162,12 @@ authoritative Specs or manually maintained source files.
 | Requested gate | Required kernel claims, axiom audit, admitted claims, remaining implementation and business evidence |
 
 For the aggregate pilot add the independently expected model, implementation, mapping, verifier and Spec coordinates, the two trusted receipt digests, and each required positive claim ID. Record the effective scoped verdict and the original product acceptance separately.
+
+### When claiming a rule improved
+
+Link the authority and frozen case plan, the two run digests and the
+[comparison](../protocol/MODEL_CODE_CONFORMANCE_V1.md#15-comparing-revisions-of-a-decision-rule).
+Record the comparison type, gains, unserved cases, ordered effects, measured
+cost and bounds. Include the retained counterexample, observation collisions,
+coverage argument and residual product check. Describe any changed criterion
+and the two re-runs under it.
