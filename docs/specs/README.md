@@ -99,3 +99,16 @@ activated the source rule at `14c4159fc6e9d75e5301ca3d91649ede0dd2619f`.
 The [repository quality guide](../../.agents/protocol/REPOSITORY_QUALITY_V1.md)
 covers private and public handoffs. Product data use stays under its
 own authority. Distribution and exact local adoption are separate steps.
+
+## Historical predecessor verification
+
+| Spec ID | Status | Kind | Implementation authority | Purpose |
+|---|---|---|---|---|
+| [`AGENT_HISTORICAL_PREDECESSOR_V1`](AGENT_HISTORICAL_PREDECESSOR_V1.md) | accepted | implementation | contracts | Check one historical whole-Spec transition against the original Git files |
+
+The Owner-delegated maintainer accepted the independently reviewed proposal
+`9ecb7f2c4d018bd0559553f254ea2536f2979e8b` against
+`83844d16a6250351b0f15bb68a8c82f5402b0453` on 2026-12-29.
+Only the index layout changed before acceptance. Activation requires final
+delta review and main integration through PR #44. Acceptance covers the
+source rule only. Distribution and consumer adoption remain separate.
