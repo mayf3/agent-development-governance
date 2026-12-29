@@ -39,6 +39,22 @@ LATER = PROPOSED.replace(b"status: proposed", b"status: superseded")
 
 
 class StateTable(unittest.TestCase):
+    def test_argument_errors_never_echo_private_values(self):
+        for value, extra, status in [("/dummy/not-a-number", [], 2),
+                                     ("1", ["/dummy/extra-argument"], 2),
+                                     ("1", ["--help"], 0)]:
+            argv = ["/dummy/checker", "--target", "/dummy/target", "--source", "/dummy/review",
+                    "--pr", value, "--base", "A", "--candidate", "B", *extra]
+            out, err = io.StringIO(), io.StringIO()
+            with patch.object(sys, "argv", argv), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit) as stopped:
+                    hp.main()
+            self.assertEqual(stopped.exception.code, status)
+            self.assertNotIn("/dummy/", out.getvalue() + err.getvalue())
+            self.assertEqual(err.getvalue(), "BAD_ARGUMENTS\n" if status else "")
+            if not status:
+                self.assertIn("--candidate", out.getvalue())
+
     def test_all_256_pairs(self):
         files = {hp.SCHEMA: (ROOT / hp.SCHEMA).read_bytes()}
         options = [None, hp.A, hp.R, "changed"], [None, PROPOSED, ACCEPTED, LATER]

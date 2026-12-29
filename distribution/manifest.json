@@ -81,8 +81,8 @@
     },
     {
       "path": ".agents/tools/check_core_predecessor.py",
-      "sha256": "d6fadabf864e050c87179487b2f16207ec656cd74bd5fd27d6978a8d7d5356ac",
-      "size": 11619
+      "sha256": "d46de820ee8ad170623d010ddb18e6803936c1ff41f9ad4752016b8d006873b2",
+      "size": 11753
     },
     {
       "path": ".agents/tools/validate_verification_evidence.py",

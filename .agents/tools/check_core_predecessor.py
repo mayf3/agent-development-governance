@@ -243,8 +243,13 @@ def check(args, report):
     report.update(status="STRUCTURE_ONLY", transition=state)
 
 
+class Arguments(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "BAD_ARGUMENTS\n")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = Arguments(prog="check_core_predecessor.py", description=__doc__)
     for name in ("target", "source"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--pr", required=True, type=int)
