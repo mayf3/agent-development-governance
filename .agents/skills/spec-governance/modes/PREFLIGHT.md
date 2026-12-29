@@ -4,6 +4,29 @@
 
 Select the shortest authorized route by classifying Product Authority, execution complexity, failure consequence, and readiness independently.
 
+## Repository boundary before work or Spec authoring
+
+If the repository has adopted a boundary or proposes one, read
+`.agents/local/repository-boundary.json` before starting.
+Apply the [boundary protocol](../../../protocol/REPOSITORY_BOUNDARY_V1.md)
+to the proposed behavior, dependencies and affected Specs. Run
+`python3 -ISB .agents/tools/check_repository_boundary.py . --require-boundary` from the repo root.
+Record exactly one result and its basis before drafting or implementing:
+
+```text
+BOUNDARY_CHECK = PASS | REJECT_OUT_OF_SCOPE | REJECT_LAYER_VIOLATION | BLOCKED
+```
+
+Reject a dependency on an equal or higher layer or a failed kernel
+unfamiliar-team substitution test as `REJECT_LAYER_VIOLATION`. Reject work
+outside `owns` or in `non_goals` as `REJECT_OUT_OF_SCOPE`. On rejection,
+record `BOUNDARY_VIOLATION`, stop and identify the owning layer and reason.
+PASS requires both semantic checks and a clean scan. An unexplained hit
+is a blocking `BOUNDARY_VIOLATION`. Record BLOCKED for a failed scan or
+a missing or invalid required declaration. Permit the minimal repair and
+recheck. Repositories without a declared or adopted boundary retain their
+existing route.
+
 ## Procedure
 
 Resume an existing valid record for the same authorized request; do not recreate a full census merely because the session or packet name changed. Read only active relevant authorities and the evidence needed for the next action. A current summary is an index, not authorization. For expanding delivery, use the grammar's Bounded delivery loop and the existing Brief's conditional delivery fields.

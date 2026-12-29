@@ -2,12 +2,12 @@
   "$schema": "urn:mayf3:agent-development-governance:distribution-manifest:v0",
   "schema_version": 1,
   "distribution": "development-governance-v0",
-  "version": "2.0.0-rc.13",
+  "version": "2.0.0-rc.14",
   "files": [
     {
       "path": ".agents/README.md",
-      "sha256": "fc5253994d61511d87dc7a5466f89560333c46bed1238ebb2e5eb778a1b2fa6e",
-      "size": 32027
+      "sha256": "4101e5cfa7f59d192794c164f046a0d67b29190dc502ce61cc1baec60ce429d6",
+      "size": 32242
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V0.md",
@@ -30,6 +30,11 @@
       "size": 15282
     },
     {
+      "path": ".agents/protocol/REPOSITORY_BOUNDARY_V1.md",
+      "sha256": "40b94c733fb0609ac6ee1731e78cbc329a2329c9860501fa2d75bb1e3f525c16",
+      "size": 5525
+    },
+    {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
       "sha256": "0c20e14c253d939920cbeb358480680d67d4ab8e9fe6b4d1c28e64aed8dc6de6",
       "size": 15246
@@ -41,8 +46,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/PREFLIGHT.md",
-      "sha256": "27b6dc86a750967c5aa6a493949a5191c4585c43031dcf2a585cebe09e3c1a93",
-      "size": 6867
+      "sha256": "048187bd727c2bb30544c9b0dcbf89a0313c9caf0075397fd1a0503342ca5eec",
+      "size": 8044
     },
     {
       "path": ".agents/skills/spec-governance/modes/AUTHOR.md",
@@ -51,8 +56,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/REVIEW.md",
-      "sha256": "86ba051fddad1e95be6f1e284e53030c4d8a178474c4ad22ec7a964648e4c191",
-      "size": 7433
+      "sha256": "3aa0f58d1e6590db6c5e150abc84c0b57a28a65542a30d413bd91e36dc236311",
+      "size": 8610
     },
     {
       "path": ".agents/skills/spec-governance/modes/COMPLIANCE.md",
@@ -73,6 +78,11 @@
       "path": ".agents/tools/review_transfer.py",
       "sha256": "4648e21a4fa16513b7126432124a9291e7d8791a96af94034e5c5c38d67d0868",
       "size": 5728
+    },
+    {
+      "path": ".agents/tools/check_repository_boundary.py",
+      "sha256": "0a109781d4bf1ff29d80345a520ad13200b04da72b927f557c104b0af5a27ca8",
+      "size": 10434
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",
@@ -108,6 +118,11 @@
       "path": ".agents/schemas/distribution-manifest.schema.json",
       "sha256": "9255c0772bf552b6118b664cd3e7a399b5ccbe6f7bedb711a9049f9716072041",
       "size": 1113
+    },
+    {
+      "path": ".agents/schemas/repository-boundary.schema.json",
+      "sha256": "bc6ac137e50a669d4adfa1d93b45798cb72a0a8720d686e4112b374f0ebdafa8",
+      "size": 2264
     },
     {
       "path": ".agents/schemas/spec-frontmatter.schema.json",

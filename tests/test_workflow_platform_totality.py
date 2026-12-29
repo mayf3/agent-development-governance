@@ -33,10 +33,36 @@ class TestWorkflowPlatformTotality(unittest.TestCase):
             self.assertFalse(report["ok"], f"simulator failed to catch regression when {flag}=False")
             self.assertGreaterEqual(report["failed_count"], 1)
 
-    def test_master_cross_repo_invariants_all_pass(self):
+    def test_public_inventory_uses_the_exact_files(self):
+        self.assertEqual(len(master.EXPECTED[master.PUBLIC]), 11)
+        self.assertEqual(len(master.EXPECTED[master.LOCAL]), 14)
+        self.assertEqual(master.CORE, "aa0301bc380495c68b3c86296868ab4339ef018c")
+        self.assertEqual(master.SVC, "8ea624a9d1f12904a3350328f43fbe937b7002b8")
+        self.assertEqual([s.path for s in master.SVC_SOURCES], [
+            "src/store/postgres/outbox.rs",
+            "src/store/postgres/responsibility_worker.rs",
+            "src/store/postgres/workflow_instance_repository/execution_escalation.rs",
+        ])
+
+    def test_local_checks_fail_closed_without_external_evidence(self):
         report = master.run_master_verification()
-        self.assertTrue(report["ok"], report)
-        self.assertEqual(report["passed"], report["total"])
+        self.assertEqual(report["scope"], master.LOCAL)
+        self.assertFalse(report["ok"])
+        self.assertFalse(report["behavior_verified"])
+        self.assertEqual((report["passed"], report["total"]), (5, 14))
+        self.assertEqual(sum(c["status"] == "UNKNOWN" for c in report["checks"]), 9)
+        self.assertTrue(master.complete(master.LOCAL, report["checks"]))
+        public = [c for c in report["checks"] if c["name"] in master.EXPECTED[master.PUBLIC]]
+        self.assertTrue(master.complete(master.PUBLIC, public))
+        self.assertFalse(master.report(master.PUBLIC, master.revision(master.ROOT), public)["ok"])
+        self.assertFalse(master.complete(master.PUBLIC, public[:-1]))
+        self.assertFalse(master.complete(master.PUBLIC, public[:-1] + public[:1]))
+        self.assertFalse(master.complete(master.PUBLIC, public[:-1] + report["checks"][-1:]))
+        self.assertFalse(master.complete(master.PUBLIC, report["checks"]))
+
+    def test_wrong_governance_revision_cannot_pass(self):
+        checks = list(master.governance_checks(master.ROOT, "0" * 40))
+        self.assertEqual([c["status"] for c in checks], ["UNKNOWN"] * 5)
 
 
 if __name__ == "__main__":

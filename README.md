@@ -39,13 +39,15 @@ local commit or stale manifest needs investigation. Neither result evaluates
 the text or approves publication. For a before and after comparison, adoption
 limits, public release checks and recovery see the
 [repository quality guide](.agents/protocol/REPOSITORY_QUALITY_V1.md).
+For local ownership rules and the read-only merge check see
+[repository boundaries](.agents/protocol/REPOSITORY_BOUNDARY_V1.md).
 [Contributing](CONTRIBUTING.md) covers validation and feedback.
 [License](LICENSE) covers this repository.
 
 ## Current status
 
 ```text
-DISTRIBUTION_VERSION = 2.0.0-rc.13
+DISTRIBUTION_VERSION = 2.0.0-rc.14
 GOVERNANCE_V1_SPEC_STATUS = accepted
 GOVERNANCE_V1_ACTIVE_ON_MAIN = yes
 MODEL_CONVERGENCE_SPEC_STATUS = accepted
@@ -64,7 +66,7 @@ SPEC_TRANSITION_VALIDATOR = implemented
 HISTORICAL_PREDECESSOR_CHECK = opt-in only, requires separate Core adoption
 ROUTE_CONSISTENCY_VALIDATOR = implemented
 STABLE_RELEASE = v1.1.0
-WORKING_CANDIDATE = 2.0.0-rc.13
+WORKING_CANDIDATE = 2.0.0-rc.14
 WORKING_CANDIDATE_STABLE_PUBLICATION = NO
 ```
 
@@ -105,10 +107,13 @@ Complex work gets enough planning. Dangerous work gets stronger authorization, c
 ├── protocol/
 │   ├── SPEC_GOVERNANCE_V1.md
 │   ├── REPOSITORY_QUALITY_V1.md
+│   ├── REPOSITORY_BOUNDARY_V1.md
 │   ├── SPEC_GOVERNANCE_V0.md        # historical compatibility
 │   └── SPEC_FORMAT_V0.md
 ├── skills/spec-governance/
+├── schemas/repository-boundary.schema.json
 ├── schemas/governance-route.schema.json
+├── tools/check_repository_boundary.py
 ├── tools/{validate_governance_route.py,repository_layout.py,review_transfer.py}
 └── templates/
     ├── CHANGE_BRIEF_TEMPLATE.md
@@ -152,7 +157,7 @@ The distribution identifier remains stable for compatibility; exact source commi
 
 This candidate adds an optional [rule comparison](.agents/protocol/MODEL_CODE_CONFORMANCE_V1.md#15-comparing-revisions-of-a-decision-rule) with independently pinned evidence. The [executable example](examples/rule-evolution/README.md) checks the actual JSONL reader against a Lean model.
 
-The published stable release is `v1.1.0`. The working candidate is `2.0.0-rc.13`; it is not a stable publication or consumer adoption. This candidate retains proportional review, concrete stopping-gap diagnosis, scoped blockers, and one current delivery record. It also distributes the accepted `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` practice through the self-contained grammar and existing change/review/conformance records. The major prerelease communicates the existing tightened structured-route input contract, not a rewrite of accepted Product Authority; the model-guidance addition introduces no new route schema or validator. Unchanged legacy routes still work; movement records and load-bearing-gap records need the additional diagnosis fields when resumed with this version. Historical records are not migrated. Consumers still pin an exact reviewed commit and complete their own local acceptance. `v1.0.0`, `v1.0.1`, `v1.0.2`, and `v1.0.3` remain immutable. `v1.0.1` contains the transition-validator preparation-state fix, `v1.0.2` closed the v1.0.1 publication-record gap, `v1.0.3` extends the transition validator to raw multi-generation successor chains and legacy historical records, and `v1.1.0` distributes the accepted `AGENT_MODEL_CONVERGENCE_V1` development obligation into the vendored grammar. `AGENT_OPERATIONAL_LAYER_V1` remains accepted but is not implemented by this release.
+The published stable release is `v1.1.0`. The working candidate is `2.0.0-rc.14`; it is not a stable publication or consumer adoption. This candidate retains proportional review, concrete stopping-gap diagnosis, scoped blockers, and one current delivery record. It also distributes the accepted `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` practice through the self-contained grammar and existing change/review/conformance records. The major prerelease communicates the existing tightened structured-route input contract, not a rewrite of accepted Product Authority; the model-guidance addition introduces no new route schema or validator. Unchanged legacy routes still work; movement records and load-bearing-gap records need the additional diagnosis fields when resumed with this version. Historical records are not migrated. Consumers still pin an exact reviewed commit and complete their own local acceptance. `v1.0.0`, `v1.0.1`, `v1.0.2`, and `v1.0.3` remain immutable. `v1.0.1` contains the transition-validator preparation-state fix, `v1.0.2` closed the v1.0.1 publication-record gap, `v1.0.3` extends the transition validator to raw multi-generation successor chains and legacy historical records, and `v1.1.0` distributes the accepted `AGENT_MODEL_CONVERGENCE_V1` development obligation into the vendored grammar. `AGENT_OPERATIONAL_LAYER_V1` remains accepted but is not implemented by this release.
 
 ## Model-guided development
 
