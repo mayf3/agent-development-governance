@@ -95,6 +95,33 @@ class AgentEntrypoints(unittest.TestCase):
             self.assertIn(program + " .", text)
             self.assertIn(b"usage:", replay_consumers.python(self.target, program, "--help"))
 
+    def test_installed_repository_boundary_links_and_example(self):
+        protocol = self.target / ".agents/protocol/REPOSITORY_BOUNDARY_V1.md"
+        for name in (".agents/README.md",
+                     ".agents/skills/spec-governance/modes/PREFLIGHT.md",
+                     ".agents/skills/spec-governance/modes/REVIEW.md"):
+            links = re.findall(r"\]\(([^)]+REPOSITORY_BOUNDARY_V1.md)\)", self.installed(name))
+            self.assertEqual([(self.target / name).parent.joinpath(p).resolve() for p in links],
+                             [protocol.resolve()])
+        self.assertTrue((self.target / ".agents/schemas/repository-boundary.schema.json").is_file())
+        declaration = ".agents/local/repository-boundary.json"
+        self.assertFalse((self.target / declaration).exists())
+        example = re.search(r"```json\n(.*?)\n```", protocol.read_text(encoding="utf-8"), re.S)[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            base, candidate = Path(tmp) / "base", Path(tmp) / "candidate"
+            for tree in (base, candidate):
+                (tree / declaration).parent.mkdir(parents=True)
+                (tree / declaration).write_text(example, encoding="utf-8")
+                (tree / "src").mkdir()
+                (tree / "src/example").write_text("dispatch(config)", encoding="utf-8")
+            cmd = [sys.executable, "-ISB", self.target / ".agents/tools/check_repository_boundary.py",
+                   candidate, "--require-boundary", "--base", base]
+            self.assertIn(b"OK", subprocess.check_output(cmd, timeout=10))
+            (candidate / "src/example").write_text("EXAMPLE_TEAM_1", encoding="utf-8")
+            result = subprocess.run(cmd, capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"BOUNDARY_VIOLATION", result.stdout)
+
     def test_installed_branch_probe_tracks_reuse_and_reversion(self):
         index = self.installed(".agents/README.md")
         guide = self.installed(".agents/protocol/REPOSITORY_QUALITY_V1.md")

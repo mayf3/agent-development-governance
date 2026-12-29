@@ -1,7 +1,7 @@
 # Development Grammar V1
 
 ```text
-GRAMMAR_VERSION = 2.0.0-rc.13
+GRAMMAR_VERSION = 2.0.0-rc.14
 GOVERNING_AUTHORITY = AGENT_DEVELOPMENT_GOVERNANCE_V1
 STATUS = accepted
 ENFORCEMENT_LEVEL = manual_policy_plus_deterministic_integrity
@@ -200,6 +200,10 @@ including examples, commits, transferred history, generated files and review
 evidence. Use synthetic inputs. Withhold uncertain material, correct it and
 recheck before transfer. A clean tip cannot clear the history. Follow
 `AGENT_REPOSITORY_PRIVACY_V1` in the guide below.
+
+Where locally adopted, check [repository boundaries](protocol/REPOSITORY_BOUNDARY_V1.md)
+before starting work and during independent review. Each repository owns its
+declaration, rules and reviewed legacy entries.
 
 After local adoption, apply `AGENT_REPOSITORY_QUALITY_V1` to the affected
 surface. For changes to entrypoints, documents, ownership, structure or

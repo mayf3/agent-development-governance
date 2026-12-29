@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2.0.0-rc.14
+
+- Distribute the repository boundary protocol, declaration schema and
+  standard-library checker. Locally adopted rules gate preflight and review.
+  Compare the candidate with a trusted snapshot before merge. Consumers
+  own their policies and review exceptions individually.
+
 ## Unreleased — 2.0.0-rc.13
 
 - Add a separate, opt-in read-only check for the single reviewed historical

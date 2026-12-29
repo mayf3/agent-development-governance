@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mayf3:agent-development-governance:repository-boundary:v1",
+  "title": "Repository boundary v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "layer", "owns", "non_goals", "forbidden_patterns", "scan_paths", "legacy_ratchet"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "layer": {"type": "integer", "minimum": 0, "maximum": 3},
+    "owns": {"$ref": "#/$defs/strings"},
+    "non_goals": {"$ref": "#/$defs/strings"},
+    "forbidden_patterns": {
+      "$ref": "#/$defs/strings",
+      "description": "Python regular expressions, checked one source line at a time."
+    },
+    "scan_paths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/path"}
+    },
+    "ignore_dirs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/name"},
+      "description": "Optional single-segment directory or file names skipped during recursive scans."
+    },
+    "legacy_ratchet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "pattern", "line_sha256", "count"],
+        "properties": {
+          "path": {"$ref": "#/$defs/path", "not": {"pattern": "/$"}},
+          "pattern": {"$ref": "#/$defs/text"},
+          "line_sha256": {
+            "type": "string",
+            "minLength": 64, "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the complete UTF-8 source line without its line terminator."
+          },
+          "count": {"type": "integer", "minimum": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "strings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "name": {
+      "$ref": "#/$defs/text",
+      "pattern": "^(?!(?:\\.{1,2}|\\.[gG][iI][tT])$)(?=.*\\S)[^/\\\\:\\u0000-\\u001f]+$"
+    },
+    "path": {
+      "$ref": "#/$defs/text",
+      "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)(?:\\.{1,2}|\\.[gG][iI][tT])(?:/|$))[^\\\\:\\u0000-\\u001f]+$"
+    }
+  }
+}

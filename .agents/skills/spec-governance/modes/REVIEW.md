@@ -33,6 +33,27 @@ Follow the grammar's bounded delivery cycle. Review repairs and reachable regres
 - **Contracts/Acceptance:** relevant semantic paths; each Acceptance can produce Required Evidence and reject a concrete wrong implementation.
 - **Base impact:** unrelated Base movement gets bounded conflict/authority/behavior/Evidence checking; candidate/relevant authority/behavior/conflict changes invalidate affected review.
 
+### Repository boundary
+
+When the repository requires a boundary or either revision declares
+`.agents/local/repository-boundary.json`,
+read both revisions and follow the [boundary protocol](../../../protocol/REPOSITORY_BOUNDARY_V1.md).
+For an adopted boundary, run the trusted checker on the candidate with
+`--require-boundary --base` followed by the clean base checkout path.
+Check the independent `BOUNDARY_CHECK` result. On first adoption verify each
+exception against pre-change source. Reject newly allowed debt, weakened
+coverage, removed declarations and retained entries for resolved hits.
+
+Use blocking finding `BOUNDARY_VIOLATION` under the existing
+`REPOSITORY_INVARIANT_VIOLATION` class for an established boundary breach.
+Name the binding local rule, location, impact and owning repository or layer
+in the four required fields below. Block even on a clean scan if a kernel
+Spec names a particular workbench or encodes its process under an alias.
+Repeat the unfamiliar-team test on defaults, examples and acceptance criteria.
+A missing declaration, unreadable scan or disabled required gate is
+`REQUIRED_GATE_FAILURE`. Do not approve while
+either blocker is open.
+
 ### Repository quality when affected
 
 Check the newly exposed history, content, metadata and attachments for
