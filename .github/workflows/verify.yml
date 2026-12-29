@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - name: Check deterministic distribution manifest
         run: python3 tools/build_manifest.py --check
+      - name: Install parser dependencies for the historical predecessor tests
+        run: python3 -m pip install PyYAML==6.0.3 jsonschema==4.26.0
       - name: Run distribution tool tests
         run: python3 -m unittest discover -s tests -v
       - name: Compile Python entrypoints
