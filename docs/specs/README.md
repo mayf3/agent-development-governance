@@ -99,3 +99,10 @@ activated the source rule at `14c4159fc6e9d75e5301ca3d91649ede0dd2619f`.
 The [repository quality guide](../../.agents/protocol/REPOSITORY_QUALITY_V1.md)
 covers private and public handoffs. Product data use stays under its
 own authority. Distribution and exact local adoption are separate steps.
+
+## Historical predecessor verification
+
+[AGENT_HISTORICAL_PREDECESSOR_V1](AGENT_HISTORICAL_PREDECESSOR_V1.md) is a
+**proposed** implementation Spec with bounded contract authority upon acceptance.
+It covers one historical whole-Spec transition. This proposal changes no
+distribution, consumer authority or runtime.
