@@ -14,11 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Check deterministic distribution manifest
         run: python3 tools/build_manifest.py --check
+      - name: Verify 11 public source observations at the tested commit
+        run: python3 -ISB tools/governance/verify_all_platform_invariants.py --public --governance-head "$GITHUB_SHA"
       - name: Install parser dependencies for the historical predecessor tests
         run: python3 -m pip install PyYAML==6.0.3 jsonschema==4.26.0
       - name: Run distribution tool tests
