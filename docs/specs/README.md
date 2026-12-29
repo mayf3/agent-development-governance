@@ -102,7 +102,8 @@ own authority. Distribution and exact local adoption are separate steps.
 
 ## Historical predecessor verification
 
-[AGENT_HISTORICAL_PREDECESSOR_V1](AGENT_HISTORICAL_PREDECESSOR_V1.md) is a
-**proposed** implementation Spec with bounded contract authority upon acceptance.
-It covers one historical whole-Spec transition. This proposal changes no
-distribution, consumer authority or runtime.
+| Spec ID | Status | Kind | Implementation authority | Purpose |
+|---|---|---|---|---|
+| [`AGENT_HISTORICAL_PREDECESSOR_V1`](AGENT_HISTORICAL_PREDECESSOR_V1.md) | proposed | implementation | contracts | Check one historical whole-Spec transition against the original Git files |
+
+This proposal changes no distribution, consumer authority or runtime.
