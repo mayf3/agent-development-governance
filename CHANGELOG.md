@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2.0.0-rc.13
+
+- Add a separate, opt-in read-only check for the single reviewed historical
+  predecessor in AGENT_HISTORICAL_PREDECESSOR_V1. It uses public Git refs,
+  committed bytes and a previously accepted local adoption. The original
+  JSON validator, schema, and other transitions retain all existing checks.
+
 ## Unreleased — 2.0.0-rc.12
 
 - Add an optional frozen comparison of governance rules, a model conformance example and a bounded progress proof.

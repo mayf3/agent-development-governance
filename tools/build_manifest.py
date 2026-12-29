@@ -26,6 +26,7 @@ DISTRIBUTED_PATHS = (
     ".agents/tools/repository_layout.py",
     ".agents/tools/review_transfer.py",
     ".agents/tools/validate_spec_transition.py",
+    ".agents/tools/check_core_predecessor.py",
     ".agents/tools/validate_verification_evidence.py",
     ".agents/tools/validate_governance_route.py",
     ".agents/tools/validate_conformance_record.py",
