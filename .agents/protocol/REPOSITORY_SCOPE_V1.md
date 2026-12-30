@@ -51,8 +51,9 @@
   嵌套的受检位置（如 `packages` 在仓根之下）本身也是上级受检位置的直接子项，因此同样要在 `units` 里归属。
 - `entrypoint_owner` 是一条已声明职责的 `id`：仓根的每个直接文件 MUST 归它所有，否则是 `NEW MISPLACED_ROOT_FILE`。
 - `units[].path` 必须是某个 `scope_roots` 的**直接子项**；`legacy[]` 只能登记同样位置的实际越界项，不能与 `units` 重叠。
-  登记为存量的目录是一个整体，只占一条；工具不清点它的内部，评审确认它没有增长，新内容 MUST NOT 放进去。
-  需要逐项记录归属与处置时，可以把该目录声明为受检位置，逐项登记。
+  登记为存量的目录是一个整体，只占一条；新内容 MUST NOT 放进去。带基线检查时工具比对两棵树，新增的文件报 `LEGACY GREW`；
+  不带基线时由评审核对它没有增长。需要逐项记录归属与处置时，可以把该目录声明为受检位置：
+  子项登记为存量报 `SPLIT from legacy`，不算新增；子项声明为单元是把存量转为正式范围，按改记规则处理。
 - 路径相对仓根、无通配符、不允许绝对路径、`.`、`..`、尾部斜杠或符号链接。声明所在目录本身也在检查之列。
 - `ignore` 可选，为单段名称（如 `.DS_Store`），在这些根下跳过同名条目。`.git` 始终跳过。
   文件按工作区实况枚举，包括未跟踪文件。
@@ -117,16 +118,19 @@ python3 -B .agents/tools/check_repository_scope.py . --require-scope --base "$BA
 - 无声明：输出 `SKIP` 并返回 0，不代表已验收。带 `--require-scope` 或 `--base` 时，无声明是失败。
 - 单快照：所有子项均已归属或已登记即 `OK`；未归属即 `SCOPE_VIOLATION`。
 - 带基线，以下变化是越界（退出 1）：
-  - 新增 `legacy` 条目，而它的路径在基线中不在范围内：`ADDED LEGACY`。在范围内的意思是基线的某个单元，或在某个单元之内且该单元不是受检位置；
+  - 新增 `legacy` 条目，而它的路径在基线树里不存在，或在基线中不在范围内：`ADDED LEGACY`。在范围内的意思是基线的某个单元，或在某个单元之内且该单元不是受检位置；
     受检位置的每个子项在基线中是逐个判定的，新出现的文件不算在范围内。
-  - 存量项改记为单元，却归到一条已有职责：`RECLASSIFIED under an existing responsibility`。职责没变，判断却被改写，这是把存量洗白。
+  - 存量目录里新增了文件：`LEGACY GREW`，无论该目录是否被声明为受检位置、新增文件是否被声明。
+  - 存量项改记为单元，却归到一条已有职责：`RECLASSIFIED under an existing responsibility`，存量目录内部既有的内容被声明为单元时同样如此。
+    职责没变，判断却被改写，这是把存量洗白。
   - 声明的单元已不存在（`STALE`）或存量项已消除而登记未删（`RESOLVED`）。这两类登记为将来同路径的内容预留了豁免。
     单快照且不带 `--require-scope` 时只提醒，供首次起草使用。
 - 带基线，以下是收紧或章程修订，工具标出供评审核对，本身不是失败：
   - 降级：基线中在范围内的单元，或其内部内容，改记为存量：`DEMOTED`。这是更严的判断，不是新增债务。
   - 删除职责：`REMOVED RESPONSIBILITY`。职责不是覆盖面，删掉只会让章程更严；覆盖面由 `scope_roots` 守住。
   - 新增职责：`ADDED RESPONSIBILITY`。存量项随新增职责一起被认领时另标 `RECLASSIFIED under the added responsibility`。
-  - 更换 `entrypoint_owner`：根目录的存量文件随新入口职责被认领时标 `RECLASSIFIED under the amended entry-point owner`。
+  - 更换 `entrypoint_owner`：根目录的存量文件随新入口职责被认领时标 `RECLASSIFIED under the amended entry-point owner`；只限根目录的文件。
+  - 打开基线中不是受检位置的单元：其内部既有内容声明为单元时标 `OPENED from inside`；存量目录逐项登记时标 `SPLIT from legacy`。
   - 单元改主：`OWNER CHANGED`。`project`、`responsibilities`、`non_goals` 或 `entrypoint_owner` 变化：`CHARTER TEXT CHANGED`。
 - 带基线，以下是声明错误（退出 2）：缩减或改型 `scope_roots`、扩大 `ignore`、基线未采用声明、`--base` 指向同一检出。
 - `UNASSIGNED_RESPONSIBILITY`（职责下没有单元）和 `IGNORED`（忽略名单实际命中的条目）始终只是提醒。

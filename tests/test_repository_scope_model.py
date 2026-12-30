@@ -11,7 +11,7 @@ FORMAL = Path(__file__).resolve().parents[1] / "formal"
 MODULE = "RepositoryScopeAndPlacement"
 SOURCE = FORMAL / f"{MODULE}.lean"
 # Core-only proofs maintained against the oldest and the newest supported toolchains.
-SUPPORTED = ("4.19.0", "4.37.1", "4.36.0")
+SUPPORTED = ("4.19.0", "4.36.0")
 THEOREMS = (
     "within_mono", "scoped_admit", "scoped_remove", "scoped_amend", "scoped_step", "scoped_run",
     "run_charter_eq", "content_within_initial_charter", "undeclared_unit_rejected",

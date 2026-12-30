@@ -36,13 +36,13 @@ owners:
 
 ## 4. Current State
 
-`STATE-RS-001`　2026-12-30 源仓 `f356815` 上，边界协议以正则黑名单检查代码中的业务词，目录结构只有阈值提示而无门禁。本仓根目录有 6 份文档，`docs/` 顶层有 12 份散落文件，`tools/governance/` 下有 49 项 layer-2/3 内容。依据为 `OBS-RS-001`。本变更同时交付本规范、协议、检查器、模型与本仓自己的首次声明：仓根 2 份格式更正文档与 `docs/` 顶层 12 份文件归位，`tools/governance/` 下 49 项登记为存量。平台脚本与业务制品的迁出是后续工作，不属于本规范的接受条件。
+`STATE-RS-001`　2026-12-30 源仓 `f356815` 上，边界协议以正则黑名单检查代码中的业务词，目录结构只有阈值提示而无门禁。本仓根目录有 6 份文档，`docs/` 顶层有 12 份散落文件，`tools/governance/` 下有 49 项 layer-2/3 内容。依据为 `OBS-RS-001`。本变更同时交付本规范、协议、检查器、模型与本仓自己的首次声明：仓根 2 份格式更正文档与 `docs/` 顶层 12 份文件归位；123 项登记为存量，其中 49 项是业务内容与实例绑定配置，74 项是 agent 平台的实现（33 个门禁与运维脚本、30 个平台机制模型、9 个平台规范目录、共享 SDK 与归档），它们不是治理分发源的一部分。平台实现与业务制品的迁出是后续工作，不属于本规范的接受条件。
 
 ## 5. Observations
 
 ### OBS-RS-001 — 源仓基线与首次采用
 
-2026-12-30 在源仓 `f356815` 的本地检出运行 `repository_layout.py --head HEAD`：根目录 6 份文档、19 个直接子项；`docs/` 顶层 12 份文件、9 个子目录、无索引。2026-12-31 在本变更候选树的副本上以空 `legacy` 运行 `check_repository_scope.py . --require-scope`：49 条 `NEW UNASSIGNED`，全部在 `tools/governance/` 之下，其中 21 项是业务工作流模板、15 项是具体工作台的 CTO 工单、8 项是 HR 变更请求、4 项是直接位于该目录的平台配置与脚本、1 项是定时触发器。`docs/` 顶层与仓根没有未归属项，因为它们已随本变更归位。
+2026-12-30 在源仓 `f356815` 的本地检出运行 `repository_layout.py --head HEAD`：根目录 6 份文档、19 个直接子项；`docs/` 顶层 12 份文件、9 个子目录、无索引。2026-12-31 在本变更候选树的副本上以空 `legacy` 运行 `check_repository_scope.py . --require-scope`：123 条 `NEW UNASSIGNED`。81 项在 `tools/governance/` 及其之下：44 份业务工作流模板、CTO 工单与 HR 变更请求，1 个定时触发器目录，4 份实例绑定配置与脚本，33 个平台门禁与运维脚本，以及 3 个包目录和该目录本身；30 项在 `formal/`，是平台机制的形式化模型；9 项在 `docs/rationale/`，是平台规范目录；2 项在 `packages/`；1 项是 `archives/`。`docs/` 顶层与仓根没有未归属项，因为它们已随本变更归位。
 
 ### OBS-RS-002 — 消费仓的边界存量
 
@@ -50,11 +50,11 @@ owners:
 
 ### OBS-RS-003 — Module 26 的机器证明
 
-2026-12-30 用 Lean 4.19.0 与 4.36.0 以 `-DwarningAsError=true` 编译 `formal/RepositoryScopeAndPlacement.lean`：24 条定理，0 个 `sorry`，0 个自定义公理；`#print axioms` 对每条定理只列出 `propext`、`Quot.sound`、`Classical.choice` 的子集。复现命令见 `ACC-RS-001`。证明的是闭世界规则在模型中的性质，不是任何仓库的实际布局。
+2026-12-31 用 Lean 4.19.0 与 4.36.0 以 `-DwarningAsError=true` 编译 `formal/RepositoryScopeAndPlacement.lean`：24 条定理，0 个 `sorry`，0 个自定义公理；`#print axioms` 对每条定理只列出 `propext`、`Quot.sound`、`Classical.choice` 的子集。复现命令见 `ACC-RS-001`。证明的是闭世界规则在模型中的性质，不是任何仓库的实际布局。
 
 ### OBS-RS-004 — 真实仓库上的负控
 
-2026-12-31 在本变更候选树的副本上运行检查器。干净树为 `OK roots=8 units=66 legacy=49 new=0 stale=0 resolved=0`。放入根目录文件、`docs/` 顶层文件与 `workflow-templates/` 下的新文件后报 3 条 `NEW` 并退出 1。以干净副本为基线：新增 `legacy` 条目报 `ADDED LEGACY`，把存量项改记到已有职责报 `RECLASSIFIED under an existing responsibility`，消除存量而不删登记报 `RESOLVED`，三者均退出 1；同步删除登记后恢复 `OK`。
+2026-12-31 在本变更候选树的副本上运行检查器。干净树为 `OK roots=10 units=41 legacy=123 new=0 stale=0 resolved=0`。放入根目录文件、`docs/` 顶层文件与 `workflow-templates/` 下的新文件后报 3 条 `NEW` 并退出 1。以干净副本为基线：新增 `legacy` 条目报 `ADDED LEGACY`，把存量项改记到已有职责报 `RECLASSIFIED under an existing responsibility`，消除存量而不删登记报 `RESOLVED`，在存量目录内新增文件报 `LEGACY GREW`，打开存量目录并把子项挂到已有职责下报 `RECLASSIFIED`，五者均退出 1；同步删除登记后恢复 `OK`，逐项登记存量目录的子项报 `SPLIT from legacy` 并通过。
 
 ## 6. Claims and assumptions
 
@@ -72,7 +72,7 @@ owners:
 
 ### CLM-RS-004 — 检查器实现归属判定与棘轮比较
 
-支持状态为 SUPPORTED，未发现相反证据。依据 `EVD-RS-004` 与 `EVD-RS-005`。受检位置的未归属子项、错位文档与基线范围之外的新增存量均被报出并返回非零；新增债务的判定与"新存量是旧的子集"等价；消除存量并同步登记后返回零。结论假设检查器读到的目录树与将提交的树一致，且检查器以可信版本运行。
+支持状态为 SUPPORTED，未发现相反证据。依据 `EVD-RS-004` 与 `EVD-RS-005`。受检位置的未归属子项、错位文档、基线范围之外的新增存量、存量目录的增长与存量内容的改记均被报出并返回非零；新增债务的判定与"新存量是旧的子集"等价；消除存量并同步登记后返回零。结论假设检查器读到的目录树与将提交的树一致，且检查器以可信版本运行。
 
 ## 7. Evidence relations
 
@@ -100,7 +100,7 @@ owners:
 ### EVD-RS-004 — 检查器在文件系统上的行为
 
 - Source observations / target / relation: `OBS-RS-004` / `CLM-RS-004` / SUPPORTS。
-- Bound coordinates: 源仓本次修订的 `.agents/tools/check_repository_scope.py`，blob `3629f98051b0446051754c0676b863aef76efdbb`；`tests/test_repository_scope.py`，blob `d1558806cc2c07129b9e7f8d5f4fae360bf270cf`。
+- Bound coordinates: 源仓本次修订的 `.agents/tools/check_repository_scope.py`，blob `29f139a61af04c589de1bc7288725e62a1dbf99b`；`tests/test_repository_scope.py`，blob `ac002c24b828d7e27aac47846e839f2c6e494a0d`。
 - Strength/sufficiency: 真实仓库副本上的正负对照，与 `ACC-RS-002`、`ACC-RS-003` 的隔离树用例一致。
 - Limitations / provenance: 只核对位置与归属，不核对内容；文档种类是否名副其实、单元是否服务其职责由评审负责。
 
@@ -134,7 +134,7 @@ owners:
 ### DEC-RS-004 — 存量登记加棘轮，不自动吸收，不洗白
 
 - Decision owner: repository owner。
-- Decision: 首次采用时空表扫描基线，逐条复核后登记并写明原因。相对基线，不得把基线范围之外的路径登记为存量、把存量改记到已有职责、保留已消失的单元或登记、缩减受检位置或扩大忽略。棘轮拦的是扩张，不拦收紧：基线中在范围内的内容可以降级为存量，职责可以删除，两者都随变更一起评审。存量转为正式单元只有一条路：随一条新增职责，或更换后的入口职责，一起被认领；这是一次章程修订。
+- Decision: 首次采用时空表扫描基线，逐条复核后登记并写明原因。相对基线，不得把基线范围之外的路径登记为存量、把存量改记到已有职责、保留已消失的单元或登记、缩减受检位置或扩大忽略。棘轮拦的是扩张，不拦收紧：基线中在范围内的内容可以降级为存量，职责可以删除，两者都随变更一起评审。存量转为正式单元只有一条路：随一条新增职责，或随更换后的入口职责认领根目录的存量文件，一起被认领；这是一次章程修订。
 - Rejected alternative / reason: 首次采用即硬失败，或自动把现状吸收为基线。前者让已有仓库无法采用，后者把待审改动当成基线。允许改记到已有职责同样不接受：职责没变，判断却被改写，等于把存量洗白。拦下一切新增登记同样不接受：它会把诚实收紧当作扩张，逼人保留一份名不副实的章程。
 
 ### DEC-RS-005 — 机器阻断位置，评审判断语义
@@ -163,7 +163,7 @@ owners:
 
 ### CTR-RS-005 — 存量只减不增
 
-`legacy` MUST 只登记首次采用时逐条复核过的既有越界项，并写明原因。相对已采用的基线，MUST NOT 把基线范围之外的路径登记为 `legacy`、把存量改记到已有职责、保留已消失的单元或登记、缩减或改型受检位置、扩大 `ignore`。基线中在范围内的单元或其内部内容改记为存量是降级，删除职责是收紧；两者 MUST 随变更一起评审。越界项消除后 MUST 同步删除其登记。存量转为正式单元 MUST 随一条新增职责或更换后的入口职责一起进行。登记 MUST NOT 被解释为扩张授权，MUST NOT 用全局总数抵扣（`DEC-RS-004`）。
+`legacy` MUST 只登记首次采用时逐条复核过的既有越界项，并写明原因。相对已采用的基线，MUST NOT 把基线范围之外的路径登记为 `legacy`、把存量改记到已有职责、保留已消失的单元或登记、缩减或改型受检位置、扩大 `ignore`。基线树中在范围内的单元或其内部内容改记为存量是降级，删除职责是收紧；两者 MUST 随变更一起评审。越界项消除后 MUST 同步删除其登记。存量转为正式单元 MUST 随一条新增职责，或随更换后的入口职责认领根目录的存量文件，一起进行；存量目录内部既有的内容被声明为单元时同样按此处理。存量目录 MUST NOT 增长。登记 MUST NOT 被解释为扩张授权，MUST NOT 用全局总数抵扣（`DEC-RS-004`）。
 
 ### CTR-RS-006 — 执行与证据分离
 
@@ -192,11 +192,11 @@ owners:
 ### ACC-RS-003 — 基线棘轮
 
 - Contracts: `CTR-RS-005`。
-- Method: 复制已通过的树作为基线，再分别：在受检位置新增 `legacy` 条目、把基线的单元或其内部内容改记为存量、把存量改记到已有职责、随新增职责认领存量、更换入口职责并认领根目录存量文件、保留已消失的单元或登记、删除职责、缩减或改型受检位置、扩大 `ignore`、新增职责与单元、把检查器指向同一检出。
+- Method: 复制已通过的树作为基线，再分别：在受检位置新增 `legacy` 条目、把基线树中不存在的路径登记为存量、把基线的单元或其内部内容改记为存量、打开基线的存量目录并逐项登记、打开它并把子项挂到已有职责或新增职责下、在存量目录内新增文件、把存量改记到已有职责、随新增职责认领存量、更换入口职责并认领根目录存量文件与非根目录存量、保留已消失的单元或登记、删除职责、缩减或改型受检位置、扩大 `ignore`、新增职责与单元、把检查器指向同一检出。
 - Environment: 两个临时检出。
 - Required evidence: 每种变更的退出码与输出行。
-- Expected result: 降级与删除职责通过并标出 `DEMOTED` 与 `REMOVED RESPONSIBILITY`；两种认领路径通过并标出 `RECLASSIFIED` 与 `ADDED RESPONSIBILITY` 或 `CHARTER TEXT CHANGED`；新增职责与单元通过；其余变更退出 1 或 2 并指明原因；同一检出被拒绝。
-- Failure condition: 受检位置或范围之外的新增登记、改记到已有职责、保留已消失的登记或扩大忽略被放过，或一次收紧被当作越界拦下。
+- Expected result: 降级、逐项登记（`SPLIT from legacy`）与删除职责通过并分别标出；两种认领路径通过并标出 `RECLASSIFIED` 与 `ADDED RESPONSIBILITY` 或 `CHARTER TEXT CHANGED`；新增职责与单元通过；存量目录的增长、基线树中不存在的登记、打开存量目录后挂到已有职责、非根目录存量随入口职责被认领、保留已消失的登记均退出 1；缩减受检位置与扩大忽略退出 2；同一检出被拒绝。
+- Failure condition: 存量目录增长、基线树中不存在的路径被登记为存量、存量内容被挂到已有职责、保留已消失的登记或扩大忽略被放过，或一次收紧被当作越界拦下。
 
 ### ACC-RS-004 — 分发自足
 

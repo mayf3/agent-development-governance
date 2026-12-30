@@ -36,8 +36,8 @@
     },
     {
       "path": ".agents/protocol/REPOSITORY_SCOPE_V1.md",
-      "sha256": "c85d68bda202d3f5c6291187ed4767367cdb8e67bcfe626aac162a0cc63cc9f2",
-      "size": 13030
+      "sha256": "a0c54c53844f01977f35b802f293e078cb64b6a5080821df20c30b895d809b2f",
+      "size": 13655
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
@@ -61,8 +61,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/REVIEW.md",
-      "sha256": "fee00917c80e8df7b15d9ded1a2bfeaf8219df1b23745e80b91a30904626b4c6",
-      "size": 10115
+      "sha256": "a1094330dc545f49a023f4fe766e197a52d077e221fbb195ab166596bb0070a7",
+      "size": 10515
     },
     {
       "path": ".agents/skills/spec-governance/modes/COMPLIANCE.md",
@@ -91,8 +91,8 @@
     },
     {
       "path": ".agents/tools/check_repository_scope.py",
-      "sha256": "8fabe7b76097e518acf978a5f5a40e1a81d23124802636863678d1042becafb9",
-      "size": 14602
+      "sha256": "64785de691112f9872214a3d8f6d8c20d7dd132cbd6299c103bd447467698eac",
+      "size": 16752
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",
@@ -136,8 +136,8 @@
     },
     {
       "path": ".agents/schemas/repository-scope.schema.json",
-      "sha256": "031f4da2a026e6623108ed8e69b1cd2d9435cd03773c5242dc1409840ee28616",
-      "size": 4358
+      "sha256": "c1677c52fff38db81db3347621f7dbf56503ef081dcc881bbce8478a9dececd9",
+      "size": 4634
     },
     {
       "path": ".agents/schemas/spec-frontmatter.schema.json",

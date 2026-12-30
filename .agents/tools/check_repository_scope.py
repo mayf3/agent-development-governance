@@ -1,6 +1,7 @@
 """Check the closed-world charter of a repository without changing its declaration."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import stat
@@ -206,6 +207,16 @@ def violations(roots, present, owners, debt, entrypoint):
     return found
 
 
+def tree_files(directory, skipped):
+    """Relative file paths under one checkout's directory, skipping the names in `skipped`."""
+    found = set()
+    for current, dirs, files in os.walk(directory):
+        dirs[:] = sorted(name for name in dirs if name not in skipped)
+        found.update((Path(current) / name).relative_to(directory).as_posix()
+                     for name in files if name not in skipped)
+    return found
+
+
 def inside_repository(directory):
     """`root` when directory is a Git root, `inside` when below one, else None."""
     for candidate in [directory, *directory.parents]:
@@ -252,31 +263,64 @@ def check(repo, base, require):
             print(f"{identifier}: ADDED RESPONSIBILITY")
         for identifier in sorted(old_ids - identifiers):
             print(f"{identifier}: REMOVED RESPONSIBILITY")
-        # The ratchet blocks expansion and reports tightening. Content that was in scope in the
-        # base may be re-judged as debt: a demotion. In scope means a unit of the base, or inside
-        # a unit that is not itself a checked location; at a checked location every child is
-        # judged on its own. Anything else becomes debt only as added legacy, a violation.
-        for path in sorted(debt - old_debt):
-            if path in old_owners:
-                print(f"{path}: DEMOTED from {old_owners[path]} to legacy")
-                continue
-            inside = max((u for u in old_owners if path.startswith(u + "/")), key=len, default=None)
-            if inside is not None and inside not in old_roots:
-                print(f"{path}: DEMOTED from inside {inside} to legacy")
-            else:
-                base_failed.append(f"{path}: ADDED LEGACY")
-        # Debt becomes scope only by an amendment that the reviewer reads: a new responsibility,
-        # or a changed owner of the root files. A responsibility that already existed is no amendment.
-        for path in sorted(set(owners) & old_debt):
+        skipped = SKIP | old_ignored | ignored
+
+        def in_base(path, kind):
+            location = base if path == "." else locate(base, path, optional=True)
+            return location is not None and kind(location.lstat().st_mode)
+
+        # A legacy directory is one entry and its inside is not censused, so it must not grow.
+        old_debt_dirs = sorted((e for e in old_debt if in_base(e, stat.S_ISDIR)), key=len, reverse=True)
+        for entry in old_debt_dirs:
+            before = tree_files(locate(base, entry), skipped)
+            after = tree_files(locate(repo, entry), skipped) if locate(repo, entry, optional=True) else set()
+            base_failed.extend(f"{entry}/{name}: LEGACY GREW inside {entry}" for name in sorted(after - before))
+
+        def debt_became_scope(path):
+            # Debt becomes scope only by an amendment that the reviewer reads: a new
+            # responsibility, or a changed owner of the root files for a root file.
             if owners[path] in added_ids:
                 print(f"{path}: RECLASSIFIED under the added responsibility {owners[path]}")
-            elif owners[path] == entrypoint and entrypoint != previous[6]:
+            elif (parent(path) == "." and owners[path] == entrypoint and entrypoint != previous[6]
+                  and in_base(path, stat.S_ISREG)):
                 print(f"{path}: RECLASSIFIED under the amended entry-point owner {entrypoint}")
             else:
                 base_failed.append(f"{path}: RECLASSIFIED under an existing responsibility")
-        for path in sorted(set(owners) & set(old_owners)):
-            if owners[path] != old_owners[path]:
-                print(f"{path}: OWNER CHANGED")
+
+        def enclosing(items):
+            """The innermost of `items` that holds the current path as strict content."""
+            return max((i for i in items if path.startswith(i + "/")), key=len, default=None)
+
+        # The ratchet blocks expansion and reports tightening. Each candidate path is judged by
+        # what it was in the base: debt becomes scope only through an amendment; a unit may be
+        # demoted to debt; a path new to the declaration is classified by the base tree.
+        for path in sorted(set(owners) | debt):
+            existed = in_base(path, stat.S_ISDIR) or in_base(path, stat.S_ISREG)
+            ledger_dir = enclosing(old_debt_dirs)
+            unit = enclosing(old_owners)
+            opaque = unit is not None and unit not in old_roots
+            if path in old_debt:
+                if path in owners:
+                    debt_became_scope(path)
+            elif path in old_owners:
+                if path in debt:
+                    print(f"{path}: DEMOTED from {old_owners[path]} to legacy")
+                elif owners[path] != old_owners[path]:
+                    print(f"{path}: OWNER CHANGED")
+            elif path in owners and not existed:
+                continue  # new content under a declared responsibility
+            elif path in owners and ledger_dir is not None:
+                debt_became_scope(path)  # content of a legacy directory, opened as a unit
+            elif path in owners and opaque:
+                print(f"{path}: OPENED from inside {unit}")
+            elif path in owners:
+                print(f"{path}: DECLARED, unassigned in the base")
+            elif not existed or ledger_dir is None and not opaque:
+                base_failed.append(f"{path}: ADDED LEGACY")
+            elif ledger_dir is not None:
+                print(f"{path}: SPLIT from legacy {ledger_dir}")
+            else:
+                print(f"{path}: DEMOTED from inside {unit} to legacy")
         if charter_text(config) != charter_text(previous[0]):
             print("CHARTER TEXT CHANGED (project, responsibilities, non_goals or entrypoint_owner)")
     # A ledger entry or a declared unit that no longer exists pre-authorises whatever

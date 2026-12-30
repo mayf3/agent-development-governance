@@ -31,12 +31,17 @@ jobs:
           python3 -B .agents/tools/check_repository_scope.py . --require-scope
           case "$EVENT_NAME" in
             pull_request) git fetch --no-tags --depth=1 origin "$BASE_REF" ;;
-            push) git fetch --no-tags --depth=1 origin "$BEFORE" || exit 0 ;;
+            push)
+              # A new branch has no base; a base that cannot be fetched must not skip the ratchet.
+              case "$BEFORE" in ""|0000000000000000000000000000000000000000) exit 0 ;; esac
+              git fetch --no-tags --depth=1 origin "$BEFORE"
+              ;;
           esac
           base="$(mktemp -d)"
           git worktree add --detach "$base" FETCH_HEAD
           test -f "$base/.agents/local/repository-scope.json" || exit 0
-          python3 -B .agents/tools/check_repository_scope.py . --require-scope --base "$base"
+          # The ratchet is read from the trusted base, not from the candidate.
+          python3 -B "$base/.agents/tools/check_repository_scope.py" . --require-scope --base "$base"
       - name: Verify 11 public source observations at the tested commit
         run: python3 -ISB tools/governance/verify_all_platform_invariants.py --public --governance-head "$GITHUB_SHA"
       - name: Install parser dependencies for the historical predecessor tests

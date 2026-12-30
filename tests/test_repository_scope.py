@@ -247,6 +247,54 @@ class RepositoryScopeTests(unittest.TestCase):
         output = self.check(0, "--base", base)
         self.assertIn("platform: REMOVED RESPONSIBILITY", output)
 
+    def test_base_judges_an_opened_legacy_directory_by_the_base_tree(self):
+        self.touch("pkgdir/a.py")
+        self.save(charter(legacy=[dict(path="pkgdir", reason="old package")]))
+        base = self.clone("opened")
+        roots = charter()["scope_roots"] + [dict(path="pkgdir", kind="units")]
+        # A legacy directory may not grow, opened or not, declared or not.
+        self.touch("pkgdir/b.py")
+        self.assertIn("pkgdir/b.py: LEGACY GREW inside pkgdir", self.check(1, "--base", base))
+        self.save(charter(scope_roots=roots, units=charter()["units"] + owned("dispatch", "pkgdir/b.py"),
+                          legacy=[dict(path="pkgdir", reason="old package")]))
+        self.assertIn("pkgdir/b.py: LEGACY GREW inside pkgdir", self.check(1, "--base", base))
+        (self.repo / "pkgdir/b.py").unlink()
+        # Item by item, the children stay debt: a split of the old entry, not added legacy.
+        self.save(charter(scope_roots=roots, legacy=[dict(path="pkgdir", reason="old package"),
+                                                     dict(path="pkgdir/a.py", reason="old module")]))
+        self.assertIn("pkgdir/a.py: SPLIT from legacy pkgdir", self.check(0, "--base", base))
+        # A child declared under a responsibility that already existed is laundering.
+        self.save(charter(scope_roots=roots, units=charter()["units"] + owned("dispatch", "pkgdir/a.py"),
+                          legacy=[dict(path="pkgdir", reason="old package")]))
+        self.assertIn("pkgdir/a.py: RECLASSIFIED under an existing responsibility", self.check(1, "--base", base))
+        # Under a responsibility added in the same change it is an amendment the reviewer reads.
+        self.save(charter(scope_roots=roots,
+                          responsibilities=charter()["responsibilities"] + [dict(id="install", statement="installer")],
+                          units=charter()["units"] + owned("install", "pkgdir/a.py"),
+                          legacy=[dict(path="pkgdir", reason="old package")]))
+        self.assertIn("pkgdir/a.py: RECLASSIFIED under the added responsibility install", self.check(0, "--base", base))
+        shutil.rmtree(self.repo / "pkgdir")
+
+    def test_base_requires_presence_for_a_demotion(self):
+        shutil.rmtree(self.repo / "packages")
+        units = [u for u in charter()["units"] if u["path"] != "packages"]
+        self.save(charter(units=units))
+        base = self.clone("present")
+        roots = charter()["scope_roots"] + [dict(path="src", kind="units")]
+        # Content absent from the base tree cannot be a demotion, wherever it is registered.
+        self.touch("src/new.py")
+        self.save(charter(scope_roots=roots, units=[u for u in units if u["path"] != "src"],
+                          legacy=[dict(path="src/new.py", reason="claims to be old")]))
+        output = self.check(1, "--base", base)
+        self.assertIn("src/new.py: ADDED LEGACY", output)
+        (self.repo / "src/new.py").unlink()
+        # A unit demoted to debt while one of its children is declared as a unit: reported, not expansion.
+        self.save(charter(scope_roots=roots, units=[u for u in units if u["path"] != "src"]
+                          + owned("platform", "src/a.py"), legacy=[dict(path="src", reason="now debt")]))
+        output = self.check(0, "--base", base)
+        self.assertIn("src: DEMOTED from dispatch to legacy", output)
+        self.assertIn("src/a.py: OPENED from inside src", output)
+
     def test_base_decides_redeclared_debt_and_owner_changes(self):
         self.touch("tools/old.sh")
         roots = charter()["scope_roots"] + [dict(path="tools", kind="units")]
@@ -277,6 +325,17 @@ class RepositoryScopeTests(unittest.TestCase):
         output = self.check(0, "--base", base)
         self.assertIn("NOTES.md: RECLASSIFIED under the amended entry-point owner platform", output)
         self.assertIn("README.md: OWNER CHANGED", output)
+        # Only a root file may follow a changed entry-point owner.
+        self.touch("tools/late.sh")
+        roots = charter()["scope_roots"] + [dict(path="tools", kind="units")]
+        self.save(charter(scope_roots=roots, units=charter()["units"] + owned("dispatch", "tools"),
+                          legacy=[dict(path="tools/late.sh", reason="late")]))
+        late = self.clone("late")
+        self.save(charter(scope_roots=roots, entrypoint_owner="platform",
+                          units=[dict(path="README.md", owner="platform") if u["path"] == "README.md" else u
+                                 for u in charter()["units"]] + owned("dispatch", "tools") + owned("platform", "tools/late.sh")))
+        self.assertIn("tools/late.sh: RECLASSIFIED under an existing responsibility", self.check(1, "--base", late))
+        shutil.rmtree(self.repo / "tools")
         # Changing the owner of an in-scope unit is reported, not failed.
         (self.repo / "NOTES.md").unlink()
         self.save(charter(units=owned("platform", "src") + charter()["units"][1:]))

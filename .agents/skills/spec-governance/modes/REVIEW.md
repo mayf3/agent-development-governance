@@ -64,10 +64,17 @@ verify each `legacy` entry against the pre-change tree. Reject added
 `legacy` entries outside the base's in-scope content, a legacy entry
 re-declared under a responsibility that already existed, stale units and
 resolved entries left in the declaration, narrowed or retyped scope roots
-and expanded `ignore`. Read `DEMOTED` and `REMOVED RESPONSIBILITY` lines as
-tightening and `ADDED RESPONSIBILITY`, `RECLASSIFIED`, `OWNER CHANGED` and
-`CHARTER TEXT CHANGED` lines as charter amendments: each needs its own
-review in the same change as the content it judges or admits.
+and expanded `ignore`. Read `DEMOTED`, `SPLIT from legacy`, `OPENED from inside` and
+`REMOVED RESPONSIBILITY` lines as tightening and `ADDED RESPONSIBILITY`,
+`RECLASSIFIED`, `OWNER CHANGED` and `CHARTER TEXT CHANGED` lines as charter
+amendments: each needs its own review in the same change as the content it
+judges or admits.
+
+A legacy directory is one entry and its inside is not censused. For every
+legacy directory in both revisions, diff the candidate's tree under it: any
+added path is `SCOPE_VIOLATION`. With `--base` the checker reports it as
+`LEGACY GREW` and applies the re-declaration rule to the children of an
+opened legacy directory; without a base this check is yours.
 
 Use blocking finding `SCOPE_VIOLATION` under the existing
 `REPOSITORY_INVARIANT_VIOLATION` class for an unassigned unit or a

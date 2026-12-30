@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:mayf3:agent-development-governance:repository-scope:v1",
   "title": "Repository scope v1",
-  "description": "Closed-world charter of one repository: its purpose, the responsibilities it may serve, the units that serve them, the homes of its documents, and the reviewed legacy debt.",
+  "description": "Closed-world charter of one repository: its purpose, the responsibilities it may serve, the units that serve them, the homes of its documents, and the reviewed legacy debt. This schema checks shape only; check_repository_scope.py additionally enforces the cross-field rules: units and legacy entries are direct children of a scope root, a document kind has one home, root files belong to entrypoint_owner, and the comparison against a trusted base.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "project", "responsibilities", "non_goals", "scope_roots", "entrypoint_owner", "units", "legacy"],
