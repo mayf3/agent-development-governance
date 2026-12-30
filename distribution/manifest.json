@@ -36,8 +36,8 @@
     },
     {
       "path": ".agents/protocol/REPOSITORY_SCOPE_V1.md",
-      "sha256": "a0c54c53844f01977f35b802f293e078cb64b6a5080821df20c30b895d809b2f",
-      "size": 13655
+      "sha256": "9d640d56f09a13a1f2e585c889ed3f02d265466c219c86cba704b4f4ead7dc22",
+      "size": 13775
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
@@ -91,8 +91,8 @@
     },
     {
       "path": ".agents/tools/check_repository_scope.py",
-      "sha256": "64785de691112f9872214a3d8f6d8c20d7dd132cbd6299c103bd447467698eac",
-      "size": 16752
+      "sha256": "5edda846648dd7ed7e4bbcd113c5a764bb918c679632c81b7edc5b669fd241b2",
+      "size": 17556
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",

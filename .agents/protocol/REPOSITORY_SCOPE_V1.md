@@ -120,7 +120,8 @@ python3 -B .agents/tools/check_repository_scope.py . --require-scope --base "$BA
 - 带基线，以下变化是越界（退出 1）：
   - 新增 `legacy` 条目，而它的路径在基线树里不存在，或在基线中不在范围内：`ADDED LEGACY`。在范围内的意思是基线的某个单元，或在某个单元之内且该单元不是受检位置；
     受检位置的每个子项在基线中是逐个判定的，新出现的文件不算在范围内。
-  - 存量目录里新增了文件：`LEGACY GREW`，无论该目录是否被声明为受检位置、新增文件是否被声明。
+  - 存量目录里新增了文件或指向目录的符号链接：`LEGACY GREW`，无论该目录是否被声明为受检位置、新增内容是否被声明；
+    基线中的存量文件被替换成目录：`LEGACY FILE REPLACED BY A DIRECTORY`。
   - 存量项改记为单元，却归到一条已有职责：`RECLASSIFIED under an existing responsibility`，存量目录内部既有的内容被声明为单元时同样如此。
     职责没变，判断却被改写，这是把存量洗白。
   - 声明的单元已不存在（`STALE`）或存量项已消除而登记未删（`RESOLVED`）。这两类登记为将来同路径的内容预留了豁免。

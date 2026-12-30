@@ -405,7 +405,7 @@
     },
     {
       "path": "packages",
-      "reason": "agent 平台的门禁或运维脚本，属平台实现而非治理分发源；随其绑定的业务包与 SPEC_GAP_LEDGER 指向的平台仓一起迁出（下一阶段）"
+      "reason": "只含工作台间共享的运行时 SDK（packages/workbench-bridge），是平台实现的容器；随 SDK 一起迁出（下一阶段）"
     },
     {
       "path": "packages/workbench-bridge",
