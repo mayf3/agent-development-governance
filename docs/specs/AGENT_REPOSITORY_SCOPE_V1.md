@@ -1,6 +1,6 @@
 ---
 spec_id: AGENT_REPOSITORY_SCOPE_V1
-status: proposed
+status: accepted
 spec_kind: implementation
 authority_level: governing_spec
 implementation_authority: contracts
@@ -18,7 +18,7 @@ owners:
 
 # AGENT_REPOSITORY_SCOPE_V1
 
-仓库职权与文档归位。**proposed**，独立评审接受后生效。实施与分发随本变更交付；消费仓采用与各仓的实际归位单独进行。
+仓库职权与文档归位。**accepted**，本次接受的完整内容合入主线时生效。实施与分发随本变更交付；消费仓采用与各仓的实际归位单独进行。
 
 ## 1. Goal
 
@@ -36,13 +36,13 @@ owners:
 
 ## 4. Current State
 
-`STATE-RS-001`　2026-12-30 源仓 `f356815` 上，边界协议以正则黑名单检查代码中的业务词，目录结构只有阈值提示而无门禁。本仓根目录有 6 份文档，`docs/` 顶层有 12 份散落文件，`tools/governance/` 下有 49 项 layer-2/3 内容。依据为 `OBS-RS-001`。本变更同时交付本规范、协议、检查器、模型与本仓自己的首次声明：仓根 2 份格式更正文档与 `docs/` 顶层 12 份文件归位；123 项登记为存量，其中 49 项是业务内容与实例绑定配置，74 项是 agent 平台的实现（33 个门禁与运维脚本、30 个平台机制模型、9 个平台规范目录、共享 SDK 与归档），它们不是治理分发源的一部分。平台实现与业务制品的迁出是后续工作，不属于本规范的接受条件。
+`STATE-RS-001`　2026-12-30 源仓 `f356815` 上，边界协议以正则黑名单检查代码中的业务词，目录结构只有阈值提示而无门禁。本仓根目录有 6 份文档，`docs/` 顶层有 12 份散落文件，`tools/governance/` 下有 49 项 layer-2/3 内容。依据为 `OBS-RS-001`。本变更同时交付本规范、协议、检查器、模型与本仓自己的首次声明：仓根 2 份格式更正文档与 `docs/` 顶层 12 份文件归位；123 项登记为存量，其中 49 项是业务内容与实例绑定配置，74 项是 agent 平台的实现（28 个门禁与运维脚本、5 个容器目录（`packages/`、`tools/governance/` 及其三个包目录）、30 个平台机制模型、9 个平台规范目录、共享 SDK 与归档），它们不是治理分发源的一部分。平台实现与业务制品的迁出是后续工作，不属于本规范的接受条件。
 
 ## 5. Observations
 
 ### OBS-RS-001 — 源仓基线与首次采用
 
-2026-12-30 在源仓 `f356815` 的本地检出运行 `repository_layout.py --head HEAD`：根目录 6 份文档、19 个直接子项；`docs/` 顶层 12 份文件、9 个子目录、无索引。2026-12-31 在本变更候选树的副本上以空 `legacy` 运行 `check_repository_scope.py . --require-scope`：123 条 `NEW UNASSIGNED`。81 项在 `tools/governance/` 及其之下：44 份业务工作流模板、CTO 工单与 HR 变更请求，1 个定时触发器目录，4 份实例绑定配置与脚本，33 个平台门禁与运维脚本，以及 3 个包目录和该目录本身；30 项在 `formal/`，是平台机制的形式化模型；9 项在 `docs/rationale/`，是平台规范目录；2 项在 `packages/`；1 项是 `archives/`。`docs/` 顶层与仓根没有未归属项，因为它们已随本变更归位。
+2026-12-30 在源仓 `f356815` 的本地检出运行 `repository_layout.py --head HEAD`：根目录 6 份文档、19 个直接子项；`docs/` 顶层 12 份文件、9 个子目录、无索引。2026-12-31 在本变更候选树的副本上以空 `legacy` 运行 `check_repository_scope.py . --require-scope`：123 条 `NEW UNASSIGNED`。81 项在 `tools/governance/` 及其之下：44 份业务工作流模板、CTO 工单与 HR 变更请求，1 个定时触发器目录，4 份实例绑定配置与脚本，28 个平台门禁与运维脚本，以及 3 个包目录和该目录本身；30 项在 `formal/`，是平台机制的形式化模型；9 项在 `docs/rationale/`，是平台规范目录；2 项在 `packages/`；1 项是 `archives/`。`docs/` 顶层与仓根没有未归属项，因为它们已随本变更归位。
 
 ### OBS-RS-002 — 消费仓的边界存量
 
@@ -231,6 +231,15 @@ OPEN_OWNER_DECISIONS = NONE
 NORMATIVE_TBD = NONE
 UNRESOLVED_AUTHORITY_CONFLICT = NONE
 PARTIAL_SUPERSESSION = NONE
-INDEPENDENT_REVIEW = PENDING
+INDEPENDENT_REVIEW = ACCEPT
+REVIEWER_ID = scope-review-7f3a
+REVIEWED_SPEC_COMMIT = 0466cd23eb1d48ffbbf1e2d6e1c55c5ee0abde12
+REVIEWED_BASE_COMMIT = f35681572c52622450429f7f6a310be3e84541eb
+ACCEPTANCE_ACTOR = coordinator (ZCode agent session) executing mayf3's instruction of 2026-12-30 to make the scope protocol a standalone authority, after the independent review ACCEPT; merge is mayf3's own action
+ACCEPTED_AT = 2026-12-31
 ACCEPTANCE_EFFECT = active on merge of the final reviewed content into main
+FINAL_HEAD_RECORD = PR #47, including the independent final delta check
+DISTRIBUTION_IMPLEMENTATION_AT_ACCEPTANCE = complete in this change
+CONSUMER_ADOPTION_AT_ACCEPTANCE = NOT_PERFORMED
+REPOSITORY_CONFORMANCE_AT_ACCEPTANCE = PASS on this repository's own charter, 123 legacy entries registered
 ```

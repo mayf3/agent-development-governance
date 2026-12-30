@@ -117,7 +117,7 @@ source rule only. Distribution and consumer adoption remain separate.
 
 | Spec ID | Status | Kind | Implementation authority | Purpose |
 |---|---|---|---|---|
-| [`AGENT_REPOSITORY_SCOPE_V1`](AGENT_REPOSITORY_SCOPE_V1.md) | proposed | implementation | contracts | Give every repository a closed-world charter: a project statement, declared responsibilities, an owner for every unit at a scope root, one home per document kind, entrypoint-only root files, and a legacy ratchet that also decides re-declared, stale and resolved entries |
+| [`AGENT_REPOSITORY_SCOPE_V1`](AGENT_REPOSITORY_SCOPE_V1.md) | accepted | implementation | contracts | Give every repository a closed-world charter: a project statement, declared responsibilities, an owner for every unit at a scope root, one home per document kind, entrypoint-only root files, and a legacy ratchet that also decides re-declared, stale and resolved entries |
 
 The [scope protocol](../../.agents/protocol/REPOSITORY_SCOPE_V1.md),
 [schema](../../.agents/schemas/repository-scope.schema.json) and

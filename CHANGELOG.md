@@ -6,7 +6,7 @@
   standard-library checker. Locally adopted rules gate preflight and review.
   Compare the candidate with a trusted snapshot before merge. Consumers
   own their policies and review exceptions individually.
-- Propose `AGENT_REPOSITORY_SCOPE_V1` and distribute the repository scope
+- Accept `AGENT_REPOSITORY_SCOPE_V1` and distribute the repository scope
   protocol, schema and read-only checker: a closed-world charter that assigns
   every direct child of a scope root to a declared responsibility, keeps root
   files under one entrypoint owner, homes each document kind once, and
