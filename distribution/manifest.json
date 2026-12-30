@@ -6,8 +6,8 @@
   "files": [
     {
       "path": ".agents/README.md",
-      "sha256": "4101e5cfa7f59d192794c164f046a0d67b29190dc502ce61cc1baec60ce429d6",
-      "size": 32242
+      "sha256": "df4942681ef4253b514f9683ec6a0ac1f70b20ed6ee869dbcbcf8ae9f0f818f2",
+      "size": 32800
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V0.md",
@@ -35,6 +35,11 @@
       "size": 5525
     },
     {
+      "path": ".agents/protocol/REPOSITORY_SCOPE_V1.md",
+      "sha256": "a0c54c53844f01977f35b802f293e078cb64b6a5080821df20c30b895d809b2f",
+      "size": 13655
+    },
+    {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
       "sha256": "0c20e14c253d939920cbeb358480680d67d4ab8e9fe6b4d1c28e64aed8dc6de6",
       "size": 15246
@@ -46,8 +51,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/PREFLIGHT.md",
-      "sha256": "048187bd727c2bb30544c9b0dcbf89a0313c9caf0075397fd1a0503342ca5eec",
-      "size": 8044
+      "sha256": "622fe206f2f5cb859a7c514c02083fd8131523818985aa075d98bdbc74db2fa9",
+      "size": 9401
     },
     {
       "path": ".agents/skills/spec-governance/modes/AUTHOR.md",
@@ -56,8 +61,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/REVIEW.md",
-      "sha256": "3aa0f58d1e6590db6c5e150abc84c0b57a28a65542a30d413bd91e36dc236311",
-      "size": 8610
+      "sha256": "a1094330dc545f49a023f4fe766e197a52d077e221fbb195ab166596bb0070a7",
+      "size": 10515
     },
     {
       "path": ".agents/skills/spec-governance/modes/COMPLIANCE.md",
@@ -83,6 +88,11 @@
       "path": ".agents/tools/check_repository_boundary.py",
       "sha256": "0a109781d4bf1ff29d80345a520ad13200b04da72b927f557c104b0af5a27ca8",
       "size": 10434
+    },
+    {
+      "path": ".agents/tools/check_repository_scope.py",
+      "sha256": "64785de691112f9872214a3d8f6d8c20d7dd132cbd6299c103bd447467698eac",
+      "size": 16752
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",
@@ -123,6 +133,11 @@
       "path": ".agents/schemas/repository-boundary.schema.json",
       "sha256": "bc6ac137e50a669d4adfa1d93b45798cb72a0a8720d686e4112b374f0ebdafa8",
       "size": 2264
+    },
+    {
+      "path": ".agents/schemas/repository-scope.schema.json",
+      "sha256": "c1677c52fff38db81db3347621f7dbf56503ef081dcc881bbce8478a9dececd9",
+      "size": 4634
     },
     {
       "path": ".agents/schemas/spec-frontmatter.schema.json",

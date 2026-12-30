@@ -51,7 +51,7 @@
       ],
       "status": "SPECIFIED",
       "implementation": [
-        "agent-development-governance/docs/FORMAL_SUPERVISION_SPEC_V1.md",
+        "agent-development-governance/docs/rationale/formal-supervision/FORMAL_SUPERVISION_SPEC_V1.md",
         "agent-development-governance/formal/SPEC_GAP_LEDGER.json"
       ],
       "verification_cmd": "lean formal/WorkflowSupervision.lean"

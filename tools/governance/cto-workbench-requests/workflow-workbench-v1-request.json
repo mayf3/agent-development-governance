@@ -1,7 +1,7 @@
 {
   "request_id": "cto-wb-req-workflow-workbench-v1-20261221",
   "assignee": "agt_cto-agent",
-  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "spec_ref": "docs/rationale/workbench-factory/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
   "shared_sdk": "packages/workbench-bridge/",
   "workbench_name": "workflow-workbench",
   "display_name": "工作流可视化与进度控制台（基于 wf-observer 8795 升级）",

@@ -54,6 +54,37 @@ A missing declaration, unreadable scan or disabled required gate is
 `REQUIRED_GATE_FAILURE`. Do not approve while
 either blocker is open.
 
+### Repository scope
+
+When either revision declares `.agents/local/repository-scope.json`, read
+both revisions and follow the [scope protocol](../../../protocol/REPOSITORY_SCOPE_V1.md).
+For an adopted scope, run the trusted checker on the candidate with
+`--require-scope --base` at the clean base checkout. On first adoption
+verify each `legacy` entry against the pre-change tree. Reject added
+`legacy` entries outside the base's in-scope content, a legacy entry
+re-declared under a responsibility that already existed, stale units and
+resolved entries left in the declaration, narrowed or retyped scope roots
+and expanded `ignore`. Read `DEMOTED`, `SPLIT from legacy`, `OPENED from inside` and
+`REMOVED RESPONSIBILITY` lines as tightening and `ADDED RESPONSIBILITY`,
+`RECLASSIFIED`, `OWNER CHANGED` and `CHARTER TEXT CHANGED` lines as charter
+amendments: each needs its own review in the same change as the content it
+judges or admits.
+
+A legacy directory is one entry and its inside is not censused. For every
+legacy directory in both revisions, diff the candidate's tree under it: any
+added path is `SCOPE_VIOLATION`. With `--base` the checker reports it as
+`LEGACY GREW` and applies the re-declaration rule to the children of an
+opened legacy directory; without a base this check is yours.
+
+Use blocking finding `SCOPE_VIOLATION` under the existing
+`REPOSITORY_INVARIANT_VIOLATION` class for an unassigned unit or a
+misplaced document. Name the binding local rule, location, impact and
+owning responsibility in the four required fields below. Block even on a
+clean scan when a unit does not serve its declared responsibility, a
+responsibility statement is vague enough to admit anything, a root file is
+not an entrypoint or a document's home does not match its kind. Record that
+semantic result as `SCOPE_REVIEW`. Do not approve while the blocker is open.
+
 ### Repository quality when affected
 
 Check the newly exposed history, content, metadata and attachments for
@@ -113,6 +144,7 @@ REVIEWER_ID = <identity>
 AUTHOR_INDEPENDENCE = PASS | FAIL | NOT_REQUIRED
 AUTHORITY_REVIEW = PASS | FAIL
 PRIMITIVE_BOUNDARY_REVIEW = PASS | FAIL | NOT_APPLICABLE
+SCOPE_REVIEW = PASS | FAIL | NOT_APPLICABLE
 CONTRACT_REVIEW = PASS | FAIL | NOT_APPLICABLE
 ACCEPTANCE_COVERAGE_REVIEW = PASS | FAIL | NOT_APPLICABLE
 MANDATE_SCOPE_REVIEW = PASS | FAIL | NOT_APPLICABLE

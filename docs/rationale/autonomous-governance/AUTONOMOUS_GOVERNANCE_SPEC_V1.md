@@ -1,7 +1,7 @@
 # Autonomous Governance and Self-Optimization Specification (v1.0)
 
 > **Scope**: `svc-workflow` + `agent-core` + HR L0–L4 Governance Hierarchy + Local Workbench Suite (`18900`, `17231`, `18770`, `8776`, `8300`, `8795`)
-> **Companion LaTeX Source**: `docs/autonomous_governance_spec.tex`
+> **Companion LaTeX Source**: `docs/rationale/autonomous-governance/autonomous_governance_spec.tex`
 > **Executable Verifier**: `tools/governance/verify_governance_patch.py`
 > **SSOT Manifest**: `tools/governance/governance-ssot.json`
 

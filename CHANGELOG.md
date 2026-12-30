@@ -6,6 +6,16 @@
   standard-library checker. Locally adopted rules gate preflight and review.
   Compare the candidate with a trusted snapshot before merge. Consumers
   own their policies and review exceptions individually.
+- Accept `AGENT_REPOSITORY_SCOPE_V1` and distribute the repository scope
+  protocol, schema and read-only checker: a closed-world charter that assigns
+  every direct child of a scope root to a declared responsibility, keeps root
+  files under one entrypoint owner, homes each document kind once, and
+  ratchets legacy debt against a trusted base, including re-declared, stale
+  and resolved entries. PREFLIGHT and REVIEW reference it, and CI runs it on
+  this repository. Module 26 proves the scope, transfer, denylist, layering,
+  placement and ratchet properties in core Lean 4. This repository declares
+  its own charter, moves its loose root and `docs/` documents into their
+  homes and registers its remaining violations as reviewed legacy debt.
 
 ## Unreleased — 2.0.0-rc.13
 

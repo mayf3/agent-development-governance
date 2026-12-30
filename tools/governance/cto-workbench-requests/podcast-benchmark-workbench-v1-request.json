@@ -1,7 +1,7 @@
 {
   "request_id": "cto-wb-req-podcast-benchmark-workbench-v1-20261223",
   "assignee": "agt_cto-agent",
-  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "spec_ref": "docs/rationale/workbench-factory/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
   "shared_sdk": "packages/workbench-bridge/",
   "workbench_name": "podcast-benchmark-workbench",
   "display_name": "播客原语沉淀与顶级对标双闭环工作台（基于 podcast-workbench-v2 8776 扩展）",

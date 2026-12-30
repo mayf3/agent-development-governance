@@ -1,7 +1,7 @@
 {
   "request_id": "cto-wb-req-game-workbench-v1-20261220",
   "assignee": "agt_cto-agent",
-  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "spec_ref": "docs/rationale/workbench-factory/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
   "shared_sdk": "packages/workbench-bridge/",
   "workbench_name": "game-workbench",
   "display_name": "游戏与素材生产工作台",

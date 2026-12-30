@@ -12,7 +12,7 @@
 所有单据均对齐 `svc-workflow` 冻结建单契约（`domainId`、`definitionVersionId`、`externalReference`、`metadata`、`contextPayload`）：
 
 1. **CTO 角色升级单（已立案）**：`cto-workbench-factory-role-upgrade.json`
-   - 在 `agt_cto-agent` 的 `AGENTS.md` 中追加 6 行工作台工厂规范入口（指向 `docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md` 与 `packages/workbench-bridge/`）。
+   - 在 `agt_cto-agent` 的 `AGENTS.md` 中追加 6 行工作台工厂规范入口（指向 `docs/rationale/workbench-factory/CTO_WORKBENCH_FACTORY_SPEC_V1.md` 与 `packages/workbench-bridge/`）。
 2. **7 个业务 Agent 第二轮加固治理包（待按序走 HR 流程）**：`hr-round2-agents-md-hardening-pack.json`
    - 一次性收口独立复核提出的 4 条非阻塞加固项（并与 `openclaw-skills/skills/workbench-ops/SKILL.md` v2.1 保持单一真源）：
      - **R1（Token 操作级防泄漏）**：禁止 `curl -v` / `--trace` 及 `cat`/`echo` 打印 token 到 stdout/stderr 或报错日志；仅运行时静默注入请求头。

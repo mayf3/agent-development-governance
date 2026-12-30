@@ -21,7 +21,7 @@ class TestSupervisionGaps(unittest.TestCase):
     def test_spec_gap_ledger_and_lean_file_exist(self):
         ledger_path = ROOT / "formal" / "SPEC_GAP_LEDGER.json"
         lean_path = ROOT / "formal" / "WorkflowSupervision.lean"
-        spec_path = ROOT / "docs" / "FORMAL_SUPERVISION_SPEC_V1.md"
+        spec_path = ROOT / "docs/rationale/formal-supervision/FORMAL_SUPERVISION_SPEC_V1.md"
         self.assertTrue(ledger_path.is_file())
         self.assertTrue(lean_path.is_file())
         self.assertTrue(spec_path.is_file())

@@ -112,3 +112,21 @@ The Owner-delegated maintainer accepted the independently reviewed proposal
 Only the index layout changed before acceptance. Activation requires final
 delta review and main integration through PR #44. Acceptance covers the
 source rule only. Distribution and consumer adoption remain separate.
+
+## Repository scope
+
+| Spec ID | Status | Kind | Implementation authority | Purpose |
+|---|---|---|---|---|
+| [`AGENT_REPOSITORY_SCOPE_V1`](AGENT_REPOSITORY_SCOPE_V1.md) | accepted | implementation | contracts | Give every repository a closed-world charter: a project statement, declared responsibilities, an owner for every unit at a scope root, one home per document kind, entrypoint-only root files, and a legacy ratchet that also decides re-declared, stale and resolved entries |
+
+The [scope protocol](../../.agents/protocol/REPOSITORY_SCOPE_V1.md),
+[schema](../../.agents/schemas/repository-scope.schema.json) and
+[checker](../../.agents/tools/check_repository_scope.py) distribute the rule;
+[Module 26](../../formal/RepositoryScopeAndPlacement.lean) proves its scope,
+transfer, denylist, layering, placement and ratchet properties in core Lean 4.
+The checker blocks positions; the semantic review is recorded as `SCOPE_REVIEW`.
+This repository declares its own charter in `.agents/local/repository-scope.json`
+and registers its pre-existing violations as reviewed legacy debt. The
+charter becomes active on merge of the reviewed content into `main`. Legacy
+migration in each repository, consumer adoption and the removal of business
+content from this repository are separate steps.

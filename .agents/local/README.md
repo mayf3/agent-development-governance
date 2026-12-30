@@ -6,6 +6,33 @@ This file belongs only to `mayf3/agent-development-governance`. It is not part o
 
 Publish immutable, versioned governance distributions that consuming repositories may explicitly adopt at an exact commit.
 
+## Repository scope
+
+The closed-world charter of this repository is `.agents/local/repository-scope.json` under the
+[scope protocol](../protocol/REPOSITORY_SCOPE_V1.md): six responsibilities, ten scope roots,
+and 123 reviewed legacy entries. Run
+`python3 -B .agents/tools/check_repository_scope.py . --require-scope` before merging. It is
+debt, not permission: nothing may be added under a registered path or inside a legacy
+directory, and each entry leaves when its content moves to the owning repository. New material
+needs a declared responsibility first.
+
+The charter names what this repository is for — the governance distribution and the formal
+models of its own rules — and registers everything else it accumulated as legacy with the
+place it belongs:
+
+- **Platform implementation** (74 entries): gate and operations scripts under
+  `tools/governance/`, formal models of platform mechanisms under `formal/`, their design
+  specs under `docs/rationale/`, the shared workbench bridge under `packages/`, and the
+  archived platform workflow definitions. This is the agent platform's governance
+  implementation, not the distribution. Next step: move the whole body to the platform
+  repository that runs it, together with `SPEC_GAP_LEDGER.json` and the tests that read it.
+- **Business packets and instance-bound configuration** (49 entries): workflow templates,
+  CTO workbench orders, HR change requests and the trigger, relay and upgrade files. Each
+  entry names the owning repository, what still couples it here, and its disposition; 29 of
+  them carry a local home path that must be replaced before any move.
+
+Already placed: every loose `docs/` file is in a home; the root holds entrypoints only.
+
 ## Current authority state
 
 ```text
