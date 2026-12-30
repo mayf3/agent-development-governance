@@ -4,7 +4,7 @@
   "spec_ref": "formal/IntakeSlaAndAssistanceVisibility.lean",
   "workbench_name": "svc-workflow-intake-sla-and-assistance-visibility",
   "display_name": "svc-workflow 引擎活性补全：intake SLA 定时器执行 + OWNER_PENDING 协助单可见性闭环（Module 25）",
-  "target_repo_path": "/Users/yanfenma/workspace/project/svc-workflow",
+  "target_repo_path": "/Users/<user>/workspace/project/svc-workflow",
   "repo_mode": "existing",
   "core_problem": "2026-12-24 线上实锤两处引擎活性缺口（Module 23 工单 e233372a 在 4001 宕机窗口内实锤）：① CTO 工作台模板声明了 intake_sla_hours 与 intake_sla_escalate TERMINATE 转换，但引擎源码零实现（全仓 grep 零命中），intake 超时不会自动升人工决策卡；② OWNER_PENDING assistance case 会以 409 assistance_open 静默锁死当前 visit 的全部转换，且不投影任何决策卡（personal.sqlite workflow_decision_cards=0，18768 工作台无感知），实例 e233372a 因此从 2026-12-24 20:30 静默挂起至 2026-12-25 07:57。",
   "formal_proof_ref": "formal/IntakeSlaAndAssistanceVisibility.lean (Module 25, 5 theorems, 0 sorry)",

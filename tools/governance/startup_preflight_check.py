@@ -11,7 +11,7 @@ Verifies:
 """
 import http.client, json, os, subprocess, sys
 
-AGENT_CORE_DIR = "/Users/yanfenma/.local/services/agent-core"
+AGENT_CORE_DIR = os.path.expanduser("~/.local/services/agent-core")
 
 def check_readyz() -> tuple[bool, str]:
     try:

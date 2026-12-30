@@ -19,11 +19,11 @@
   },
   "formal_spec_ref": "formal/TokenBudgetAndSessionBound.lean (Module 21)",
   "data_sources_readonly": [
-    "/Users/yanfenma/.local/services/agent-core/homes/*/sessions/**/session.jsonl",
-    "/Users/yanfenma/.local/services/agent-core/agents.json",
-    "/Users/yanfenma/.local/services/agent-core/scheduler/jobs.json",
-    "/Users/yanfenma/.local/services/agent-core/workflow-execution/attempts.jsonl",
-    "/Users/yanfenma/.local/services/agent-core/homes/*/settings.yaml"
+    "/Users/<user>/.local/services/agent-core/homes/*/sessions/**/session.jsonl",
+    "/Users/<user>/.local/services/agent-core/agents.json",
+    "/Users/<user>/.local/services/agent-core/scheduler/jobs.json",
+    "/Users/<user>/.local/services/agent-core/workflow-execution/attempts.jsonl",
+    "/Users/<user>/.local/services/agent-core/homes/*/settings.yaml"
   ],
   "views_and_capabilities": [
     {
@@ -71,6 +71,6 @@
     "4 核心视图（全系统 / 按 Agent / 按会话 / 按群组 Workspace）全部读真实本机数据，零 mock",
     "与 Module 21 限额策略一致（单次 turn 500k / 单任务 2M / 单 Agent 5M~20M / 全局 80M）"
   ],
-  "target_repo_path": "/Users/yanfenma/workspace/project/token-quota-workbench",
+  "target_repo_path": "/Users/<user>/workspace/project/token-quota-workbench",
   "repo_mode": "create_new"
 }

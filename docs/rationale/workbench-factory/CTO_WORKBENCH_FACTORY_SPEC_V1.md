@@ -13,7 +13,7 @@
 5. **绝不绕过人工审批门禁**：涉及对外发布或不可逆操作，只能把成品包送进发布台（`18770`）等待人工批准，严禁直连外部平台自动公开发布。
 6. **必须在独立工作树开发**：使用 `git worktree` 隔离开发和验证，不直接污染正在运行的 `main` 目录。
 7. **不退化原则（回归全绿）**：改善旧工作台时，必须跑通原有全部测试，确保新功能不会把旧功能改坏。
-8. **必须接入统一视觉设计系统（`mayf3-visual-system`）**：通过 `/Users/yanfenma/workspace/project/mayf3-visual-system/tools/sync-consumer.py` 同步静态视觉资产并生成 `visual-system.lock.json`（锁定 `repository = "mayf3-visual-system"` 与 `manifestSha256`），前端页面必须启用 `body.mf-theme-seaside` 及 `--mf-*` 设计变量，并在 `workbench.manifest.json` 登记 `alignment = "aligned"`，严禁手写脱离规范的孤立内联样式。交付前必须跑通机器门禁：`python3 tools/governance/check_workbench_compliance.py <工作台仓库路径>`。
+8. **必须接入统一视觉设计系统（`mayf3-visual-system`）**：通过 `/Users/<user>/workspace/project/mayf3-visual-system/tools/sync-consumer.py` 同步静态视觉资产并生成 `visual-system.lock.json`（锁定 `repository = "mayf3-visual-system"` 与 `manifestSha256`），前端页面必须启用 `body.mf-theme-seaside` 及 `--mf-*` 设计变量，并在 `workbench.manifest.json` 登记 `alignment = "aligned"`，严禁手写脱离规范的孤立内联样式。交付前必须跑通机器门禁：`python3 tools/governance/check_workbench_compliance.py <工作台仓库路径>`。
 
 ## 二、防卡死与“绝不会无人救援”保底机制（Watchdog Liveness）
 

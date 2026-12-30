@@ -10,7 +10,7 @@ Publish immutable, versioned governance distributions that consuming repositorie
 
 The closed-world charter of this repository is `.agents/local/repository-scope.json` under the
 [scope protocol](../protocol/REPOSITORY_SCOPE_V1.md): six responsibilities, ten scope roots,
-and 123 reviewed legacy entries. Run
+and 89 reviewed legacy entries. Run
 `python3 -B .agents/tools/check_repository_scope.py . --require-scope` before merging. It is
 debt, not permission: nothing may be added under a registered path or inside a legacy
 directory, and each entry leaves when its content moves to the owning repository. New material
@@ -26,12 +26,13 @@ place it belongs:
   archived platform workflow definitions. This is the agent platform's governance
   implementation, not the distribution. Next step: move the whole body to the platform
   repository that runs it, together with `SPEC_GAP_LEDGER.json` and the tests that read it.
-- **Business packets and instance-bound configuration** (49 entries): workflow templates,
-  CTO workbench orders, HR change requests and the trigger, relay and upgrade files. Each
-  entry names the owning repository, what still couples it here, and its disposition; 29 of
-  them carry a local home path that must be replaced before any move.
+- **Business packets still bound to platform tests or CI** (15 entries): the remaining
+  workflow templates, CTO workbench orders and HR change requests, plus the instance-bound
+  files. They leave with the platform tests that read them.
 
-Already placed: every loose `docs/` file is in a home; the root holds entrypoints only.
+Already placed: every loose `docs/` file is in a home; the root holds entrypoints only; 34
+business artifacts moved to their owning repositories; no tracked file carries a personal
+home path (sanitized copies keep `~` or a `<user>` placeholder).
 
 ## Current authority state
 

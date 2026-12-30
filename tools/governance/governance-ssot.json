@@ -22,7 +22,7 @@
   "workbenches": {
     "portal": { "port": 18900, "auth": "none", "role": "unified-local-portal", "domain": "governance" },
     "article-review-platform": { "port": 17231, "auth": "none", "role": "writing-and-daily-thoughts", "domain": "content" },
-    "publish": { "port": 18770, "auth": "x-distribution-token-file", "token_file": "/Users/yanfenma/workspace/project/publish/var/api-token", "human_gate": true, "domain": "content" },
+    "publish": { "port": 18770, "auth": "x-distribution-token-file", "token_file": "/Users/<user>/workspace/project/publish/var/api-token", "human_gate": true, "domain": "content" },
     "podcast-workbench-v2": { "port": 8776, "auth": "none", "role": "podcast-production", "domain": "content" },
     "video-workbench": { "port": 8300, "auth": "none", "role": "video-production", "domain": "content" },
     "comfy-production": { "port": 8190, "auth": "none", "role": "comfyui-media-production", "domain": "content" },
@@ -43,87 +43,87 @@
   },
   "agents": {
     "agt_blog-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_21ced618ce1acc9ff4d76aa2aabde473",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_21ced618ce1acc9ff4d76aa2aabde473",
       "required_skills": ["article-review-platform", "workbench-ops"],
       "workbenches": ["article-review-platform", "publish"]
     },
     "agt_article-publisher-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_cba6cccee1a9ea30d10cf29757f80d34",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_cba6cccee1a9ea30d10cf29757f80d34",
       "required_skills": ["article-review-platform", "workbench-ops"],
       "workbenches": ["article-review-platform", "publish"]
     },
     "agt_writing-style-analyst-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_f742da3b130899424b1da59caa872b6c",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_f742da3b130899424b1da59caa872b6c",
       "required_skills": ["article-review-platform"],
       "workbenches": ["article-review-platform"]
     },
     "agt_daily-thought-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_f2a6606689691fd7f0a7c7078a0bf2e9",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_f2a6606689691fd7f0a7c7078a0bf2e9",
       "required_skills": ["article-review-platform", "workbench-ops"],
       "workbenches": ["article-review-platform", "llm-wiki"]
     },
     "agt_podcast-producer-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_516baf0ca1dee279bd080ec1e929bac0",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_516baf0ca1dee279bd080ec1e929bac0",
       "required_skills": ["workbench-ops"],
       "workbenches": ["podcast-workbench-v2", "publish", "podcast-topic-search"]
     },
     "agt_research-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_099bde440b2e9a09fcacbca420568439",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_099bde440b2e9a09fcacbca420568439",
       "required_skills": ["workbench-ops"],
       "workbenches": ["podcast-workbench-v2", "llm-wiki"]
     },
     "agt_build-in-public-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_95bd40ab17712fe0f3a7cf7eb6f4e24a",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_95bd40ab17712fe0f3a7cf7eb6f4e24a",
       "required_skills": ["workbench-ops"],
       "workbenches": ["publish", "podcast-workbench-v2"]
     },
     "agt_video-producer": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_e4d910c36b0e85aeb2c7857e7b81bfab",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_e4d910c36b0e85aeb2c7857e7b81bfab",
       "required_skills": ["workbench-ops"],
       "workbenches": ["video-workbench", "comfy-production", "publish"]
     },
     "agt_content-ops-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_acace5ba1fd1c15a91eeedf6a2d4c998",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_acace5ba1fd1c15a91eeedf6a2d4c998",
       "required_skills": ["article-review-platform", "workbench-ops"],
       "workbenches": ["article-review-platform", "publish"]
     },
     "agt_hr-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_a5e904510bbf4b983d6cd97b9f7bbb74",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_a5e904510bbf4b983d6cd97b9f7bbb74",
       "required_skills": ["workbench-ops"],
       "workbenches": ["wf-observer", "portal"]
     },
     "agt_cto-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_e2eb9438a42c96498d6df89c283a46a5",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_e2eb9438a42c96498d6df89c283a46a5",
       "required_skills": ["workbench-ops"],
       "workbenches": ["wf-observer", "portal", "personal-cowork-review", "ikuuu-traffic-monitor", "adc-v2", "architecture-portal"]
     },
     "agt_itops-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_53a977b9dc9e50a350d95b70c6e4631d",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_53a977b9dc9e50a350d95b70c6e4631d",
       "required_skills": ["workbench-ops"],
       "workbenches": ["portal", "wf-observer", "ikuuu-traffic-monitor", "disk-audit-workbench"]
     },
     "agt_arch-reviewer": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_2869be92de1eac6deeb49d8253f717f0",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_2869be92de1eac6deeb49d8253f717f0",
       "required_skills": ["workbench-ops"],
       "workbenches": ["personal-cowork-review", "architecture-portal"]
     },
     "agt_qa-reviewer": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_19f1a53670b6a00437a8c400a37ad2ed",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_19f1a53670b6a00437a8c400a37ad2ed",
       "required_skills": ["workbench-ops"],
       "workbenches": ["wf-observer", "personal-cowork-review"]
     },
     "agt_agent-dev-engineer": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_cbf2d9e1823c72f033b1a6096922c501",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_cbf2d9e1823c72f033b1a6096922c501",
       "required_skills": ["workbench-ops"],
       "workbenches": ["adc-v2", "wf-observer"]
     },
     "agt_skill-engineer-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_ddee1a74b160d0fd81d0bacb5dad7fd4",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_ddee1a74b160d0fd81d0bacb5dad7fd4",
       "required_skills": ["workbench-ops"],
       "workbenches": ["portal", "wf-observer"]
     },
     "agt_efficiency-agent": {
-      "primary_workspace": "/Users/yanfenma/.openclaw/groups/workspace-oc_c6fa97d6255912b25a277e25441f6c11",
+      "primary_workspace": "/Users/<user>/.openclaw/groups/workspace-oc_c6fa97d6255912b25a277e25441f6c11",
       "required_skills": ["workbench-ops"],
       "workbenches": ["personal-workbench", "publish"]
     }

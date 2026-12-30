@@ -507,7 +507,9 @@ class TestHrGovernanceIntegration(unittest.TestCase):
     def test_module_11_all_templates_cross_layer_witness_and_assistance_closure(self):
         tpl_dir = Path(__file__).resolve().parents[1] / "tools" / "governance" / "workflow-templates"
         tpl_files = sorted(tpl_dir.glob("*.json"))
-        self.assertGreaterEqual(len(tpl_files), 13)
+        # Business templates moved to their owning repositories; the two still here are
+        # registered legacy debt in .agents/local/repository-scope.json.
+        self.assertGreaterEqual(len(tpl_files), 2)
         for tf in tpl_files:
             tpl = json.loads(tf.read_text(encoding="utf-8"))
             res = hgi.audit_workflow_template_cross_layer_witnesses(tpl)

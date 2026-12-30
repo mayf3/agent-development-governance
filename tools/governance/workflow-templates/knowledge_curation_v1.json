@@ -1,7 +1,7 @@
 {
   "definition_key": "knowledge_curation_v1",
   "display_name": "知识自动策展与两级审核流程 v1",
-  "description": "将工程实证、排障复盘与随想自动沉淀进 knowledgeOS 的多节点闭环流程：强制显式指定 --vault /Users/yanfenma/workspace/project/knowledge-vault 防串库；脱敏入库 -> 去重关联 -> 独立 QA 交叉核验（严守写者不自审） -> Agent 互审自动过审并 reindex（写入 review_tier=agent_qa_verified, human_verified=false，仅限 --access local，平时零打扰） -> 仅当申请 --access public 或显式要求人类复核时进入人类确认节点（写入 review_tier=human_verified, human_verified=true，方便按状态一键筛选）。",
+  "description": "将工程实证、排障复盘与随想自动沉淀进 knowledgeOS 的多节点闭环流程：强制显式指定 --vault /Users/<user>/workspace/project/knowledge-vault 防串库；脱敏入库 -> 去重关联 -> 独立 QA 交叉核验（严守写者不自审） -> Agent 互审自动过审并 reindex（写入 review_tier=agent_qa_verified, human_verified=false，仅限 --access local，平时零打扰） -> 仅当申请 --access public 或显式要求人类复核时进入人类确认节点（写入 review_tier=human_verified, human_verified=true，方便按状态一键筛选）。",
   "recommended_domain": "knowledge-os",
   "semantic_model_version": 3,
   "json_schema_dialect": "https://json-schema.org/draft/2020-12",
@@ -9,8 +9,8 @@
   "metadata": {
     "tier": "L2_knowledge_automation",
     "canonical_kb": "knowledgeOS",
-    "canonical_vault_path": "/Users/yanfenma/workspace/project/knowledge-vault",
-    "canonical_state_path": "/Users/yanfenma/workspace/project/.knowledge-os-state",
+    "canonical_vault_path": "/Users/<user>/workspace/project/knowledge-vault",
+    "canonical_state_path": "/Users/<user>/workspace/project/.knowledge-os-state",
     "review_tiers": [
       "agent_qa_verified",
       "human_verified"
@@ -79,7 +79,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "脱敏去除密钥、令牌、私密路径与内部单号，确认无明文凭证后，显式传入 --vault /Users/yanfenma/workspace/project/knowledge-vault --state /Users/yanfenma/workspace/project/.knowledge-os-state 执行 knowledge-os ingest（默认强制 --access local）生成待审候选，严禁省略 --vault 误写默认库。",
+      "instructions": "脱敏去除密钥、令牌、私密路径与内部单号，确认无明文凭证后，显式传入 --vault /Users/<user>/workspace/project/knowledge-vault --state /Users/<user>/workspace/project/.knowledge-os-state 执行 knowledge-os ingest（默认强制 --access local）生成待审候选，严禁省略 --vault 误写默认库。",
       "primary_advance_transition_key": "ingested",
       "metadata": {
         "role_slot": "curator",
@@ -128,7 +128,7 @@
       "assignee_ref_type": "DOMAIN_OWNER",
       "fixed_principal_id": null,
       "assignee_input_key": null,
-      "instructions": "仅限 --access local：显式传入 --vault /Users/yanfenma/workspace/project/knowledge-vault --state /Users/yanfenma/workspace/project/.knowledge-os-state，由独立 QA 角色执行 knowledge-os approve --reviewer agt_qa-reviewer --review-tier agent_qa_verified 并执行 reindex（如已启用 v2 则同步 wiki sync），写入可筛选字段 review_tier=agent_qa_verified、human_verified=false（严禁擅自升为 public）。若仅需本机入库且未请求人类复核，直接走 TERMINATE 静默完结不打扰本人；若申请 --access public 或显式要求人类复核，推进至人类确认节点。",
+      "instructions": "仅限 --access local：显式传入 --vault /Users/<user>/workspace/project/knowledge-vault --state /Users/<user>/workspace/project/.knowledge-os-state，由独立 QA 角色执行 knowledge-os approve --reviewer agt_qa-reviewer --review-tier agent_qa_verified 并执行 reindex（如已启用 v2 则同步 wiki sync），写入可筛选字段 review_tier=agent_qa_verified、human_verified=false（严禁擅自升为 public）。若仅需本机入库且未请求人类复核，直接走 TERMINATE 静默完结不打扰本人；若申请 --access public 或显式要求人类复核，推进至人类确认节点。",
       "primary_advance_transition_key": "request_human_endorsement",
       "metadata": {
         "role_slot": "reviewer",

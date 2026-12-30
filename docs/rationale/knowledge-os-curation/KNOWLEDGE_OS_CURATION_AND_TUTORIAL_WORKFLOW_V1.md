@@ -3,9 +3,9 @@
 ## 1. 定位整合：KnowledgeOS 取代 llm-wiki 成为唯一正式知识真源
 
 - **`knowledgeOS`（V2）**：负责不可变原件入库（`01-Sources`）、AI 候选提取（`08-AI-Generated`）、人工审核门禁（`approve` 绑定内容哈希与行号）、`09-Wiki` 派生编译（源失效自动撤回）、会话经验抽取（`experience`）以及只读 MCP 检索（按 `--access public` 与领域授权）。
-  - 本机 Vault 路径：`/Users/yanfenma/workspace/project/knowledge-vault`
-  - 本机状态目录：`/Users/yanfenma/workspace/project/.knowledge-os-state`
-- **`llm-wiki`（8000 端口）**：降级为旧随想只读归档，停止写入新工程复盘或教材素材，存量原件通过 `tools/governance/run_knowledge_os_upgrade.sh` 无损迁入 `knowledgeOS`（默认 `--access local` 保隐私）。
+  - 本机 Vault 路径：`/Users/<user>/workspace/project/knowledge-vault`
+  - 本机状态目录：`/Users/<user>/workspace/project/.knowledge-os-state`
+- **`llm-wiki`（8000 端口）**：降级为旧随想只读归档，停止写入新工程复盘或教材素材，存量原件通过 knowledge-os 仓的 `scripts/run_knowledge_os_upgrade.sh`（原在治理仓 `tools/governance/`，已迁出）无损迁入 `knowledgeOS`（默认 `--access local` 保隐私）。
 
 ## 2. 4 步“工程实证 → 知识库 → 教材”闭环工作流（防胡编乱造）
 
@@ -23,5 +23,5 @@
 ## 3. 一键执行迁移与首批 2026-12-20 实证导入
 
 ```bash
-bash /Users/yanfenma/workspace/project/artifacts/knowledge-os-seed-20261220/run_knowledge_os_upgrade.sh
+bash /Users/<user>/workspace/project/artifacts/knowledge-os-seed-20261220/run_knowledge_os_upgrade.sh
 ```

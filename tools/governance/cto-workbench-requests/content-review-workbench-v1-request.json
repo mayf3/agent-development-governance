@@ -3,7 +3,7 @@
   "assignee": "agt_cto-agent",
   "spec_ref": "docs/rationale/workbench-factory/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
   "shared_sdk": "packages/workbench-bridge/",
-  "visual_system_ref": "/Users/yanfenma/workspace/project/mayf3-visual-system",
+  "visual_system_ref": "/Users/<user>/workspace/project/mayf3-visual-system",
   "formal_proof_ref": "formal/ContentPrimitivesAndFeedbackClosure.lean",
   "workbench_name": "content-review-workbench",
   "display_name": "跨平台内容复盘与原语进化工作台（播客 + 文章 + 视频｜数据·代码·工作流·Agent 四位一体优化）",
@@ -26,6 +26,6 @@
     "不退化原则：接入 18770 与 18900 不影响现有发布和门户服务",
     "通过 mayf3-visual-system/tools/sync-consumer.py 同步视觉包并生成 visual-system.lock.json，交付前跑通 tools/governance/check_workbench_compliance.py EXIT 0"
   ],
-  "target_repo_path": "/Users/yanfenma/workspace/project/content-review-workbench",
+  "target_repo_path": "/Users/<user>/workspace/project/content-review-workbench",
   "repo_mode": "create_new"
 }

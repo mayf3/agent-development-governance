@@ -3,7 +3,7 @@
 and personal-workbench (18768).
 
 Safety guarantees:
-- Reads `/Users/yanfenma/workspace/project/publish/var/api-token` silently at runtime;
+- Reads `~/workspace/project/publish/var/api-token` silently at runtime;
   NEVER prints, logs, or echoes token values.
 - Only sends clearly marked `NON_BUSINESS_TEST` payloads.
 - Verifies `build-article` -> `validate` -> unapproved schedule MUST return HTTP 409
@@ -23,7 +23,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-DEFAULT_TOKEN_PATH = Path("/Users/yanfenma/workspace/project/publish/var/api-token")
+DEFAULT_TOKEN_PATH = Path.home() / "workspace/project/publish/var/api-token"
 
 
 def _http_json(
