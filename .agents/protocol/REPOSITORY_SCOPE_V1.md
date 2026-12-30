@@ -117,15 +117,18 @@ python3 -B .agents/tools/check_repository_scope.py . --require-scope --base "$BA
 - 无声明：输出 `SKIP` 并返回 0，不代表已验收。带 `--require-scope` 或 `--base` 时，无声明是失败。
 - 单快照：所有子项均已归属或已登记即 `OK`；未归属即 `SCOPE_VIOLATION`。
 - 带基线，以下变化是越界（退出 1）：
-  - 新增 `legacy` 条目：`ADDED LEGACY`。
+  - 新增 `legacy` 条目，而它的路径在基线中不在范围内：`ADDED LEGACY`。在范围内的意思是基线的某个单元，或在某个单元之内且该单元不是受检位置；
+    受检位置的每个子项在基线中是逐个判定的，新出现的文件不算在范围内。
   - 存量项改记为单元，却归到一条已有职责：`RECLASSIFIED under an existing responsibility`。职责没变，判断却被改写，这是把存量洗白。
   - 声明的单元已不存在（`STALE`）或存量项已消除而登记未删（`RESOLVED`）。这两类登记为将来同路径的内容预留了豁免。
     单快照且不带 `--require-scope` 时只提醒，供首次起草使用。
-- 带基线，以下是章程修订，工具标出供评审核对，本身不是失败：
+- 带基线，以下是收紧或章程修订，工具标出供评审核对，本身不是失败：
+  - 降级：基线中在范围内的单元，或其内部内容，改记为存量：`DEMOTED`。这是更严的判断，不是新增债务。
+  - 删除职责：`REMOVED RESPONSIBILITY`。职责不是覆盖面，删掉只会让章程更严；覆盖面由 `scope_roots` 守住。
   - 新增职责：`ADDED RESPONSIBILITY`。存量项随新增职责一起被认领时另标 `RECLASSIFIED under the added responsibility`。
   - 更换 `entrypoint_owner`：根目录的存量文件随新入口职责被认领时标 `RECLASSIFIED under the amended entry-point owner`。
   - 单元改主：`OWNER CHANGED`。`project`、`responsibilities`、`non_goals` 或 `entrypoint_owner` 变化：`CHARTER TEXT CHANGED`。
-- 带基线，以下是声明错误（退出 2）：删除职责、缩减或改型 `scope_roots`、扩大 `ignore`、基线未采用声明、`--base` 指向同一检出。
+- 带基线，以下是声明错误（退出 2）：缩减或改型 `scope_roots`、扩大 `ignore`、基线未采用声明、`--base` 指向同一检出。
 - `UNASSIGNED_RESPONSIBILITY`（职责下没有单元）和 `IGNORED`（忽略名单实际命中的条目）始终只是提醒。
 - 退出 0 表示无新增或明确跳过，1 表示越界，2 表示声明、基线或扫描错误。工具只读，不输出源码行（`CTR-RS-006`）。
 - 消费仓须实际执行门禁才能阻断合并。[REVIEW](../skills/spec-governance/modes/REVIEW.md) 复核归属与种类是否名副其实，即使扫描为零也要做语义审查。
@@ -151,11 +154,11 @@ Module 26（`formal/RepositoryScopeAndPlacement.lean`）用 Lean 4 核心库证�
 | `within`：单元的关注点全在章程内 | 子项在 `units` 里归属一条已声明职责，或在正确的家 |
 | `admit` 只在 `within` 时合法；`scoped_step`、`scoped_run` | 新子项未归属即 `NEW`，合并被阻断 |
 | `amend` 是改变章程的唯一转移 | 新增职责标 `ADDED RESPONSIBILITY`，其余章程文本变化标 `CHARTER TEXT CHANGED` |
-| `ratchet_step_iff_no_added_debt`：`addedDebt before after = [] ↔ RatchetStep before after` | `ADDED LEGACY` 当且仅当新登记里有基线没有的路径 |
-| `debt_never_grows`、`no_new_debt` | 棘轮下存量只减不增，不在初始登记里的路径永远进不了登记 |
+| `ratchet_step_iff_no_added_debt`：`addedDebt before after = [] ↔ RatchetStep before after` | `addedDebt` 列出新登记里基线没有的路径；其中不在基线范围内的报 `ADDED LEGACY`，在基线范围内的报 `DEMOTED` |
+| `debt_never_grows`、`no_new_debt` | 没有降级时存量只减不增；基线范围之外的路径永远进不了登记 |
 | `Placed`、`RootDocs`、`root_docs_are_entrypoints` | `MISPLACED_DOC`、`MISPLACED_HOME`、`MISPLACED_ROOT_FILE` |
 | `denylist_sound_iff_covers_complement` | 无对应实现；它说明为什么本协议不用黑名单 |
 
 模型不覆盖的部分，是检查器与评审的实现选择，由 `tests/test_repository_scope.py` 和评审核对，不由定理背书：
 存量在范围不变式中的位置、单元的内容、`ignore`、文档索引与种类、`entrypoint_owner`、入口名单、
-`STALE`/`RESOLVED`/`RECLASSIFIED` 的具体规则、存量目录的内部，以及一种文档是否名副其实。
+`STALE`/`RESOLVED`/`RECLASSIFIED`/`DEMOTED` 的具体规则、存量目录的内部，以及一种文档是否名副其实。

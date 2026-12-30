@@ -36,8 +36,8 @@
     },
     {
       "path": ".agents/protocol/REPOSITORY_SCOPE_V1.md",
-      "sha256": "8e22519c66ea3f84b8234e6c7896521b7bca834be63dd83dde1ae389f39e37d3",
-      "size": 12413
+      "sha256": "c85d68bda202d3f5c6291187ed4767367cdb8e67bcfe626aac162a0cc63cc9f2",
+      "size": 13030
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
@@ -51,8 +51,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/PREFLIGHT.md",
-      "sha256": "f8adb36dab1705877097b6419df1298c90071dd286d7717eaa80aaa10aabc7fb",
-      "size": 9297
+      "sha256": "622fe206f2f5cb859a7c514c02083fd8131523818985aa075d98bdbc74db2fa9",
+      "size": 9401
     },
     {
       "path": ".agents/skills/spec-governance/modes/AUTHOR.md",
@@ -61,8 +61,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/REVIEW.md",
-      "sha256": "b7673c7b18d117612fa3c7098a32f8e395fd61e7b1105cab8d743a99a9099fac",
-      "size": 10045
+      "sha256": "fee00917c80e8df7b15d9ded1a2bfeaf8219df1b23745e80b91a30904626b4c6",
+      "size": 10115
     },
     {
       "path": ".agents/skills/spec-governance/modes/COMPLIANCE.md",
@@ -91,8 +91,8 @@
     },
     {
       "path": ".agents/tools/check_repository_scope.py",
-      "sha256": "2cc7435be17b7386856452fbf41072088a2f25222b42c8c798dc217f39816268",
-      "size": 13831
+      "sha256": "8fabe7b76097e518acf978a5f5a40e1a81d23124802636863678d1042becafb9",
+      "size": 14602
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",

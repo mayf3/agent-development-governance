@@ -35,6 +35,10 @@ def owned(owner, *paths):
     return [dict(path=path, owner=owner) for path in paths]
 
 
+def without_platform():
+    return [r for r in charter()["responsibilities"] if r["id"] != "platform"]
+
+
 FILES = ("src/a.py", "README.md", "docs/README.md", "docs/specs/x.md", "docs/changes/y.md",
          "packages/p/b.js")
 
@@ -208,11 +212,9 @@ class RepositoryScopeTests(unittest.TestCase):
         self.touch("docs/DECISION-9.md")
         self.save(charter(legacy=[dict(path="docs/DECISION-9.md", reason="sneaky")]))
         self.assertIn("docs/DECISION-9.md: ADDED LEGACY", self.check(1, "--base", base))
-        slim = charter()["units"][:4]  # children of the repository root only
         shutil.rmtree(self.repo / "packages")
+        slim = charter()["units"][:4]  # children of the repository root only
         for changes, message in (
-                (dict(responsibilities=charter()["responsibilities"][:2], units=slim),
-                 "cannot remove responsibilities"),
                 (dict(scope_roots=[dict(path=".", kind="units")], units=slim), "cannot narrow or retype"),
                 (dict(scope_roots=[dict(path=".", kind="units"), dict(path="docs", kind="units")],
                       units=slim + owned("dispatch", "docs/specs", "docs/changes")), "cannot narrow or retype"),
@@ -221,6 +223,29 @@ class RepositoryScopeTests(unittest.TestCase):
                 self.save(charter(**changes))
                 self.assertIn(message, self.check(2, "--base", base))
         self.assertIn("--base must be a separate", self.check(2, "--base", self.repo))
+
+    def test_base_reports_tightening(self):
+        base = self.clone("base")
+        # A unit is re-judged as debt.
+        self.save(charter(units=[u for u in charter()["units"] if u["path"] != "src"],
+                          legacy=[dict(path="src", reason="now debt")]))
+        output = self.check(0, "--base", base)
+        self.assertIn("src: DEMOTED from dispatch to legacy", output)
+        # Content inside a unit that is not a checked location is in scope through that unit.
+        self.save(charter(scope_roots=charter()["scope_roots"] + [dict(path="src", kind="units")],
+                          legacy=[dict(path="src/a.py", reason="now debt")]))
+        self.assertIn("src/a.py: DEMOTED from inside src to legacy", self.check(0, "--base", base))
+        # At a checked location every child is judged on its own: a new file there is added debt.
+        self.touch("NOTES.md")
+        self.save(charter(legacy=[dict(path="NOTES.md", reason="sneaky")]))
+        self.assertIn("NOTES.md: ADDED LEGACY", self.check(1, "--base", base))
+        (self.repo / "NOTES.md").unlink()
+        # A responsibility may go when nothing is left under it.
+        shutil.rmtree(self.repo / "packages")
+        self.save(charter(responsibilities=without_platform(), units=[u for u in charter()["units"]
+                          if u["path"] not in ("packages", "src")], legacy=[dict(path="src", reason="now debt")]))
+        output = self.check(0, "--base", base)
+        self.assertIn("platform: REMOVED RESPONSIBILITY", output)
 
     def test_base_decides_redeclared_debt_and_owner_changes(self):
         self.touch("tools/old.sh")

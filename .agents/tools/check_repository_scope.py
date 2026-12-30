@@ -243,8 +243,6 @@ def check(repo, base, require):
         if previous is None:
             raise Invalid(f"expected an adopted scope in --base: {CONFIG}")
         old_roots, old_owners, old_debt, old_ignored, old_ids = previous[1:6]
-        if not old_ids <= identifiers:
-            raise Invalid("cannot remove responsibilities in a ratchet check")
         if not old_roots.items() <= roots.items():
             raise Invalid("cannot narrow or retype scope_roots in a ratchet check")
         if not ignored <= old_ignored:
@@ -252,8 +250,21 @@ def check(repo, base, require):
         added_ids = identifiers - old_ids
         for identifier in sorted(added_ids):
             print(f"{identifier}: ADDED RESPONSIBILITY")
+        for identifier in sorted(old_ids - identifiers):
+            print(f"{identifier}: REMOVED RESPONSIBILITY")
+        # The ratchet blocks expansion and reports tightening. Content that was in scope in the
+        # base may be re-judged as debt: a demotion. In scope means a unit of the base, or inside
+        # a unit that is not itself a checked location; at a checked location every child is
+        # judged on its own. Anything else becomes debt only as added legacy, a violation.
         for path in sorted(debt - old_debt):
-            base_failed.append(f"{path}: ADDED LEGACY")
+            if path in old_owners:
+                print(f"{path}: DEMOTED from {old_owners[path]} to legacy")
+                continue
+            inside = max((u for u in old_owners if path.startswith(u + "/")), key=len, default=None)
+            if inside is not None and inside not in old_roots:
+                print(f"{path}: DEMOTED from inside {inside} to legacy")
+            else:
+                base_failed.append(f"{path}: ADDED LEGACY")
         # Debt becomes scope only by an amendment that the reviewer reads: a new responsibility,
         # or a changed owner of the root files. A responsibility that already existed is no amendment.
         for path in sorted(set(owners) & old_debt):

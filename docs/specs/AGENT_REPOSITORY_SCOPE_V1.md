@@ -72,7 +72,7 @@ owners:
 
 ### CLM-RS-004 — 检查器实现归属判定与棘轮比较
 
-支持状态为 SUPPORTED，未发现相反证据。依据 `EVD-RS-004` 与 `EVD-RS-005`。受检位置的未归属子项、错位文档与新增存量均被报出并返回非零；棘轮比较与"新存量是旧的子集"等价；消除存量并同步登记后返回零。结论假设检查器读到的目录树与将提交的树一致，且检查器以可信版本运行。
+支持状态为 SUPPORTED，未发现相反证据。依据 `EVD-RS-004` 与 `EVD-RS-005`。受检位置的未归属子项、错位文档与基线范围之外的新增存量均被报出并返回非零；新增债务的判定与"新存量是旧的子集"等价；消除存量并同步登记后返回零。结论假设检查器读到的目录树与将提交的树一致，且检查器以可信版本运行。
 
 ## 7. Evidence relations
 
@@ -100,7 +100,7 @@ owners:
 ### EVD-RS-004 — 检查器在文件系统上的行为
 
 - Source observations / target / relation: `OBS-RS-004` / `CLM-RS-004` / SUPPORTS。
-- Bound coordinates: 源仓本次修订的 `.agents/tools/check_repository_scope.py`，blob `4e7d9cdda44a143f0d8a89d4a913a63317f7de61`；`tests/test_repository_scope.py`，blob `9ef031805c10afdd8fa9f621abda1a31b43fc318`。
+- Bound coordinates: 源仓本次修订的 `.agents/tools/check_repository_scope.py`，blob `3629f98051b0446051754c0676b863aef76efdbb`；`tests/test_repository_scope.py`，blob `d1558806cc2c07129b9e7f8d5f4fae360bf270cf`。
 - Strength/sufficiency: 真实仓库副本上的正负对照，与 `ACC-RS-002`、`ACC-RS-003` 的隔离树用例一致。
 - Limitations / provenance: 只核对位置与归属，不核对内容；文档种类是否名副其实、单元是否服务其职责由评审负责。
 
@@ -108,8 +108,8 @@ owners:
 
 - Source observations / target / relation: `OBS-RS-003` / `CLM-RS-004` / SUPPORTS。
 - Bound coordinates: 同一 blob `6a856c259cbaac344030b74695da0a89fc26f624`。
-- Strength/sufficiency: `ratchet_step_iff_no_added_debt` 给出新增债务为空当且仅当新旧存量是子集关系；`debt_never_grows` 与 `no_new_debt` 给出棘轮轨迹下可达存量全在初始存量内、初始不在的路径永远不进存量。
-- Limitations / provenance: 模型的存量是列表的子集关系。`RECLASSIFIED`、`STALE`、`RESOLVED` 与入口职责的规则是检查器的扩展，不在定理内。
+- Strength/sufficiency: `ratchet_step_iff_no_added_debt` 给出新增债务为空当且仅当新旧存量是子集关系；`debt_never_grows` 与 `no_new_debt` 给出纯棘轮轨迹下可达存量全在初始存量内、初始不在的路径永远不进存量。
+- Limitations / provenance: 模型的存量是列表的子集关系。检查器对新增债务的路径再分两类：在基线范围内的是降级，范围之外的是越界。`DEMOTED`、`RECLASSIFIED`、`STALE`、`RESOLVED` 与入口职责的规则是检查器的扩展，不在定理内。
 
 ## 8. Decisions
 
@@ -134,8 +134,8 @@ owners:
 ### DEC-RS-004 — 存量登记加棘轮，不自动吸收，不洗白
 
 - Decision owner: repository owner。
-- Decision: 首次采用时空表扫描基线，逐条复核后登记并写明原因。相对基线，不得新增登记、把存量改记到已有职责、保留已消失的单元或登记、删除职责、缩减受检位置或扩大忽略。存量转为正式单元只有一条路：随一条新增职责，或更换后的入口职责，一起被认领；这是一次章程修订。
-- Rejected alternative / reason: 首次采用即硬失败，或自动把现状吸收为基线。前者让已有仓库无法采用，后者把待审改动当成基线。允许改记到已有职责同样不接受：职责没变，判断却被改写，等于把存量洗白。
+- Decision: 首次采用时空表扫描基线，逐条复核后登记并写明原因。相对基线，不得把基线范围之外的路径登记为存量、把存量改记到已有职责、保留已消失的单元或登记、缩减受检位置或扩大忽略。棘轮拦的是扩张，不拦收紧：基线中在范围内的内容可以降级为存量，职责可以删除，两者都随变更一起评审。存量转为正式单元只有一条路：随一条新增职责，或更换后的入口职责，一起被认领；这是一次章程修订。
+- Rejected alternative / reason: 首次采用即硬失败，或自动把现状吸收为基线。前者让已有仓库无法采用，后者把待审改动当成基线。允许改记到已有职责同样不接受：职责没变，判断却被改写，等于把存量洗白。拦下一切新增登记同样不接受：它会把诚实收紧当作扩张，逼人保留一份名不副实的章程。
 
 ### DEC-RS-005 — 机器阻断位置，评审判断语义
 
@@ -163,7 +163,7 @@ owners:
 
 ### CTR-RS-005 — 存量只减不增
 
-`legacy` MUST 只登记首次采用时逐条复核过的既有越界项，并写明原因。相对已采用的基线，MUST NOT 新增 `legacy` 条目、把存量改记到已有职责、保留已消失的单元或登记、删除职责、缩减或改型受检位置、扩大 `ignore`。越界项消除后 MUST 同步删除其登记。存量转为正式单元 MUST 随一条新增职责或更换后的入口职责一起进行。登记 MUST NOT 被解释为扩张授权，MUST NOT 用全局总数抵扣（`DEC-RS-004`）。
+`legacy` MUST 只登记首次采用时逐条复核过的既有越界项，并写明原因。相对已采用的基线，MUST NOT 把基线范围之外的路径登记为 `legacy`、把存量改记到已有职责、保留已消失的单元或登记、缩减或改型受检位置、扩大 `ignore`。基线中在范围内的单元或其内部内容改记为存量是降级，删除职责是收紧；两者 MUST 随变更一起评审。越界项消除后 MUST 同步删除其登记。存量转为正式单元 MUST 随一条新增职责或更换后的入口职责一起进行。登记 MUST NOT 被解释为扩张授权，MUST NOT 用全局总数抵扣（`DEC-RS-004`）。
 
 ### CTR-RS-006 — 执行与证据分离
 
@@ -192,11 +192,11 @@ owners:
 ### ACC-RS-003 — 基线棘轮
 
 - Contracts: `CTR-RS-005`。
-- Method: 复制已通过的树作为基线，再分别：新增 `legacy` 条目、把存量改记到已有职责、随新增职责认领存量、更换入口职责并认领根目录存量文件、保留已消失的单元或登记、删除职责、缩减或改型受检位置、扩大 `ignore`、新增职责与单元、把检查器指向同一检出。
+- Method: 复制已通过的树作为基线，再分别：在受检位置新增 `legacy` 条目、把基线的单元或其内部内容改记为存量、把存量改记到已有职责、随新增职责认领存量、更换入口职责并认领根目录存量文件、保留已消失的单元或登记、删除职责、缩减或改型受检位置、扩大 `ignore`、新增职责与单元、把检查器指向同一检出。
 - Environment: 两个临时检出。
 - Required evidence: 每种变更的退出码与输出行。
-- Expected result: 两种认领路径通过并标出 `RECLASSIFIED` 与 `ADDED RESPONSIBILITY` 或 `CHARTER TEXT CHANGED`；新增职责与单元通过；其余变更退出 1 或 2 并指明原因；同一检出被拒绝。
-- Failure condition: 新增登记、改记到已有职责、保留已消失的登记、删除职责或扩大忽略被放过。
+- Expected result: 降级与删除职责通过并标出 `DEMOTED` 与 `REMOVED RESPONSIBILITY`；两种认领路径通过并标出 `RECLASSIFIED` 与 `ADDED RESPONSIBILITY` 或 `CHARTER TEXT CHANGED`；新增职责与单元通过；其余变更退出 1 或 2 并指明原因；同一检出被拒绝。
+- Failure condition: 受检位置或范围之外的新增登记、改记到已有职责、保留已消失的登记或扩大忽略被放过，或一次收紧被当作越界拦下。
 
 ### ACC-RS-004 — 分发自足
 

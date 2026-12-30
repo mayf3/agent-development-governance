@@ -45,8 +45,9 @@ An inbound unit lands under an assigned unit and serves a declared
 responsibility, or the result is `AMEND_CHARTER_FIRST`: amend
 `responsibilities` through the Authority route with independent review,
 then move it. A new direct child of a scope root that nobody declared is
-`REJECT_UNASSIGNED`; so is a legacy entry the change adds or re-declares
-under a responsibility that already existed. A document outside the home of
+`REJECT_UNASSIGNED`; so is a legacy entry the change adds outside the
+base's in-scope content or re-declares under a responsibility that already
+existed. Re-judging in-scope content as debt is a `DEMOTED` line for review. A document outside the home of
 its kind, a root file outside the `entrypoint_owner` or a second home for a
 document kind is `REJECT_MISPLACED`. Keep `project` and the README purpose
 true in the same change. Do not move first and amend later. A missing
