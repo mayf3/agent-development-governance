@@ -6,6 +6,17 @@ This file belongs only to `mayf3/agent-development-governance`. It is not part o
 
 Publish immutable, versioned governance distributions that consuming repositories may explicitly adopt at an exact commit.
 
+## Repository scope
+
+The closed-world charter of this repository is `.agents/local/repository-scope.json` under the
+[scope protocol](../protocol/REPOSITORY_SCOPE_V1.md): nine responsibilities, eight scope roots,
+and the reviewed legacy debt. Run `python3 -B .agents/tools/check_repository_scope.py . --require-scope`
+before merging. The legacy list holds the layer-2/3 material this repository accumulated before the
+charter existed (business workflow templates, CTO workbench orders, HR change requests,
+instance-bound configuration and scripts). It is debt, not permission:
+nothing may be added under those paths, and each entry leaves when its content moves to the
+owning repository. New material needs a declared responsibility first.
+
 ## Current authority state
 
 ```text

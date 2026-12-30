@@ -27,6 +27,31 @@ a missing or invalid required declaration. Permit the minimal repair and
 recheck. Repositories without a declared or adopted boundary retain their
 existing route.
 
+## Repository scope before moving anything in
+
+If `.agents/local/repository-scope.json` exists, read `project`,
+`responsibilities`, `non_goals` and `entrypoint_owner` first. Apply the
+[scope protocol](../../../protocol/REPOSITORY_SCOPE_V1.md) to every
+directory, file, template, order or vendored material the change brings
+into the repository. Run
+`python3 -B .agents/tools/check_repository_scope.py .` from the repo root.
+Record exactly one result and its basis:
+
+```text
+SCOPE_CHECK = PASS | REJECT_UNASSIGNED | REJECT_MISPLACED | AMEND_CHARTER_FIRST
+```
+
+An inbound unit lands under an assigned unit and serves a declared
+responsibility, or the result is `AMEND_CHARTER_FIRST`: amend
+`responsibilities` through the Authority route with independent review,
+then move it. A new direct child of a scope root that nobody declared is
+`REJECT_UNASSIGNED`; so is a legacy entry the change adds or re-declares
+under a responsibility that already existed. A document outside the home of
+its kind, a root file outside the `entrypoint_owner` or a second home for a
+document kind is `REJECT_MISPLACED`. Keep `project` and the README purpose
+true in the same change. Do not move first and amend later. A missing
+declaration leaves the existing route unchanged.
+
 ## Procedure
 
 Resume an existing valid record for the same authorized request; do not recreate a full census merely because the session or packet name changed. Read only active relevant authorities and the evidence needed for the next action. A current summary is an index, not authorization. For expanding delivery, use the grammar's Bounded delivery loop and the existing Brief's conditional delivery fields.

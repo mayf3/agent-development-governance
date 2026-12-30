@@ -205,6 +205,15 @@ Where locally adopted, check [repository boundaries](protocol/REPOSITORY_BOUNDAR
 before starting work and during independent review. Each repository owns its
 declaration, rules and reviewed legacy entries.
 
+Where locally adopted, check [repository scope](protocol/REPOSITORY_SCOPE_V1.md)
+before moving any directory, file, template, order or vendored material into
+a repository, and during independent review. The declaration states what
+project the repository is and which responsibilities it serves. Every direct
+child of a checked location must serve one of them, be a reviewed legacy
+entry or sit in the home of its document kind. Adding a responsibility is a
+charter amendment with its own review; a legacy entry becomes scope only
+through such an amendment.
+
 After local adoption, apply `AGENT_REPOSITORY_QUALITY_V1` to the affected
 surface. For changes to entrypoints, documents, ownership, structure or
 publication, use the [repository quality guide](protocol/REPOSITORY_QUALITY_V1.md).

@@ -21,6 +21,22 @@ jobs:
           python-version: "3.12"
       - name: Check deterministic distribution manifest
         run: python3 tools/build_manifest.py --check
+      - name: Check the repository's own scope charter, ratcheted against the base
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BEFORE: ${{ github.event.before }}
+        # The first adoption has no base declaration to ratchet against.
+        run: |
+          python3 -B .agents/tools/check_repository_scope.py . --require-scope
+          case "$EVENT_NAME" in
+            pull_request) git fetch --no-tags --depth=1 origin "$BASE_REF" ;;
+            push) git fetch --no-tags --depth=1 origin "$BEFORE" || exit 0 ;;
+          esac
+          base="$(mktemp -d)"
+          git worktree add --detach "$base" FETCH_HEAD
+          test -f "$base/.agents/local/repository-scope.json" || exit 0
+          python3 -B .agents/tools/check_repository_scope.py . --require-scope --base "$base"
       - name: Verify 11 public source observations at the tested commit
         run: python3 -ISB tools/governance/verify_all_platform_invariants.py --public --governance-head "$GITHUB_SHA"
       - name: Install parser dependencies for the historical predecessor tests

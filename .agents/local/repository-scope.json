@@ -1,0 +1,551 @@
+{
+  "schema_version": 1,
+  "project": "Agent 开发治理的分发源：发布不可变、版本化的治理分发包（语法、协议、schema、只读检查工具），供消费仓在精确提交点显式采用；不承载任何具体业务。",
+  "responsibilities": [
+    {
+      "id": "distribution",
+      "statement": "可分发的治理语法、协议、schema、模板与只读工具，以及分发清单和完整性工具"
+    },
+    {
+      "id": "models",
+      "statement": "关键机制的 Lean 形式化模型与配套的可执行示例"
+    },
+    {
+      "id": "records",
+      "statement": "本仓接受的治理 Spec、交付记录、理由、证据与发布记录"
+    },
+    {
+      "id": "verification",
+      "statement": "分发工具、检查器与模型的测试"
+    },
+    {
+      "id": "platform_gates",
+      "statement": "把模型绑定到实际平台的只读门禁与健康审计，不写业务状态"
+    },
+    {
+      "id": "platform_ops",
+      "statement": "本机平台的运维与集成脚本；不承载业务流程定义、端口或实例身份"
+    },
+    {
+      "id": "shared_sdk",
+      "statement": "供多个工作台复用、与具体业务无关的共享桥接包"
+    },
+    {
+      "id": "entrypoints",
+      "statement": "入口、许可、贡献、变更日志与版本文件"
+    },
+    {
+      "id": "community",
+      "statement": "社区健康文件与 CI"
+    }
+  ],
+  "non_goals": [
+    "承载任何具体业务工作台的流程定义、CTO 工单或 HR 变更请求",
+    "绑定部署端点、端口或实例身份",
+    "替代消费仓的产品方向、架构与验收决定"
+  ],
+  "scope_roots": [
+    {
+      "path": ".",
+      "kind": "units"
+    },
+    {
+      "path": "docs",
+      "kind": "docs"
+    },
+    {
+      "path": "packages",
+      "kind": "units"
+    },
+    {
+      "path": "tools",
+      "kind": "units"
+    },
+    {
+      "path": "tools/governance",
+      "kind": "units"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests",
+      "kind": "units"
+    },
+    {
+      "path": "tools/governance/hr-change-requests",
+      "kind": "units"
+    },
+    {
+      "path": "tools/governance/workflow-templates",
+      "kind": "units"
+    }
+  ],
+  "entrypoint_owner": "entrypoints",
+  "units": [
+    {
+      "path": ".agents",
+      "owner": "distribution"
+    },
+    {
+      "path": ".github",
+      "owner": "community"
+    },
+    {
+      "path": ".gitignore",
+      "owner": "entrypoints"
+    },
+    {
+      "path": "AGENTS.md",
+      "owner": "entrypoints"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "owner": "entrypoints"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "owner": "entrypoints"
+    },
+    {
+      "path": "LICENSE",
+      "owner": "entrypoints"
+    },
+    {
+      "path": "README.md",
+      "owner": "entrypoints"
+    },
+    {
+      "path": "VERSION",
+      "owner": "entrypoints"
+    },
+    {
+      "path": "archives",
+      "owner": "records"
+    },
+    {
+      "path": "distribution",
+      "owner": "distribution"
+    },
+    {
+      "path": "docs",
+      "owner": "records"
+    },
+    {
+      "path": "docs/bootstrap",
+      "owner": "archive"
+    },
+    {
+      "path": "docs/changes",
+      "owner": "change"
+    },
+    {
+      "path": "docs/conformance",
+      "owner": "conformance"
+    },
+    {
+      "path": "docs/evidence",
+      "owner": "evidence"
+    },
+    {
+      "path": "docs/guides",
+      "owner": "guide"
+    },
+    {
+      "path": "docs/rationale",
+      "owner": "rationale"
+    },
+    {
+      "path": "docs/releases",
+      "owner": "release"
+    },
+    {
+      "path": "docs/specs",
+      "owner": "authority"
+    },
+    {
+      "path": "examples",
+      "owner": "models"
+    },
+    {
+      "path": "formal",
+      "owner": "models"
+    },
+    {
+      "path": "packages",
+      "owner": "shared_sdk"
+    },
+    {
+      "path": "packages/workbench-bridge",
+      "owner": "shared_sdk"
+    },
+    {
+      "path": "tests",
+      "owner": "verification"
+    },
+    {
+      "path": "tools",
+      "owner": "distribution"
+    },
+    {
+      "path": "tools/build_manifest.py",
+      "owner": "distribution"
+    },
+    {
+      "path": "tools/check_integration.py",
+      "owner": "distribution"
+    },
+    {
+      "path": "tools/check_rule_evolution.py",
+      "owner": "distribution"
+    },
+    {
+      "path": "tools/governance",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/check_content_primitives_gate.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_cross_layer_contract.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_cto_order_packet_gate.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_delivery_accountability.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_e2e_liveness_gate.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_formal_invariants_binding.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_intake_sla_visibility_gate.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_owner_pending_card_gate.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_personal_thin_shell_gate.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_reply_soundness_gate.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_role_binding_gate.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_token_budget_gate.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/check_workbench_compliance.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/circuit_breaker.py",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/compact_attempts_ledger.py",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/enable_daily_main_reset_0400.py",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/graceful_restart_agent_core.sh",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/hr-change-requests",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/hr_governance_integration.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/human_cockpit_aggregator.py",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/owner_pending_reconciler.py",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/platform_health_audit.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/qa_feedback_loop_helper.py",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/register_workflow_template.py",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/governance/simulate_workflow_chaos.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/startup_preflight_check.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/verify_all_platform_invariants.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/verify_governance_patch.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/verify_interconnection.py",
+      "owner": "platform_gates"
+    },
+    {
+      "path": "tools/governance/workflow-templates",
+      "owner": "platform_ops"
+    },
+    {
+      "path": "tools/publish_bootstrap.sh",
+      "owner": "distribution"
+    },
+    {
+      "path": "tools/replay_consumers.py",
+      "owner": "distribution"
+    },
+    {
+      "path": "tools/validate_anchored_delivery.py",
+      "owner": "distribution"
+    },
+    {
+      "path": "tools/vendor.py",
+      "owner": "distribution"
+    },
+    {
+      "path": "tools/verify_vendor.py",
+      "owner": "distribution"
+    }
+  ],
+  "legacy": [
+    {
+      "path": "tools/governance/cto-workbench-requests/content-review-workbench-v1-request.json",
+      "reason": "layer-2/3 内容；归属：content-review-workbench（目标仓仅在本地、无远端，无法开 PR）；耦合：测试绑定（test_cto_order_packet_gate）；处置：目标仓仅在本地、无远端，无法开 PR；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/dsh-agent-core-token-budget-and-session-bound-v1-request.json",
+      "reason": "layer-2/3 内容；归属：dsh-agent-core（公开 GitHub 仓）；耦合：测试绑定（test_cto_order_packet_gate）；处置：含本机路径，迁入前须脱敏（隐私规范 CTR-RP-002）；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/external-wisdom-workbench-v1-request.json",
+      "reason": "layer-2/3 内容；归属：无仓；工作台被直接建在本仓未合并分支（）；耦合：零引用；处置：需 Owner 决定：本身即范围违规"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/game-workbench-v1-request.json",
+      "reason": "layer-2/3 内容；归属：pixel-game-lab（待确认）（目标仓仅在本地、无远端，无法开 PR）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/legacy-workbenches-ui-and-bridge-wave1-request.json",
+      "reason": "layer-2/3 内容；归属：拆分 portal / publish / article-review-platform（前两者仅本地）；耦合：零引用；处置：需 Owner 决定：无单一归属"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/needs-workbench-v1-request.json",
+      "reason": "layer-2/3 内容；归属：needs-workbench（目标仓仅在本地、无远端，无法开 PR）；耦合：零引用；处置：目标仓仅在本地、无远端，无法开 PR"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/owner-pending-to-human-card-bridge-v1-request.json",
+      "reason": "layer-2/3 内容；归属：svc-workflow（公开 GitHub 仓）；耦合：零引用；处置：含本机路径，迁入前须脱敏（隐私规范 CTR-RP-002）；之后 仓内零引用，可随目标仓 PR 直接迁出并删除本条"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/personal-reply-soundness-and-liveness-v1-request.json",
+      "reason": "layer-2/3 内容；归属：personal（目标仓仅在本地、无远端，无法开 PR；本地在非 main 分支）；耦合：零引用；处置：目标仓仅在本地、无远端，无法开 PR"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/personal-thin-shell-workflow-unification-v1-request.json",
+      "reason": "layer-2/3 内容；归属：personal（目标仓仅在本地、无远端，无法开 PR）；耦合：零引用；处置：目标仓仅在本地、无远端，无法开 PR"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/podcast-benchmark-workbench-v1-request.json",
+      "reason": "layer-2/3 内容；归属：podcast-workbench-v2（目标仓仅在本地、无远端，无法开 PR）；耦合：测试绑定（test_cto_order_packet_gate）；处置：目标仓仅在本地、无远端，无法开 PR；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/svc-workflow-intake-sla-and-assistance-visibility-v1-request.json",
+      "reason": "layer-2/3 内容；归属：svc-workflow（公开 GitHub 仓）；耦合：测试绑定（test_intake_sla_visibility_gate）；处置：含本机路径，迁入前须脱敏（隐私规范 CTR-RP-002）；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/token-quota-workbench-v1-request.json",
+      "reason": "layer-2/3 内容；归属：token-quota-workbench（目标仓仅在本地、无远端，无法开 PR）；耦合：测试绑定（test_cto_order_packet_gate）；处置：目标仓仅在本地、无远端，无法开 PR；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/wf-observer-seaside-closure-v2-request.json",
+      "reason": "layer-2/3 内容；归属：wf-observer（私有 GitHub 仓）；耦合：零引用；处置：仓内零引用，可随目标仓 PR 直接迁出并删除本条"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/wf-observer-visual-and-bridge-upgrade-v1.json",
+      "reason": "layer-2/3 内容；归属：wf-observer（私有 GitHub 仓）；耦合：零引用；处置：仓内零引用，可随目标仓 PR 直接迁出并删除本条"
+    },
+    {
+      "path": "tools/governance/cto-workbench-requests/workflow-workbench-v1-request.json",
+      "reason": "layer-2/3 内容；归属：wf-observer（私有 GitHub 仓）；耦合：零引用；处置：仓内零引用，可随目标仓 PR 直接迁出并删除本条"
+    },
+    {
+      "path": "tools/governance/governance-ssot.json",
+      "reason": "layer-2/3 内容；归属：拆四份：portal / dsh-agent-core / wf-observer / svc-workflow（多数仅本地）；耦合：测试绑定（test_autonomous_governance、verify_governance_patch 默认）；处置：已被 portal-data.json 取代；需 Owner 决定：退役还是拆分"
+    },
+    {
+      "path": "tools/governance/hr-change-requests/cto-workbench-factory-role-upgrade.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：测试绑定（hr_governance_integration 默认包与三个测试）；处置：需 Owner 决定；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/hr-change-requests/hr-bip-single-platform-dist-v1-repair.json",
+      "reason": "layer-2/3 内容；归属：publish（目标仓仅在本地、无远端，无法开 PR）；耦合：测试绑定（test_hr_governance_integration）；处置：目标仓仅在本地、无远端，无法开 PR；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/hr-change-requests/hr-cto-order-target-repo-path-v4.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/hr-change-requests/hr-knowledge-os-cutover-packet.json",
+      "reason": "layer-2/3 内容；归属：knowledge-os（私有 GitHub 仓）；耦合：零引用；处置：仓内零引用，可随目标仓 PR 直接迁出并删除本条"
+    },
+    {
+      "path": "tools/governance/hr-change-requests/hr-l4-circuit-breaker-patch.json",
+      "reason": "layer-2/3 内容；归属：dsh-agent-core（待确认）（公开 GitHub 仓）；耦合：测试绑定（test_hr_governance_integration）；处置：需 Owner 决定；含本机路径，迁入前须脱敏（隐私规范 CTR-RP-002）；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/hr-change-requests/hr-role-binding-drift-fix-v1.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/hr-change-requests/hr-round2-agents-md-hardening-pack.json",
+      "reason": "layer-2/3 内容；归属：openclaw-skills（公开 GitHub 仓）；耦合：测试绑定（test_hr_governance_integration）；处置：含本机路径，迁入前须脱敏（隐私规范 CTR-RP-002）；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/hr-change-requests/hr-workflow-version-upgrade-channel.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：CI 绑定（verify_all_platform_invariants --public 观测）；处置：需 Owner 决定；迁出须同步改 CI 观测"
+    },
+    {
+      "path": "tools/governance/relay-rules.json",
+      "reason": "layer-2/3 内容；归属：portal / publish（目标仓仅在本地、无远端，无法开 PR）；耦合：门禁绑定（verify_interconnection 硬编码）；处置：无运行时消费者，portal-data.json 已表达同一张图；需 Owner 决定：退役还是迁出"
+    },
+    {
+      "path": "tools/governance/run_knowledge_os_upgrade.sh",
+      "reason": "layer-2/3 内容；归属：knowledge-os（私有 GitHub 仓）；耦合：零引用；处置：脚本内 KOS_REPO 路径已过期；修正后 仓内零引用，可随目标仓 PR 直接迁出并删除本条"
+    },
+    {
+      "path": "tools/governance/scheduled-triggers",
+      "reason": "layer-2/3 内容；归属：agent-control（HR→CTO 工厂，与其触发的工作流模板同仓）；耦合：零引用；处置：目录内仅一份 HR 平台定时巡检触发器，从未导入；随目标仓草稿 PR 迁出后删除本条"
+    },
+    {
+      "path": "tools/governance/verify_publish_18770_smoke.py",
+      "reason": "layer-2/3 内容；归属：publish（目标仓仅在本地、无远端，无法开 PR）；耦合：测试绑定（test_hr_governance_integration 按模块名导入）；处置：目标仓仅在本地、无远端，无法开 PR；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/workflow-templates/assistance_sla_escalation_v1.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/workflow-templates/baby_edu_3d_print_v1.json",
+      "reason": "layer-2/3 内容；归属：无仓（family-education 无对应仓）（）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/workflow-templates/biz_mvp_gate_v1.json",
+      "reason": "layer-2/3 内容；归属：business-workbench（目标仓仅在本地、无远端，无法开 PR）；耦合：零引用；处置：目标仓仅在本地、无远端，无法开 PR"
+    },
+    {
+      "path": "tools/governance/workflow-templates/cto_workbench_build_order_v2.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：测试绑定（三个测试与两份 HR 工单）；处置：需 Owner 决定；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/workflow-templates/daily_thought_capture_v1.json",
+      "reason": "layer-2/3 内容；归属：knowledge-os（私有 GitHub 仓）；耦合：零引用；处置：仓内零引用，可随目标仓 PR 直接迁出并删除本条"
+    },
+    {
+      "path": "tools/governance/workflow-templates/formal_futures_to_article_v1.json",
+      "reason": "layer-2/3 内容；归属：agent-futures（私有 GitHub 仓）；耦合：零引用；处置：仓内零引用，可随目标仓 PR 直接迁出并删除本条"
+    },
+    {
+      "path": "tools/governance/workflow-templates/game_asset_pipeline_v1.json",
+      "reason": "layer-2/3 内容；归属：pixel-game-lab（目标仓仅在本地、无远端，无法开 PR）；耦合：零引用；处置：目标仓仅在本地、无远端，无法开 PR"
+    },
+    {
+      "path": "tools/governance/workflow-templates/game_image_to_pixel_component_v1.json",
+      "reason": "layer-2/3 内容；归属：pixel-game-lab（目标仓仅在本地、无远端，无法开 PR）；耦合：零引用；处置：目标仓仅在本地、无远端，无法开 PR；文件内 target_repo_path 已过期"
+    },
+    {
+      "path": "tools/governance/workflow-templates/game_playable_gate_v1.json",
+      "reason": "layer-2/3 内容；归属：未定（pixel-game-lab 或 real-game）（）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/workflow-templates/game_video_to_3d_anim_v1.json",
+      "reason": "layer-2/3 内容；归属：motion-asset-library（私有 GitHub 仓）；耦合：零引用；处置：仓内零引用，可随目标仓 PR 直接迁出并删除本条"
+    },
+    {
+      "path": "tools/governance/workflow-templates/game_weekly_regression_v1.json",
+      "reason": "layer-2/3 内容；归属：pixel-game-lab（目标仓仅在本地、无远端，无法开 PR）；耦合：零引用；处置：目标仓仅在本地、无远端，无法开 PR；文件内 target_repo_path 已过期"
+    },
+    {
+      "path": "tools/governance/workflow-templates/hr_agent_onboarding_v4_proposal.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/workflow-templates/hr_workflow_definition_upgrade_v1.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/workflow-templates/intent_to_workflow_factory_v1.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/workflow-templates/knowledge_curation_v1.json",
+      "reason": "layer-2/3 内容；归属：knowledge-os（私有 GitHub 仓；本地在非 main 分支）；耦合：测试绑定（test_hr_governance_integration、register_workflow_template 默认）；处置：personal 仓已有一份分叉副本，先合并差异；被本仓测试/门禁绑定，须先改为合成夹具"
+    },
+    {
+      "path": "tools/governance/workflow-templates/podcast_benchmark_deconstruction_v1.json",
+      "reason": "layer-2/3 内容；归属：podcast-workbench-v2（目标仓仅在本地、无远端，无法开 PR）；耦合：零引用；处置：目标仓仅在本地、无远端，无法开 PR；recommended_domain 误标为 knowledge-os"
+    },
+    {
+      "path": "tools/governance/workflow-templates/podcast_to_video_v1.json",
+      "reason": "layer-2/3 内容；归属：podcast-workbench-v2（目标仓仅在本地、无远端，无法开 PR）；耦合：零引用；处置：目标仓仅在本地、无远端，无法开 PR；recommended_domain 误标为 knowledge-os"
+    },
+    {
+      "path": "tools/governance/workflow-templates/qa_to_life_feedback_v1.json",
+      "reason": "layer-2/3 内容；归属：未定（publish 或 personal）（）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/workflow-templates/release_smoke_verify_v1.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：零引用；处置：需 Owner 决定"
+    },
+    {
+      "path": "tools/governance/workflow-templates/tutorial_from_kb_v1.json",
+      "reason": "layer-2/3 内容；归属：knowledge-os（私有 GitHub 仓）；耦合：零引用；处置：仓内零引用，可随目标仓 PR 直接迁出并删除本条"
+    },
+    {
+      "path": "tools/governance/workflow-templates/weekly_ops_digest_v1.json",
+      "reason": "layer-2/3 内容；归属：HR→CTO 工厂，无自然归属仓（）；耦合：零引用；处置：需 Owner 决定"
+    }
+  ],
+  "ignore": [
+    "__pycache__",
+    ".DS_Store",
+    ".worktree"
+  ]
+}

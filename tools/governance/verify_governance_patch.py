@@ -2,7 +2,7 @@
 """
 verify_governance_patch.py — Formal Verification & Closed-Loop Governance Evaluator.
 
-Implements the mathematical model from docs/AUTONOMOUS_GOVERNANCE_SPEC_V1.md:
+Implements the mathematical model from docs/rationale/autonomous-governance/AUTONOMOUS_GOVERNANCE_SPEC_V1.md:
 - Theorem 1: Hard Safety Invariants (I1 ownership, I2 prompt hygiene <=150/150/80,
              I3 human gate on external publish, I4 DAG integrity + rollback anchor).
 - Theorem 2: L0 Fault Isolation (circuit-breaker short-circuit when H_t != 1).

@@ -55,6 +55,9 @@ MODEL_CONVERGENCE_DISTRIBUTED = yes
 REPOSITORY_PRIVACY_SPEC_STATUS = accepted
 REPOSITORY_QUALITY_SPEC_STATUS = accepted
 REPOSITORY_QUALITY_DISTRIBUTED = yes (working candidate)
+REPOSITORY_SCOPE_SPEC_STATUS = proposed
+REPOSITORY_SCOPE_DISTRIBUTED = yes (working candidate)
+REPOSITORY_SCOPE_ADOPTED_HERE = yes (own charter declared; legacy ratcheting down)
 MODEL_GUIDED_DEVELOPMENT_SPEC_STATUS = accepted
 MODEL_GUIDED_DEVELOPMENT_DISTRIBUTED = yes (working candidate)
 BOOTSTRAP_V0_STATUS = superseded
@@ -108,13 +111,15 @@ Complex work gets enough planning. Dangerous work gets stronger authorization, c
 │   ├── SPEC_GOVERNANCE_V1.md
 │   ├── REPOSITORY_QUALITY_V1.md
 │   ├── REPOSITORY_BOUNDARY_V1.md
+│   ├── REPOSITORY_SCOPE_V1.md
 │   ├── SPEC_GOVERNANCE_V0.md        # historical compatibility
 │   └── SPEC_FORMAT_V0.md
 ├── skills/spec-governance/
 ├── schemas/repository-boundary.schema.json
+├── schemas/repository-scope.schema.json
 ├── schemas/governance-route.schema.json
-├── tools/check_repository_boundary.py
 ├── tools/{validate_governance_route.py,repository_layout.py,review_transfer.py}
+├── tools/{check_repository_boundary.py,check_repository_scope.py}
 └── templates/
     ├── CHANGE_BRIEF_TEMPLATE.md
     ├── EXEC_PLAN_TEMPLATE.md

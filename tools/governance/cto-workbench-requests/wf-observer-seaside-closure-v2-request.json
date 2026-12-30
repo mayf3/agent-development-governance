@@ -1,7 +1,7 @@
 {
   "request_id": "cto-wb-req-wf-observer-seaside-closure-v2-20261223",
   "assignee": "agt_cto-agent",
-  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "spec_ref": "docs/rationale/workbench-factory/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
   "shared_sdk": "packages/workbench-bridge/",
   "visual_system_ref": "/Users/yanfenma/workspace/project/mayf3-visual-system",
   "workbench_name": "wf-observer",

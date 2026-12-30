@@ -1,7 +1,7 @@
 {
   "request_id": "cto-wb-req-needs-workbench-v1-20261220",
   "assignee": "agt_cto-agent",
-  "spec_ref": "docs/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
+  "spec_ref": "docs/rationale/workbench-factory/CTO_WORKBENCH_FACTORY_SPEC_V1.md",
   "shared_sdk": "packages/workbench-bridge/",
   "workbench_name": "needs-workbench",
   "display_name": "独立需求整理与立项工作台",

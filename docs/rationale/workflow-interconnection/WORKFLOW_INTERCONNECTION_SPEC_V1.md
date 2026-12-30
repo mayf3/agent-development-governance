@@ -1,6 +1,6 @@
 # 跨工作台与工作流接力互联架构规范 v1.0
 
-- 形式化数学建模与证明 PDF 源码：`docs/workflow_interconnection_spec.tex`
+- 形式化数学建模与证明 PDF 源码：`docs/rationale/workflow-interconnection/workflow_interconnection_spec.tex`
 - 共享底座 SDK（Python + Node ESM 双运行时）：`packages/workbench-bridge/`
 - 声明式跨工作流接力路由表：`tools/governance/relay-rules.json`
 - Stage 0 离线形式化校验器：`tools/governance/verify_interconnection.py`

@@ -122,6 +122,34 @@ class AgentEntrypoints(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn(b"BOUNDARY_VIOLATION", result.stdout)
 
+    def test_installed_repository_scope_links_and_example(self):
+        protocol = self.target / ".agents/protocol/REPOSITORY_SCOPE_V1.md"
+        for name in (".agents/README.md",
+                     ".agents/skills/spec-governance/modes/PREFLIGHT.md",
+                     ".agents/skills/spec-governance/modes/REVIEW.md"):
+            links = re.findall(r"\]\(([^)]+REPOSITORY_SCOPE_V1\.md)\)", self.installed(name))
+            self.assertEqual([(self.target / name).parent.joinpath(p).resolve() for p in links],
+                             [protocol.resolve()])
+        self.assertTrue((self.target / ".agents/schemas/repository-scope.schema.json").is_file())
+        declaration = ".agents/local/repository-scope.json"
+        self.assertFalse((self.target / declaration).exists())
+        example = re.search(r"```json\n(.*?)\n```", protocol.read_text(encoding="utf-8"), re.S)[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            base, candidate = Path(tmp) / "base", Path(tmp) / "candidate"
+            for tree in (base, candidate):
+                for name in ("src", ".agents/local", "docs/specs", "docs/changes", "packages/core"):
+                    (tree / name).mkdir(parents=True)
+                (tree / declaration).write_text(example, encoding="utf-8")
+                (tree / "README.md").write_text("entry\n", encoding="utf-8")
+                (tree / "docs/README.md").write_text("index\n", encoding="utf-8")
+            cmd = [sys.executable, "-ISB", self.target / ".agents/tools/check_repository_scope.py",
+                   candidate, "--require-scope", "--base", base]
+            self.assertIn(b"OK", subprocess.check_output(cmd, cwd=candidate, timeout=10))
+            (candidate / "NOTES.md").write_text("stray\n", encoding="utf-8")
+            result = subprocess.run(cmd, cwd=candidate, capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"SCOPE_VIOLATION", result.stdout)
+
     def test_installed_branch_probe_tracks_reuse_and_reversion(self):
         index = self.installed(".agents/README.md")
         guide = self.installed(".agents/protocol/REPOSITORY_QUALITY_V1.md")
