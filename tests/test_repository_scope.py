@@ -275,6 +275,26 @@ class RepositoryScopeTests(unittest.TestCase):
         self.assertIn("pkgdir/a.py: RECLASSIFIED under the added responsibility install", self.check(0, "--base", base))
         shutil.rmtree(self.repo / "pkgdir")
 
+    def test_base_sees_a_legacy_file_turned_into_a_directory_and_a_directory_symlink(self):
+        self.touch("old.sh")
+        self.save(charter(legacy=[dict(path="old.sh", reason="old script")]))
+        base = self.clone("replaced")
+        (self.repo / "old.sh").unlink()
+        self.touch("old.sh/inside.py")
+        self.assertIn("old.sh: LEGACY FILE REPLACED BY A DIRECTORY", self.check(1, "--base", base))
+        (self.repo / "old.sh/inside.py").unlink()
+        (self.repo / "old.sh").rmdir()
+        self.touch("old.sh")
+        self.assertIn("OK roots=2", self.check(0, "--base", base))  # restored
+        # A symbolic link to a directory inside a legacy directory is growth too.
+        shutil.rmtree(self.repo / "packages")
+        self.touch("packages/p/b.js")
+        self.save(charter(units=[u for u in charter()["units"] if u["path"] != "packages"],
+                          legacy=[dict(path="old.sh", reason="old script"), dict(path="packages", reason="old package")]))
+        base = self.clone("linked")
+        (self.repo / "packages/link").symlink_to(self.repo / "src")
+        self.assertIn("packages/link: LEGACY GREW inside packages", self.check(1, "--base", base))
+
     def test_base_requires_presence_for_a_demotion(self):
         shutil.rmtree(self.repo / "packages")
         units = [u for u in charter()["units"] if u["path"] != "packages"]

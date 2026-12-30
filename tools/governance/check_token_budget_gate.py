@@ -148,7 +148,7 @@ def audit_agent_core(agent_core_dir: Path, policy: dict[str, Any] = DEFAULT_POLI
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit Module 21 token budget & session context invariants.")
-    parser.add_argument("--agent-core", type=Path, default=Path("/Users/yanfenma/.local/services/agent-core"))
+    parser.add_argument("--agent-core", type=Path, default=Path.home() / ".local/services/agent-core")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     report = audit_agent_core(args.agent_core)

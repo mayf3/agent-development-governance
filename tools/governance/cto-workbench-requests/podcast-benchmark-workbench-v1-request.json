@@ -7,7 +7,7 @@
   "display_name": "播客原语沉淀与顶级对标双闭环工作台（基于 podcast-workbench-v2 8776 扩展）",
   "target_binding": "127.0.0.1",
   "target_port": 8776,
-  "upgrade_existing_repo": "/Users/yanfenma/workspace/project/boke/podcast-workbench-v2",
+  "upgrade_existing_repo": "/Users/<user>/workspace/project/boke/podcast-workbench-v2",
   "core_problem": "当前播客的内部复盘、外部竞品学习笔记和日常制作稿件分散在零散 Markdown 目录中，没有结构化沉淀为统一的播客原语数据库，导致外部顶级播客/博主的拆解无法与我方播客现状做量化对标，也无法形成“拆解 -> 改造处方 -> 拍板 -> 下期制作生效 -> 下期复盘验收”的持久化闭环。",
   "database_schema_spec": {
     "engine": "sqlite3-wal",
@@ -92,8 +92,8 @@
     "升级后保持 podcast-workbench-v2 既有音频制作与分发能力 100% 不回退",
     "必须沿用并校验 mayf3-visual-system（visual-system.lock.json + body.mf-theme-seaside + --mf-* 变量），交付前跑通 tools/governance/check_workbench_compliance.py 全绿"
   ],
-  "visual_system_ref": "/Users/yanfenma/workspace/project/mayf3-visual-system",
-  "compliance_gate_cmd": "python3 tools/governance/check_workbench_compliance.py /Users/yanfenma/workspace/project/boke/podcast-workbench-v2",
-  "target_repo_path": "/Users/yanfenma/workspace/project/boke/podcast-workbench-v2",
+  "visual_system_ref": "/Users/<user>/workspace/project/mayf3-visual-system",
+  "compliance_gate_cmd": "python3 tools/governance/check_workbench_compliance.py /Users/<user>/workspace/project/boke/podcast-workbench-v2",
+  "target_repo_path": "/Users/<user>/workspace/project/boke/podcast-workbench-v2",
   "repo_mode": "init_existing"
 }

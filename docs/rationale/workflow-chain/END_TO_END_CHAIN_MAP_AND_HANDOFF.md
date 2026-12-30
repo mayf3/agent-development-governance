@@ -20,7 +20,7 @@
 
 - 全局 8 元字典序 Lyapunov 势函数：
   $$\Phi_{\text{full}}(w) = (\text{humanInterventionsLeft},\ \text{depWaitsLeft},\ \text{activeBand},\ \text{qaReturnsLeft},\ \text{nodesRemaining},\ \text{latticeSlack},\ \text{retriesLeft},\ \text{outboxPendingNat})$$
-- **真实 Lean 4 编译器实测通过**：已使用 `Lean 4.37.1` 以 `lean -DwarningAsError=true` 严苛模式实测编译 `/Users/yanfenma/workspace/project/pixel-village/formal/UnifiedWorkflowChainModel.lean`，**退出码 0、0 error、0 warning**，全部 **25 条定理**的 `#print axioms` 输出仅依赖 Lean 核心标准公理（`propext`、`Classical.choice`、`Quot.sound`），**零 `sorryAx`**。
+- **真实 Lean 4 编译器实测通过**：已使用 `Lean 4.37.1` 以 `lean -DwarningAsError=true` 严苛模式实测编译 `/Users/<user>/workspace/project/pixel-village/formal/UnifiedWorkflowChainModel.lean`，**退出码 0、0 error、0 warning**，全部 **25 条定理**的 `#print axioms` 输出仅依赖 Lean 核心标准公理（`propext`、`Classical.choice`、`Quot.sound`），**零 `sorryAx`**。
 - **跨套件兼容性全面扫描通过**：已由独立终审 subagent 逐一比对 `agent-development-governance/formal/` 现有全部 17 份 Lean 形式化文件，确认 **0 冲突、0 矛盾**；各专项定理（如 SoD `implementer ≠ reviewer`、孤儿单清理、自动发布脱敏、队列分片等）与统一主链路模型正交互补。
 - **纯 Lean 4 核心良基性证明**（零 Mathlib）：`wf_lexPair` → `wf_lex8Lt` → `no_infinite_workflow_chain`。
 - **Python 全状态空间穷举校验**：**565,248 条转移（72,704 条有效推进 + 337,920 次过期 Epoch 围栏校验 + 100 并发故障聚合防洪校验）+ v5.1 定向回归校验，0 个反例**。

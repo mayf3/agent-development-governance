@@ -140,8 +140,11 @@
 
 ## 五、存量工作流与工作树分级清理治理清单（含独立审阅修订）
 
+> 位置说明：下表提到的 `hr_agent_onboarding_v4_proposal.json`、`hr_workflow_definition_upgrade_v1.json`、`intent_to_workflow_factory_v1.json`、`assistance_sla_escalation_v1.json`、`release_smoke_verify_v1.json` 已迁至 `mayf3/agent-control` 的 `docs/factory/workflow-templates/`；`cto_workbench_build_order_v2.json` 仍在治理仓登记为存量。
+
 | 优先级 | 治理对象 | 动作 |
 |---|---|---|
+
 | **P0（立即止血，统一入口）** | 5 个 HR 核心入口：`hr_agent_onboarding_v4_proposal.json`、`hr_workflow_definition_upgrade_v1.json`、`intent_to_workflow_factory_v1.json`、以及仅存库旧入口 `hr-workflow-definition-creation-v1` 与 `agent-role-upgrade-v1`；外加 `release_smoke_verify_v1`（发布后首测，须同步切到 `host_runner_receipt`） | 全部切到 v2.0 加固门控（宿主回执 + 三档条件 Schema + 元流程双签 + 回滚终态） |
 | **P1（高频主力升级）** | `cto_workbench_build_order_v2`、`code_review_v1`、`qa_verification_v1`、`bug_triage_and_fix_v1`、`assistance_sla_escalation_v1`（超时人工升级链路） | 统一补齐 `host_runner_receipt`、`INSUFFICIENT_EVIDENCE` 弃权与 60m 单段视界 |
 | **P2（历史低频/冻结模板归档）** | 其余已无在途实例的历史/实验性模板（如 v1 旧版构建/试用模板） | 经 `hr-workflow-definition-upgrade-v1` 确认在途实例为 0 后统一标记冻结或归档，严禁直接删库 |

@@ -17,7 +17,7 @@ import argparse, datetime, gzip, json, os, pathlib, shutil, subprocess, sys, tem
 
 DEFAULT_LEDGER_JS_CANDIDATES = [
     "/tmp/dsh-agent-core-resilience/packages/workflow-execution/src/ledger.js",
-    "/Users/yanfenma/workspace/project/dsh-agent-core/packages/workflow-execution/src/ledger.js",
+    os.path.expanduser("~/workspace/project/dsh-agent-core/packages/workflow-execution/src/ledger.js"),
 ]
 
 def _find_ledger_js(explicit: str | None) -> str:
@@ -177,7 +177,7 @@ def compact(ledger_path: pathlib.Path, dry_run: bool, force_offline: bool, outpu
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ledger", default="/Users/yanfenma/.local/services/agent-core/workflow-execution/attempts.jsonl")
+    ap.add_argument("--ledger", default=os.path.expanduser("~/.local/services/agent-core/workflow-execution/attempts.jsonl"))
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--force-offline", action="store_true")
     ap.add_argument("--output-copy", default=None, help="Write & replay-verify compacted copy without touching live ledger")

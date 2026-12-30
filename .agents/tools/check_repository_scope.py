@@ -208,13 +208,24 @@ def violations(roots, present, owners, debt, entrypoint):
 
 
 def tree_files(directory, skipped):
-    """Relative file paths under one checkout's directory, skipping the names in `skipped`."""
+    """Relative paths under one checkout's directory, skipping the names in `skipped`.
+
+    A symbolic link to a directory is listed by `os.walk` among the directories and is
+    not followed; it is still a path that appeared, so it is recorded like a file."""
     found = set()
     for current, dirs, files in os.walk(directory):
         dirs[:] = sorted(name for name in dirs if name not in skipped)
         found.update((Path(current) / name).relative_to(directory).as_posix()
                      for name in files if name not in skipped)
+        found.update((Path(current) / name).relative_to(directory).as_posix()
+                     for name in dirs if (Path(current) / name).is_symlink())
     return found
+
+
+def in_tree(root, path, kind):
+    """Whether `path` is of `kind` in the checkout at `root`; symlinks are not followed."""
+    location = root if path == "." else locate(root, path, optional=True)
+    return location is not None and kind(location.lstat().st_mode)
 
 
 def inside_repository(directory):
@@ -266,15 +277,18 @@ def check(repo, base, require):
         skipped = SKIP | old_ignored | ignored
 
         def in_base(path, kind):
-            location = base if path == "." else locate(base, path, optional=True)
-            return location is not None and kind(location.lstat().st_mode)
+            return in_tree(base, path, kind)
 
         # A legacy directory is one entry and its inside is not censused, so it must not grow.
         old_debt_dirs = sorted((e for e in old_debt if in_base(e, stat.S_ISDIR)), key=len, reverse=True)
         for entry in old_debt_dirs:
             before = tree_files(locate(base, entry), skipped)
-            after = tree_files(locate(repo, entry), skipped) if locate(repo, entry, optional=True) else set()
+            after = tree_files(locate(repo, entry), skipped) if in_base(entry, stat.S_ISDIR) and in_tree(repo, entry, stat.S_ISDIR) else set()
             base_failed.extend(f"{entry}/{name}: LEGACY GREW inside {entry}" for name in sorted(after - before))
+        # A legacy file that became a directory hides whatever was put inside it.
+        for entry in sorted(e for e in old_debt if in_base(e, stat.S_ISREG)):
+            if in_tree(repo, entry, stat.S_ISDIR):
+                base_failed.append(f"{entry}: LEGACY FILE REPLACED BY A DIRECTORY")
 
         def debt_became_scope(path):
             # Debt becomes scope only by an amendment that the reviewer reads: a new

@@ -225,8 +225,8 @@ def evaluate_gated_commit(
 
 
 def read_l0_alert_status(
-    alerts_log_path: str = "/Users/yanfenma/Library/Logs/svc-workflow/alerts.log",
-    monitor_log_path: str = "/Users/yanfenma/Library/Logs/svc-workflow/monitor.log",
+    alerts_log_path: str = os.path.expanduser("~/Library/Logs/svc-workflow/alerts.log"),
+    monitor_log_path: str = os.path.expanduser("~/Library/Logs/svc-workflow/monitor.log"),
 ) -> Dict[str, Any]:
     """Read-only L0 circuit-breaker signal from alerts.log and monitor.log."""
     last_alert = ""
@@ -303,7 +303,7 @@ def collect_local_readonly_snapshot(ssot_path: str) -> Dict[str, Any]:
     # Check publish-server.log for 401/5xx lines
     publish_401 = 0
     publish_5xx = 0
-    plog = "/Users/yanfenma/workspace/project/publish/var/publish-server.log"
+    plog = os.path.expanduser("~/workspace/project/publish/var/publish-server.log")
     if os.path.exists(plog):
         with open(plog, "r", encoding="utf-8", errors="replace") as f:
             for line in f.readlines()[-200:]:
@@ -314,7 +314,7 @@ def collect_local_readonly_snapshot(ssot_path: str) -> Dict[str, Any]:
 
     # Check latest release timestamp (read-only sqlite)
     latest_release_at = None
-    pdb = "/Users/yanfenma/workspace/project/publish/var/distribution.sqlite3"
+    pdb = os.path.expanduser("~/workspace/project/publish/var/distribution.sqlite3")
     if os.path.exists(pdb):
         try:
             con = sqlite3.connect(f"file:{pdb}?mode=ro", uri=True)

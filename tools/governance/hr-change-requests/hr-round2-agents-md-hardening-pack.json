@@ -3,7 +3,7 @@
   "workflow_definition_key": "agent-role-upgrade-v1",
   "domainId": "cdb96dbf-8560-461a-a769-7afb8e438628",
   "definitionVersionId": "127e0560-0a76-4c6e-9288-7adb00af6ac6",
-  "source_review": "/Users/yanfenma/workspace/project/artifacts/governance-20261220-agents-md/independent-review-gemini.md",
+  "source_review": "/Users/<user>/workspace/project/artifacts/governance-20261220-agents-md/independent-review-gemini.md",
   "canonical_skill_ref": "openclaw-skills/skills/workbench-ops/SKILL.md (main)",
   "hygiene_cap": {
     "AGENTS.md_max_lines": 150,

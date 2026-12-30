@@ -16,7 +16,7 @@ for arg in "$@"; do
   esac
 done
 
-PLIST="/Users/yanfenma/Library/LaunchAgents/ai.agentcore.runtime.altpath9.plist"
+PLIST="$HOME/Library/LaunchAgents/ai.agentcore.runtime.altpath9.plist"
 UID_NUM="$(id -u)"
 LABEL="$(python3 - "$PLIST" << 'PY'
 import plistlib, sys
@@ -31,7 +31,7 @@ import json, os, sys
 
 inflight = []
 
-tr_path = "/Users/yanfenma/.local/services/agent-core/control/turn-recovery-v3.json"
+tr_path = os.path.expanduser("~/.local/services/agent-core/control/turn-recovery-v3.json")
 if not os.path.exists(tr_path):
     print("FATAL: turn-recovery-v3.json missing — refusing to assume inflightTurns=0 (fail-closed)", file=sys.stderr)
     print("999")
@@ -51,7 +51,7 @@ for r in d.get("records", []):
             f"turn:{r.get('agentId')}:g{r.get('processGeneration')}:s{r.get('turnSeq')}:{r.get('state')}/{r.get('fenceState')}"
         )
 
-jobs_path = "/Users/yanfenma/.local/services/agent-core/scheduler/jobs.json"
+jobs_path = os.path.expanduser("~/.local/services/agent-core/scheduler/jobs.json")
 if os.path.exists(jobs_path):
     with open(jobs_path, encoding="utf-8") as f:
         jd = json.load(f)

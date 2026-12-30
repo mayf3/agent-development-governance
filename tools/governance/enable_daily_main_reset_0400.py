@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 import shutil
 
-DEFAULT_AGENTS_JSON = Path("/Users/yanfenma/.local/services/agent-core/agents.json")
+DEFAULT_AGENTS_JSON = Path.home() / ".local/services/agent-core/agents.json"
 POLICY = {"mode": "daily", "at": "04:00", "timezone": "Asia/Shanghai"}
 
 

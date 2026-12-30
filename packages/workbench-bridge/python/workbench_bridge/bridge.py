@@ -11,7 +11,7 @@ from .envelope import ArtifactEnvelope, canonical_digest, validate_envelope
 from .outbox import OutboxReconciler, SqliteOutbox
 
 DEFAULT_PUBLISH_URL = "http://127.0.0.1:18770"
-DEFAULT_PUBLISH_TOKEN_PATH = Path("/Users/yanfenma/workspace/project/publish/var/api-token")
+DEFAULT_PUBLISH_TOKEN_PATH = Path.home() / "workspace/project/publish/var/api-token"
 DEFAULT_WORKFLOW_URL = "http://127.0.0.1:8989"
 
 
