@@ -1,7 +1,7 @@
 # Governing Spec Format V0
 
 ```text
-FORMAT_VERSION = 1.0.0
+FORMAT_VERSION = 1.1.0
 STATUS = accepted
 ```
 
@@ -68,10 +68,15 @@ owners:
 ### 2.1 `status`
 
 ```text
-proposed | accepted | superseded
+proposed | accepted | superseded | withdrawn
 ```
 
 `status: accepted` becomes active repository authority only when that exact content is present in the repository's designated authority branch. Merely setting the field on an unmerged PR branch does not activate it.
+
+`status: withdrawn` is terminal and reachable only from `proposed` (section 2.7).
+A withdrawn Spec creates no obligation and no implementation; the change that
+withdraws it also removes the implementation that existed only for it
+(`AGENT_DEVELOPMENT_GOVERNANCE_V1`, `CTR-GOV1-021`).
 
 ### 2.2 `spec_kind`
 
@@ -132,7 +137,9 @@ Transition rules:
 - proposed Spec: `superseded_by: null`;
 - accepted replacement: `supersedes` names every fully replaced authority;
 - superseded Spec: `superseded_by` names the accepted replacement;
-- backlinks change atomically in the same docs-only change.
+- withdrawn Spec: `superseded_by: null`; reachable only from `proposed` and terminal; the withdrawal changes `status` alone, and the Spec index keeps the row with the reason and date;
+- backlinks change atomically in the same docs-only change;
+- a candidate must not omit a base record, including a withdrawn one, nor create a record that is born `withdrawn`; a withdrawn ID is not reused.
 
 For the narrow legacy identifier retirement rule defined in this section and enforced by `.agents/tools/validate_spec_transition.py`:
 

@@ -87,6 +87,14 @@ candidate retires a scope root, confirm its directory is gone from the
 candidate tree and the units under it have left the charter. Record that
 semantic result as `SCOPE_REVIEW`. Do not approve while the blocker is open.
 
+### Proposal withdrawal
+
+When the candidate marks a Spec `withdrawn`, confirm under `CTR-GOV1-021` that
+the base record was `proposed` and only `status` changed, the Spec index keeps
+the row with the reason and date, and no validator, schema, fixture, test, CI
+step or mode text that existed only for the proposal remains wired. Record that
+semantic result as `WITHDRAWAL_REVIEW`.
+
 ### Repository quality when affected
 
 Check the newly exposed history, content, metadata and attachments for
@@ -147,6 +155,7 @@ AUTHOR_INDEPENDENCE = PASS | FAIL | NOT_REQUIRED
 AUTHORITY_REVIEW = PASS | FAIL
 PRIMITIVE_BOUNDARY_REVIEW = PASS | FAIL | NOT_APPLICABLE
 SCOPE_REVIEW = PASS | FAIL | NOT_APPLICABLE
+WITHDRAWAL_REVIEW = PASS | FAIL | NOT_APPLICABLE
 CONTRACT_REVIEW = PASS | FAIL | NOT_APPLICABLE
 ACCEPTANCE_COVERAGE_REVIEW = PASS | FAIL | NOT_APPLICABLE
 MANDATE_SCOPE_REVIEW = PASS | FAIL | NOT_APPLICABLE

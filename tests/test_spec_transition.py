@@ -533,3 +533,140 @@ class HistoricalFormatCorrectionTest(unittest.TestCase):
         candidate = self.candidate_with("SOME_OTHER_V1", ["NEW_V1"])
         errors = self.run_validate(candidate, registered=("SOME_OTHER_V1",))
         self.assertTrue(self.has_mutation_error(errors, "SOME_OTHER_V1"))
+
+
+class ProposalWithdrawalTest(unittest.TestCase):
+    """proposed -> withdrawn is the only exit from a proposal besides acceptance."""
+
+    @staticmethod
+    def record(spec_id: str, status: str, **extra):
+        item = {
+            "spec_id": spec_id,
+            "status": status,
+            "spec_kind": "implementation",
+            "authority_level": "governing_spec",
+            "implementation_authority": "contracts",
+            "scope": ["a bounded proposal"],
+            "governed_by": [],
+            "external_authorities": [],
+            "supersedes": [],
+            "superseded_by": None,
+            "owners": ["fixture-owner"],
+        }
+        item.update(extra)
+        return item
+
+    def errors(self, base, candidate):
+        return transition.validate_transition(base, candidate)
+
+    def test_status_only_withdrawal_passes(self) -> None:
+        base = [self.record("SOME_PROPOSAL_V1", "proposed")]
+        candidate = [self.record("SOME_PROPOSAL_V1", "withdrawn")]
+        self.assertEqual(self.errors(base, candidate), [])
+
+    def test_withdrawal_rejects_any_other_record_change(self) -> None:
+        base = [self.record("SOME_PROPOSAL_V1", "proposed")]
+        candidate = [self.record("SOME_PROPOSAL_V1", "withdrawn", scope=["widened"])]
+        errors = self.errors(base, candidate)
+        self.assertIn("SOME_PROPOSAL_V1 mutates authority field while withdrawing: scope", errors)
+        candidate = [self.record("SOME_PROPOSAL_V1", "withdrawn", supersedes=["SOME_AUTHORITY_V1"])]
+        errors = self.errors(base, candidate)
+        self.assertIn("SOME_PROPOSAL_V1 mutates supersedes while withdrawing", errors)
+        candidate = [self.record("SOME_PROPOSAL_V1", "withdrawn", superseded_by="SOME_OTHER_V1")]
+        errors = self.errors(base, candidate)
+        self.assertTrue(any("must be null when withdrawn" in error for error in errors))
+
+    def test_only_proposals_can_be_withdrawn(self) -> None:
+        base = [self.record("SOME_AUTHORITY_V1", "accepted")]
+        candidate = [self.record("SOME_AUTHORITY_V1", "withdrawn")]
+        errors = self.errors(base, candidate)
+        self.assertEqual(errors, ["SOME_AUTHORITY_V1 has forbidden lifecycle transition: accepted -> withdrawn"])
+        old = self.record("OLD_AUTHORITY_V1", "superseded", superseded_by="SOME_AUTHORITY_V1")
+        errors = self.errors([old, base[0]], [self.record("OLD_AUTHORITY_V1", "withdrawn"), base[0]])
+        self.assertIn("OLD_AUTHORITY_V1 has forbidden lifecycle transition: superseded -> withdrawn", errors)
+
+    def test_withdrawn_is_terminal_and_immutable(self) -> None:
+        withdrawn = self.record("SOME_PROPOSAL_V1", "withdrawn")
+        for revived in ("proposed", "accepted"):
+            errors = self.errors([withdrawn], [self.record("SOME_PROPOSAL_V1", revived)])
+            self.assertIn(f"SOME_PROPOSAL_V1 has forbidden lifecycle transition: withdrawn -> {revived}", errors)
+        self.assertEqual(self.errors([withdrawn], [copy.deepcopy(withdrawn)]), [])
+        errors = self.errors([withdrawn], [self.record("SOME_PROPOSAL_V1", "withdrawn", scope=["edited"])])
+        self.assertIn("SOME_PROPOSAL_V1 mutates accepted authority field: scope", errors)
+
+    def test_withdrawn_records_are_never_created_nor_omitted(self) -> None:
+        born = [self.record("SOME_PROPOSAL_V1", "withdrawn")]
+        errors = self.errors([], born)
+        self.assertIn("candidate creates already-withdrawn authority: SOME_PROPOSAL_V1", errors)
+        errors = self.errors(born, [])
+        self.assertIn("candidate omits base authority: SOME_PROPOSAL_V1", errors)
+
+    def test_withdrawn_successor_carries_no_active_edge(self) -> None:
+        authority = self.record("SOME_AUTHORITY_V1", "accepted")
+        base = [authority, self.record("SOME_AUTHORITY_V2", "proposed", supersedes=["SOME_AUTHORITY_V1"])]
+        candidate = [authority, self.record("SOME_AUTHORITY_V2", "withdrawn", supersedes=["SOME_AUTHORITY_V1"])]
+        self.assertEqual(self.errors(base, candidate), [])
+        retired = self.record("SOME_AUTHORITY_V1", "superseded", superseded_by="SOME_AUTHORITY_V2")
+        errors = self.errors(base, [retired, candidate[1]])
+        self.assertIn("withdrawn successor SOME_AUTHORITY_V2 must not retire SOME_AUTHORITY_V1", errors)
+        self.assertIn("SOME_AUTHORITY_V1 backlinks non-accepted successor: SOME_AUTHORITY_V2", errors)
+
+    def test_nothing_is_governed_by_a_withdrawn_spec(self) -> None:
+        base = [
+            self.record("SOME_PROPOSAL_V1", "proposed"),
+            self.record("SOME_AUTHORITY_V1", "accepted", governed_by=["SOME_PROPOSAL_V1"]),
+        ]
+        candidate = [self.record("SOME_PROPOSAL_V1", "withdrawn"), copy.deepcopy(base[1])]
+        errors = self.errors(base, candidate)
+        self.assertIn("SOME_AUTHORITY_V1 is governed by a withdrawn Spec: SOME_PROPOSAL_V1", errors)
+
+    def test_unknown_status_is_still_invalid(self) -> None:
+        errors = transition.validate_metadata(self.record("SOME_PROPOSAL_V1", "retired"))
+        self.assertEqual(errors, ["record.status is invalid"])
+
+    def test_a_withdrawn_successor_leaves_its_target_supersedable(self) -> None:
+        # Review finding: a withdrawn successor carries no active edge and imposes
+        # nothing on later candidates, so a later successor of the same authority
+        # can be proposed and then accepted.
+        authority = self.record("SOME_AUTHORITY_V1", "accepted")
+        withdrawn = self.record("SOME_PROPOSAL_V1", "withdrawn", supersedes=["SOME_AUTHORITY_V1"])
+        base = [authority, withdrawn]
+        renewed = self.record("SOME_AUTHORITY_V2", "proposed", supersedes=["SOME_AUTHORITY_V1"])
+        self.assertEqual(self.errors(base, [authority, withdrawn, renewed]), [])
+        errors = self.errors(base, [authority, withdrawn, renewed, self.record("SOME_AUTHORITY_V3", "proposed", supersedes=["SOME_AUTHORITY_V1"])])
+        self.assertIn("SOME_AUTHORITY_V1 is superseded by multiple successors: SOME_AUTHORITY_V2, SOME_AUTHORITY_V3", errors)
+        # Acceptance of the later successor retires the authority the withdrawn
+        # proposal had named; the withdrawn record is unchanged and imposes nothing.
+        retired = self.record("SOME_AUTHORITY_V1", "superseded", superseded_by="SOME_AUTHORITY_V2")
+        accepted_renewed = self.record("SOME_AUTHORITY_V2", "accepted", supersedes=["SOME_AUTHORITY_V1"])
+        self.assertEqual(self.errors([authority, withdrawn, renewed], [retired, withdrawn, accepted_renewed]), [])
+        # The same acceptance one candidate later, with the withdrawn record already
+        # in the base, passes too: every later candidate is free to retire it.
+        self.assertEqual(self.errors([retired, withdrawn, accepted_renewed], [retired, withdrawn, accepted_renewed]), [])
+
+    def test_a_withdrawn_record_is_frozen_key_by_key(self) -> None:
+        withdrawn = self.record("SOME_PROPOSAL_V1", "withdrawn", note="as proposed")
+        errors = self.errors([withdrawn], [self.record("SOME_PROPOSAL_V1", "withdrawn", note="edited")])
+        self.assertIn("SOME_PROPOSAL_V1 mutates note after withdrawal", errors)
+        errors = self.errors([withdrawn], [self.record("SOME_PROPOSAL_V1", "withdrawn", note="as proposed", extra=1)])
+        self.assertIn("SOME_PROPOSAL_V1 adds extra after withdrawal", errors)
+
+    def test_withdrawal_adds_or_drops_no_key(self) -> None:
+        base = [self.record("SOME_PROPOSAL_V1", "proposed")]
+        errors = self.errors(base, [self.record("SOME_PROPOSAL_V1", "withdrawn", withdrawal_reason="moved")])
+        self.assertIn("SOME_PROPOSAL_V1 adds withdrawal_reason while withdrawing", errors)
+        trimmed = self.record("SOME_PROPOSAL_V1", "withdrawn")
+        del trimmed["owners"]
+        errors = self.errors(base, [trimmed])
+        self.assertIn("SOME_PROPOSAL_V1 drops authority field while withdrawing: owners", errors)
+
+    def test_frontmatter_schema_admits_withdrawn(self) -> None:
+        try:
+            import jsonschema
+        except ImportError:  # pragma: no cover - optional dependency
+            self.skipTest("jsonschema is not installed")
+        schema = json.loads((ROOT / ".agents/schemas/spec-frontmatter.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        record = self.record("SOME_PROPOSAL_V1", "withdrawn")
+        errors = list(jsonschema.Draft202012Validator(schema).iter_errors(record))
+        self.assertEqual([error.message for error in errors], [])

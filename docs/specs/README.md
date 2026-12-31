@@ -7,8 +7,12 @@ This directory contains repository-local governing Specs. It does not contain th
 Lifecycle:
 
 ```text
-proposed | accepted | superseded
+proposed | accepted | superseded | withdrawn
 ```
+
+`withdrawn` is terminal and reachable only from `proposed`: a proposal that will not
+be accepted keeps its record and index row, with the reason, and carries no
+implementation (`AGENT_DEVELOPMENT_GOVERNANCE_V1`, `CTR-GOV1-021`).
 
 Implementation progress, verification coverage, runtime state, and conformance are recorded separately.
 

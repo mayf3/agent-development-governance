@@ -16,8 +16,11 @@ Syntax and lifecycle are governed by:
 Lifecycle:
 
 ```text
-proposed | accepted | superseded
+proposed | accepted | superseded | withdrawn
 ```
+
+`withdrawn` is terminal and reachable only from `proposed`; a withdrawn Spec keeps
+its record and index row, with the reason, and carries no implementation.
 
 Implementation progress, verification coverage, runtime state, and conformance are separate dimensions and are not written into Spec lifecycle.
 

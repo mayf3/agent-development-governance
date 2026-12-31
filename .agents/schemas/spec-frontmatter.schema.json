@@ -38,7 +38,8 @@
       "enum": [
         "proposed",
         "accepted",
-        "superseded"
+        "superseded",
+        "withdrawn"
       ]
     },
     "spec_kind": {
