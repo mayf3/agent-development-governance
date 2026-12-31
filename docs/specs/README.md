@@ -68,14 +68,17 @@ product requirements, and runtime remain unchanged.
 
 | Spec ID | Status | Kind | Implementation authority | Purpose |
 |---|---|---|---|---|
-| [`AGENT_WORKFLOW_CONFORMANCE_M4_V1`](AGENT_WORKFLOW_CONFORMANCE_M4_V1.md) | proposed | implementation | contracts | Declare four-layer asset isolation, workspace anti-zombie registries, R0–R3 risk admission, cross-workspace evidence chains, and three hard workflow-edge admission rules (non-null evidence schemas, mandatory review RETURN edges, no execution-bias hints) |
+| [`AGENT_WORKFLOW_CONFORMANCE_M4_V1`](AGENT_WORKFLOW_CONFORMANCE_M4_V1.md) | withdrawn | implementation | contracts | Withdrawn 2026-12-31, re-filed in `mayf3/agent-control` (#1404 there). Declared four-layer asset isolation, workspace anti-zombie registries, R0–R3 risk admission, cross-workspace evidence chains, and three hard workflow-edge admission rules (non-null evidence schemas, mandatory review RETURN edges, no execution-bias hints) |
 
-The Spec remains proposed. [PR #37](https://github.com/mayf3/agent-development-governance/pull/37)
-added a [schema](../../.agents/schemas/workflow-conformance-m4.schema.json),
-[validator](../../.agents/tools/validate_workflow_conformance_m4.py) and
-[tests](../../tests/test_workflow_conformance_m4.py) in the source repository.
-The [distribution manifest](../../distribution/manifest.json) omits the M4 schema
-and validator. These source checks do not activate a consumer gate.
+Withdrawn on 2026-12-31 under `CTR-GOV1-021`. [PR #37](https://github.com/mayf3/agent-development-governance/pull/37)
+proposed it here with a schema, validator, fixtures and tests that the
+[distribution manifest](../../distribution/manifest.json) never carried. Its
+subject — platform workflow definitions — and its only conformance record moved to
+`mayf3/agent-control` (#51), so it could be neither accepted here nor justified here.
+The record stays as proposed except for its status; the schema, validator, fixtures
+and tests left this repository in the same change and were re-filed in
+`mayf3/agent-control` with the proposal ([mayf3/agent-control#1404](https://github.com/mayf3/agent-control/pull/1404)),
+where acceptance is that repository's decision. The ID is not reused.
 
 ## Repository quality
 
