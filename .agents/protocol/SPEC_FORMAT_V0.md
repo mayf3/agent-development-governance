@@ -1,7 +1,7 @@
 # Governing Spec Format V0
 
 ```text
-FORMAT_VERSION = 1.1.0
+FORMAT_VERSION = 1.2.0
 STATUS = accepted
 ```
 
@@ -137,7 +137,7 @@ Transition rules:
 - proposed Spec: `superseded_by: null`;
 - accepted replacement: `supersedes` names every fully replaced authority;
 - superseded Spec: `superseded_by` names the accepted replacement;
-- withdrawn Spec: `superseded_by: null`; reachable only from `proposed` and terminal; the withdrawal changes `status` alone, and the Spec index keeps the row with the reason and date;
+- withdrawn Spec: `superseded_by: null`; reachable only from `proposed` and terminal; the withdrawal changes `status` alone (including preservation of all extension values, with JSON booleans distinct from numbers), and the Spec index keeps the row with the reason and date;
 - backlinks change atomically in the same docs-only change;
 - a candidate must not omit a base record, including a withdrawn one, nor create a record that is born `withdrawn`; a withdrawn ID is not reused.
 
@@ -155,41 +155,19 @@ For the narrow legacy identifier retirement rule defined in this section and enf
 
 The legacy path cannot introduce partial supersession or increase the active legacy-authority set.
 
-### 2.8 One historical predecessor
+### 2.8 Historical predecessor evidence
 
-`AGENT_HISTORICAL_PREDECESSOR_V1` permits an independent structural check
-for one edge in `mayf3/dsh-agent-core`. The ordinary schema and JSON
-transition validator keep their rules. A release reviewer must authenticate
-the repository, the adopted source and the intended main and PR coordinates
-independently. Use a trusted copy of the adopted tool and complete local Git
-clones containing those objects, with Git 2.43+, PyYAML 6.0.3 and jsonschema
-4.26.0. The checker reads public GitHub refs over HTTPS without credentials.
+A consumer owns any registration and separate adapter for a historical
+record. The shared distribution contains no consumer-specific check.
+The ordinary schema and transition rules still apply. Do not infer
+governing identity from a digest, repair missing original metadata in
+place or use an override to authorize a replacement.
 
-```sh
-python3 -IB .agents/tools/check_core_predecessor.py \
-  --target "$CORE" --source "$GOVERNANCE" --pr "$PR" \
-  --base "$MAIN_COMMIT" --candidate "$HEAD_OR_MERGE_COMMIT"
-```
-
-The base must already contain a separately reviewed and accepted vending
-lock and `.agents/local/core-predecessor.json`. The adoption reviewer
-must verify the old acceptance and explicitly recognize the historical
-governing identity. The flat JSON record binds `repository`, `rule`,
-`predecessor`, `successor`, `original_commit`, `original_sha256`,
-`retired_sha256` to the registration in section 9 of that source Spec,
-`authority_level` to `governing_spec`, `source_commit` and
-`distribution_manifest_sha256` to the lock, and `status`, `accepted_by`,
-`accepted_at` to its adoption. A proposed lock cannot qualify.
-
-Use a PR head containing current main or GitHub's current two-parent PR
-merge commit. Restrict the diff to the two registered Spec documents.
-Keep the accepted V1 bytes intact for a proposal. At acceptance replace
-only its status line with `status: superseded` followed immediately by
-`superseded_by: AGENT_CORE_TRUSTED_NATIVE_TOOL_POLICY_V2` on a new line.
-A retired pair may only be checked unchanged through this path. Missing
-objects, unverifiable refs and other failures return nonzero. A zero exit
-confirms structure only. Independent review of meaning, owner acceptance,
-final Head recheck and merge remain consumer responsibilities.
+Before changing a pin, review the paths leaving the old inventory and
+their callers. If local work still depends on an old adapter, keep the
+approved pin pending local disposition. The source installer refuses to
+leave a formerly managed file behind. It does not remove it for you.
+Preserve the previous lock and complete tree for local rollback.
 
 ---
 

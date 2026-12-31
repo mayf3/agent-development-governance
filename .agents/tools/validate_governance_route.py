@@ -392,7 +392,13 @@ def validate_route(record: Any, *, legacy_inspection: bool = False) -> list[str]
         "FALSE_EVIDENCE",
     }:
         errors.append("evidence.failure_class is invalid")
-    if evidence.get("load_bearing_required") is True and reviewability == "FAIL":
+    required = evidence.get("load_bearing_required") is True
+    if required and not legacy_inspection:
+        if reviewability == "NOT_APPLICABLE":
+            errors.append("reviewability of required evidence cannot be NOT_APPLICABLE")
+        if reviewability == "PASS" and (fabrication is True or failure_class != "NONE"):
+            errors.append("required evidence with a recorded failure cannot pass")
+    if required and reviewability == "FAIL":
         if fabrication is True:
             if failure_class != "FALSE_EVIDENCE":
                 errors.append(
@@ -426,6 +432,18 @@ def validate_route(record: Any, *, legacy_inspection: bool = False) -> list[str]
             errors.append("live authority gap cannot be REUSE")
         if owner_decision_required is not True:
             errors.append("live authority gap requires owner_decision_required=true")
+        # CTR-GOV1-013 takes precedence over the ordinary atomic AMEND/NEW
+        # option. Reconcile under a separate REUSE route after acceptance.
+        if not legacy_inspection and declared_action in {"AMEND", "NEW"} and (
+            route_stage != "AUTHORITY_AUTHORING" or atomic_spec_implementation_permitted
+        ):
+            errors.append("live authority gap requires docs-first closure without atomic implementation")
+        if (
+            not legacy_inspection
+            and readiness.get("merge_ready") == "YES"
+            and live_gap.get("owner_disposition_present") is not True
+        ):
+            errors.append("live authority gap requires Owner disposition before merge")
         if (
             live_gap.get("owner_disposition_present") is not True
             and operation_allowed == "YES"

@@ -35,8 +35,19 @@ jobs:
           git worktree add --detach "$base" "$BEFORE"
           python3 -ISB "$base/.agents/tools/check_repository_scope.py" . --require-scope --base "$base"
           python3 -ISB "$base/.agents/tools/check_repository_boundary.py" . --require-boundary --base "$base"
-      - name: Install parser dependencies for the historical predecessor tests
-        run: python3 -m pip install PyYAML==6.0.3 jsonschema==4.26.0
+      - name: Install the schema test dependency
+        run: python3 -m pip install jsonschema==4.26.0
+      - name: Provide the supported Lean compiler for both scope models
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          archive=lean-4.36.0-linux.tar.zst
+          curl --fail --silent --show-error --location --retry 3 --max-time 240 \
+            -o "$archive" "https://github.com/leanprover/lean4/releases/download/v4.36.0/$archive"
+          echo "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  $archive" | sha256sum -c -
+          tar --zstd -xf "$archive"
+          "$PWD/lean-4.36.0-linux/bin/lean" --version
+          echo "$PWD/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
       - name: Run distribution tool tests
         run: python3 -m unittest discover -s tests -v
       - name: Compile Python entrypoints

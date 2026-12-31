@@ -58,7 +58,7 @@ For local ownership rules and the read-only merge check see
 ## Current status
 
 ```text
-DISTRIBUTION_VERSION = 2.0.0-rc.16
+DISTRIBUTION_VERSION = 2.0.0-rc.17
 GOVERNANCE_V1_SPEC_STATUS = accepted
 GOVERNANCE_V1_ACTIVE_ON_MAIN = yes
 MODEL_CONVERGENCE_SPEC_STATUS = accepted
@@ -79,10 +79,10 @@ OPERATIONAL_LAYER_IMPLEMENTATION = not_started
 ENFORCEMENT_LEVEL = manual_policy_plus_deterministic_integrity
 SEMANTIC_SPEC_VERIFIER = not_implemented
 SPEC_TRANSITION_VALIDATOR = implemented
-HISTORICAL_PREDECESSOR_CHECK = opt-in only, requires separate Core adoption
+HISTORICAL_PREDECESSOR_CHECK = retired from the working distribution in rc.17
 ROUTE_CONSISTENCY_VALIDATOR = implemented
 STABLE_RELEASE = v1.1.0
-WORKING_CANDIDATE = 2.0.0-rc.16
+WORKING_CANDIDATE = 2.0.0-rc.17
 WORKING_CANDIDATE_STABLE_PUBLICATION = NO
 ```
 
@@ -187,7 +187,26 @@ The distribution identifier remains stable for compatibility; exact source commi
 
 This candidate adds an optional [rule comparison](.agents/protocol/MODEL_CODE_CONFORMANCE_V1.md#15-comparing-revisions-of-a-decision-rule) with independently pinned evidence. The [executable example](examples/rule-evolution/README.md) checks a frozen JSONL reader against a Lean model.
 
-The published stable release is `v1.1.0`. The working candidate is `2.0.0-rc.16`; it is not a stable publication or consumer adoption. `rc.14` is the boundary protocol as of commit `e7663b4`; `rc.15` adds the repository scope protocol at `AGENT_REPOSITORY_SCOPE_V2` and adopts both declarations in this repository; `rc.16` adds the terminal `withdrawn` status for proposed Specs to the Spec format and the transition validator. This candidate retains proportional review, concrete stopping-gap diagnosis, scoped blockers, and one current delivery record. It also distributes the accepted `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` practice through the self-contained grammar and existing change/review/conformance records. The major prerelease communicates the existing tightened structured-route input contract, not a rewrite of accepted Product Authority; the model-guidance addition introduces no new route schema or validator. Unchanged legacy routes still work; movement records and load-bearing-gap records need the additional diagnosis fields when resumed with this version. Historical records are not migrated. Consumers still pin an exact reviewed commit and complete their own local acceptance. `v1.0.0`, `v1.0.1`, `v1.0.2`, and `v1.0.3` remain immutable. `v1.0.1` contains the transition-validator preparation-state fix, `v1.0.2` closed the v1.0.1 publication-record gap, `v1.0.3` extends the transition validator to raw multi-generation successor chains and legacy historical records, and `v1.1.0` distributes the accepted `AGENT_MODEL_CONVERGENCE_V1` development obligation into the vendored grammar. `AGENT_OPERATIONAL_LAYER_V1` remains accepted but is not implemented by this release.
+The published stable release remains `v1.1.0`. The working candidate
+`2.0.0-rc.17` has not been released as stable. Review the
+[upgrade steps](docs/guides/CONSUMER_REPOSITORY.md#9-update-governance)
+and [version history](CHANGELOG.md) before selecting a pin.
+
+- **Current decisions require route schema v2.** An unchanged v1 record
+  fails default validation. Use `--legacy-inspection` to read history only.
+  Resume a decision with its actual scope, coordinates and evidence in a
+  new v2 record. Keep the historical record intact.
+- **Check local entrypoints.** Installation preserves existing local indexes.
+  Review the V1 workflow link and the four Spec states including `withdrawn`.
+- **Review retired paths before upgrading.** The shared historical adapter
+  was retired under [the whole successor](docs/specs/AGENT_HISTORICAL_PREDECESSOR_V2.md).
+  If a prior installation still relies on it, retain the previous approved
+  pin. The installer refuses an upgrade that would leave a formerly managed
+  file on disk. No consumer has to change because this source changed.
+
+The [source review](docs/changes/SOURCE_SELF_REVIEW.md) records the correction
+to the withdrawal review and the order of the changes. The stable tags
+are immutable. Operational Layer V1 remains accepted and unimplemented.
 
 ## Model-guided development
 

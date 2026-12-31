@@ -173,43 +173,60 @@ def validate_source_checkout(
         )
 
 
-def existing_vendor_errors(target: Path, managed: set[str] | None = None) -> list[str]:
-    """Return integrity errors for an existing lock, or [] when no lock exists."""
+def existing_vendor_errors(
+    target: Path, managed: set[str] | None = None, *, incoming: set[str] | None = None
+) -> list[str]:
+    """Return recoverable integrity errors. An unknown inventory or retirement conflict is fatal."""
 
     lock_path = safe_destination(target, ".agents/governance.lock.json")
     if not lock_path.exists():
         return []
     if not lock_path.is_file():
-        return ["existing governance lock is not a regular file"]
+        raise ValueError("existing governance lock is not a regular file")
 
     try:
         lock = json.loads(lock_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return [f"cannot read existing governance lock: {exc}"]
+        raise ValueError(f"cannot read existing governance lock: {exc}") from exc
 
     files = lock.get("files") if isinstance(lock, dict) else None
     if not isinstance(files, list) or not files:
-        return ["existing governance lock contains no files"]
+        raise ValueError("existing governance lock contains no files")
 
     errors: list[str] = []
     for entry in files:
         if not isinstance(entry, dict):
-            errors.append("existing lock has an invalid file entry")
-            continue
+            raise ValueError("existing lock has an invalid file entry")
         relative = entry.get("path")
         expected_sha = entry.get("sha256")
         expected_size = entry.get("size")
         if not isinstance(relative, str):
-            errors.append("existing lock file entry has no path")
+            raise ValueError("existing lock file entry has no path")
+        retired = incoming is not None and relative not in incoming
+        if retired:
+            # CTR-HP2-002. Check the directory entry itself, including dangling
+            # links. Only the consumer can dispose of a retired managed path.
+            rel = safe_relative_path(relative, "previously managed path")
+            parent = safe_destination(target, rel.parent.as_posix())
+            try:
+                (parent / rel.name).lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                raise ValueError(
+                    f"retired managed path still present: {relative}. "
+                    "Keep the prior pin or reconcile this path locally before upgrading."
+                )
+        if (not isinstance(expected_sha, str) or not SHA_RE.fullmatch(expected_sha)
+                or type(expected_size) is not int or expected_size < 0):
+            errors.append(f"invalid previous file metadata: {relative}")
+            continue
+        if retired:
             continue
         try:
             path = safe_destination(target, relative)
         except ValueError as exc:
             errors.append(str(exc))
-            continue
-        if (not isinstance(expected_sha, str) or not SHA_RE.fullmatch(expected_sha)
-                or type(expected_size) is not int or expected_size < 0):
-            errors.append(f"invalid previous file metadata: {relative}")
             continue
         if managed is not None:
             managed.add(relative)
@@ -285,7 +302,8 @@ def plan_vendor(
         validate_source_checkout(root, source_commit, manifest)
 
     managed: set[str] = set()
-    existing_errors = existing_vendor_errors(target, managed)
+    incoming = {entry["path"] for entry in manifest["files"]}
+    existing_errors = existing_vendor_errors(target, managed, incoming=incoming)
     if existing_errors and not allow_dirty_vendored:
         detail = "\n".join(f"  - {error}" for error in existing_errors)
         raise ValueError(

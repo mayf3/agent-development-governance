@@ -2,12 +2,12 @@
   "$schema": "urn:mayf3:agent-development-governance:distribution-manifest:v0",
   "schema_version": 1,
   "distribution": "development-governance-v0",
-  "version": "2.0.0-rc.16",
+  "version": "2.0.0-rc.17",
   "files": [
     {
       "path": ".agents/README.md",
-      "sha256": "2a5fc67285d758f20c86f8a24b90236d37151166eddb20e050de0ba9a7c24ad5",
-      "size": 32800
+      "sha256": "ae7be649e002958b51785e9ef5f2fbdf6003d2d5810cead727dc524ead97e645",
+      "size": 33104
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V0.md",
@@ -16,8 +16,8 @@
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V1.md",
-      "sha256": "28c2053118669468253e2b88a8de9bddf68caf2fca34e9b261e6c0b9f5110414",
-      "size": 15943
+      "sha256": "b4828f8a0bd1f399f495d28aa6828e02d26fb192f5918e49f890fd844970f2a6",
+      "size": 16498
     },
     {
       "path": ".agents/protocol/MODEL_CODE_CONFORMANCE_V1.md",
@@ -41,8 +41,8 @@
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
-      "sha256": "cc31f19b95a28f1a29895a2efdfe93da2f4e889993ab460b0c1d50694e5522ba",
-      "size": 15872
+      "sha256": "dd5ea58ce428fe88e67fed47673d63a151adcac04a1c0a00ab77ae990c035191",
+      "size": 14682
     },
     {
       "path": ".agents/skills/spec-governance/SKILL.md",
@@ -96,13 +96,8 @@
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",
-      "sha256": "79233da8d45de665b42c59f2ac554b070e8fb4f5d260e6e0533b18f1dc10d2a8",
-      "size": 22231
-    },
-    {
-      "path": ".agents/tools/check_core_predecessor.py",
-      "sha256": "d46de820ee8ad170623d010ddb18e6803936c1ff41f9ad4752016b8d006873b2",
-      "size": 11753
+      "sha256": "5f608d02525db9385cb0eee0d8c0158a5a88fe8d28dfa2eb4c23ad5b17d2e507",
+      "size": 22868
     },
     {
       "path": ".agents/tools/validate_verification_evidence.py",
@@ -111,8 +106,8 @@
     },
     {
       "path": ".agents/tools/validate_governance_route.py",
-      "sha256": "f7d78923b94d3593e48f229e19e8a549a592b07b8d820567e21c6691671787f5",
-      "size": 27448
+      "sha256": "3978b2c169875987ed329b088d57600c96f322d3a8801c8991f0b2a6c1c19d62",
+      "size": 28527
     },
     {
       "path": ".agents/tools/validate_conformance_record.py",

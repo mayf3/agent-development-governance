@@ -26,14 +26,32 @@ Tooling PRs must state whether they affect only distribution integrity or also c
 
 ## Validation
 
-Run:
+Use a clean checkout on macOS or Linux with Git 2.43+, Bash and Python
+3.12 (the CI version). Keep the environment and bytecode outside the
+checkout. For complete model checks, have Lean 4.19.0 or 4.36.0 available
+through elan or on PATH. CI verifies the digest of the Linux 4.36.0 archive.
+No Mathlib is needed.
 
 ```bash
-python3 tools/build_manifest.py --check
-python3 -m unittest discover -s tests -v
-python3 -m py_compile tools/*.py .agents/tools/*.py tests/*.py
+envdir="$(mktemp -d)"
+python3.12 -m venv "$envdir/venv"
+source "$envdir/venv/bin/activate"
+python3 -m pip install jsonschema==4.26.0
+python3 -B tools/build_manifest.py --check
+python3 -ISB .agents/tools/check_repository_scope.py . --require-scope
+python3 -ISB .agents/tools/check_repository_boundary.py . --require-boundary
+python3 -B -m unittest discover -s tests -v
+PYTHONPYCACHEPREFIX="$envdir/cache" python3 -m py_compile tools/*.py .agents/tools/*.py tests/*.py
+bash -n tools/publish_bootstrap.sh
 git diff --check
 ```
+
+Expect a current manifest, two OK checks and passing tests. Inspect skips.
+Without Lean the model tests skip locally. A run with skips cannot establish
+those proofs. The boundary check reads the actual filesystem, including
+untracked files. If desktop metadata interferes, repeat in a fresh Git
+checkout. Preserve the original files and the required scan coverage.
+Older pins containing the historical adapter also need PyYAML 6.0.3.
 
 If distributed inputs changed, regenerate the manifest with `python3 tools/build_manifest.py` and review the diff before committing. After committing, run `python3 tools/replay_consumers.py` from a full clone for clean-checkout vendor round trips at the exact `HEAD`. The [delivery preview](docs/guides/DELIVERY_REPLAY.md) explains the synthetic inputs and how to check a PR combination.
 

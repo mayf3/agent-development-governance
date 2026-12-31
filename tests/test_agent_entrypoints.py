@@ -36,6 +36,16 @@ class AgentEntrypoints(unittest.TestCase):
         for path in paths:
             self.assertIn("STATUS = accepted", self.installed(path))
 
+    def test_fresh_install_has_no_consumer_specific_predecessor_adapter(self):
+        paths = {item["path"] for item in json.loads(
+            self.installed(".agents/governance.lock.json"))["files"]}
+        self.assertIn(".agents/tools/validate_spec_transition.py", paths)
+        for path in paths:
+            self.assertNotIn("check_core_predecessor.py", self.installed(path), path)
+            self.assertNotIn("AGENT_CORE_TRUSTED_NATIVE_TOOL_POLICY", self.installed(path), path)
+        self.assertFalse((self.target / ".agents/tools/check_core_predecessor.py").exists())
+        self.assertIn("withdrawn", self.installed("docs/specs/README.md"))
+
     def test_proposed_adoption_binds_current_source_authority(self):
         template = self.installed(".agents/templates/GOVERNANCE_ADOPTION_SPEC_TEMPLATE.md")
         front = template.split("---\n", 2)[1]

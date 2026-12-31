@@ -157,6 +157,12 @@ authority accepted, later implementation/operation begins
 -> AUTHORITY_ACCEPTED_IN_BASE = YES
 ```
 
+An existing accepted parent does not mean the requested new rule was
+already accepted. For AMEND, NEW and SUPERSEDE, record
+`AUTHORITY_ACCEPTED_IN_BASE = NO` for that change. After acceptance,
+implementation uses REUSE with YES. When live state is ahead of authority,
+the docs-first sequence below takes precedence over atomic permission.
+
 For `AMEND/NEW + ROUTINE/DURABLE`, an atomic Spec-delta-and-code PR is valid only when local authority explicitly permits it. It MUST NOT be inferred merely from low risk.
 
 ## Governing-Spec authoring
@@ -188,6 +194,9 @@ Evidence for acceptance/conformance is accessible to the independent Reviewer, r
 - inaccessible/unverifiable/unknown provenance required material -> `REQUIRED_GATE_FAILURE`;
 - fabrication/material distortion/false execution claim -> `FALSE_EVIDENCE`.
 
+On a current route, required evidence cannot be marked NOT_APPLICABLE.
+A recorded failure or fabrication is incompatible with PASS. State the
+actual reviewability and keep the dependent readiness closed on failure.
 Do not expose Secrets.
 
 ## Live authority gap

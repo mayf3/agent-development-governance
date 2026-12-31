@@ -811,6 +811,55 @@ class GovernanceV1RoutingTest(unittest.TestCase):
         bad["live_authority_gap"]["auto_delete"] = True
         self.assert_invalid(bad, "must not auto-delete")
 
+    def test_required_evidence_cannot_be_inapplicable(self) -> None:
+        self.assert_valid(record(evidence_required=False))
+        for field in ("implementation_allowed", "merge_ready", "operation_allowed"):
+            with self.subTest(field=field):
+                ready = dict(implementation_allowed="NO", merge_ready="NO", operation_allowed="NO")
+                ready[field] = "YES"
+                stage = "OPERATION" if field == "operation_allowed" else "IMPLEMENTATION"
+                value = record(route_stage=stage, evidence_required=True, **ready)
+                self.assert_invalid(value, "required evidence cannot be NOT_APPLICABLE")
+                value["evidence"]["reviewability"] = "PASS"
+                self.assert_valid(value)
+                value["evidence"]["failure_class"] = "REQUIRED_GATE_FAILURE"
+                self.assert_invalid(value, "required evidence with a recorded failure")
+                value["evidence"].update(fabrication_observed=True, failure_class="FALSE_EVIDENCE")
+                self.assert_invalid(value, "required evidence with a recorded failure")
+        # The historical inspector cannot issue a current readiness result.
+        old = record(evidence_required=True)
+        old["schema_version"] = 1
+        self.assertEqual([], validator.validate_route(old, legacy_inspection=True))
+
+    def test_live_gap_closes_docs_first_even_with_local_atomic_permission(self) -> None:
+        for action in ("AMEND", "NEW"):
+            for level, risk in (("ROUTINE", "LOW"), ("DURABLE", "DURABLE_STATE")):
+                with self.subTest(action=action, level=level):
+                    route = dict(
+                        action=action, strict_addition=action == "AMEND",
+                        accepted_owner=action == "AMEND", assurance=level, consequence=risk,
+                    )
+                    gap = dict(
+                        live_gap=True, expansion_frozen=True,
+                        owner_decision_required=True, owner_disposition=True,
+                    )
+                    atomic = dict(
+                        route_stage="IMPLEMENTATION", atomic_spec_implementation_permitted=True,
+                    )
+                    self.assert_valid(record(**route, **atomic))
+                    invalid = record(**route, **gap, **atomic)
+                    self.assert_invalid(invalid, "live authority gap requires docs-first")
+                    invalid["schema_version"] = 1
+                    self.assertEqual([], validator.validate_route(invalid, legacy_inspection=True))
+                    docs = record(**route, **gap, implementation_allowed="NO")
+                    self.assert_valid(docs)
+                    docs["live_authority_gap"]["owner_disposition_present"] = False
+                    self.assert_invalid(docs, "Owner disposition before merge")
+                    docs["live_authority_gap"]["owner_disposition_present"] = True
+                    docs["authority"]["atomic_spec_implementation_permitted"] = True
+                    self.assert_invalid(docs, "live authority gap requires docs-first")
+        self.assert_valid(record(action="REUSE", authority_accepted_in_base="YES"))
+
     def test_public_interface_cannot_be_demoted_to_reuse(self) -> None:
         value = record(
             action="NEW",

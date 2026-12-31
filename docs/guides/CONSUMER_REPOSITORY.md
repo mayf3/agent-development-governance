@@ -1,10 +1,10 @@
 # Adopting the governance in a consumer repository
 
-V0 adoption is a **vendored, exact-commit dependency**. The consuming repository owns the adoption decision and keeps the imported files in its own base branch.
+Governance adoption is a **vendored, exact-commit dependency**. The consuming repository owns the adoption decision and keeps the imported files in its own base branch.
 
 ---
 
-## 1. Why vendoring is the V0 default
+## 1. Why vendoring is the default
 
 A shared grammar is useful only when every Agent can reliably read the exact rules that govern the current code base.
 
@@ -198,23 +198,44 @@ It does not prove:
 
 ## 9. Update governance
 
-An update is another explicit docs-only adoption PR.
+An update requires a separate local adoption PR. Use a clean, isolated
+checkout at the previous accepted consumer commit.
 
-1. select a new exact source commit;
-2. read release notes and normative changes;
-3. run `vendor.py` in dry-run mode;
-4. inspect the full imported diff;
-5. update local extensions when needed;
-6. independently review the governance delta;
-7. accept and merge locally.
-
-No upstream release changes a consumer until this process completes.
+1. Pin the exact new source commit and read its version notes. Compare
+   the old lock inventory with the incoming distribution manifest. Keep
+   a recoverable copy of the entire prior committed tree and lock.
+2. Run the preparation command without `--apply`. A path managed by the
+   old lock that leaves the inventory must be absent before the installer
+   will write. This includes a changed file, directory or dangling link.
+   The dirty-file option cannot approve a retired path.
+3. If the old path is still needed, **keep the old pin**. Otherwise obtain
+   local authorization, review references, fallbacks and recovery steps,
+   and retire or relocate the material in the isolated change. Do not
+   edit the old lock or put an old executable on a fallback path.
+   Repeat the dry run. If interrupted, inspect and restore the full
+   previous tree before retrying.
+4. Prepare the proposed update. Review all installed files, local
+   extensions, `AGENTS.md` and `docs/specs/README.md`. Existing local
+   files are preserved. Update any stale workflow reference to
+   `.agents/protocol/SPEC_GOVERNANCE_V1.md` and list
+   `proposed | accepted | superseded | withdrawn` in the local index.
+   A withdrawal is terminal and preserves the record and its index row.
+5. Default route validation requires schema v2 even for a previously
+   valid v1 record. Inspect history with
+   `python3 -B .agents/tools/validate_governance_route.py --legacy-inspection old.json`.
+   This does not authorize execution. Record resumed decisions as v2
+   using the current facts, including the affected readiness of each blocker.
+6. Check the proposed lock, local instructions and previous callers. Review
+   the entire transition independently and accept and merge locally only
+   under local authority. No release changes another repository automatically.
 
 ---
 
 ## 10. Rollback
 
-Rollback is a normal Git revert of the consumer adoption/update commit.
+Revert the complete adoption change under local authority, including any
+separate retirement or relocation changes. Check the restored tree and lock
+against the prior accepted commit. Do not revive superseded authority.
 
 Do not edit vendored files manually to approximate an older version. Restore the previous lock and exact imported bytes together.
 

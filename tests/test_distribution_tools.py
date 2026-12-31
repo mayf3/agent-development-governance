@@ -210,6 +210,91 @@ class DistributionToolsTest(unittest.TestCase):
             vendor.apply_operations(target, operations)
             self.assertEqual([], verify_governance.verify(target))
 
+    def install_with_retired_file(self, target: Path) -> Path:
+        operations, lock = self.plan(target, adoption_status="accepted")
+        vendor.apply_operations(target, operations)
+        relative = ".agents/tools/retired_example.py"
+        content = b"# previously distributed\n"
+        retired = target / relative
+        retired.write_bytes(content)
+        lock["files"].append(dict(path=relative, size=len(content), sha256=vendor.sha256_bytes(content)))
+        (target / ".agents/governance.lock.json").write_text(json.dumps(lock), encoding="utf-8")
+        self.assertEqual([], verify_governance.verify(target, require_accepted=True))
+        return retired
+
+    def test_retired_path_blocks_planning_and_apply_even_with_override(self) -> None:
+        source_commit = vendor.git_output(ROOT, "rev-parse", "HEAD")
+        kinds = ["original", "modified", "directory"]
+        if os.name == "posix":
+            kinds.extend(["link", "dangling", "loop"])
+        for kind in kinds:
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp)
+                retired = self.install_with_retired_file(target)
+                if kind == "modified":
+                    retired.write_bytes(b"consumer changes")
+                elif kind != "original":
+                    retired.unlink()
+                    if kind == "directory":
+                        retired.mkdir()
+                    else:
+                        destination = {"link": "verify_governance.py", "dangling": "absent",
+                                       "loop": retired.name}[kind]
+                        retired.symlink_to(destination)
+                args = ["--target", str(target), "--source-commit", source_commit,
+                        "--prepared-by", "test-author"]
+                for apply in ([], ["--apply"]):
+                    for override in ([], ["--allow-dirty-vendored"]):
+                        err = io.StringIO()
+                        with patch.object(vendor, "apply_operations") as write, \
+                                contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                            rc = vendor.main([*args, *apply, *override])
+                        self.assertEqual(2, rc, err.getvalue())
+                        self.assertIn("retired", err.getvalue())
+                        write.assert_not_called()
+                        self.assertTrue(retired.is_symlink() or retired.exists())
+
+    def test_only_absent_retired_paths_leave_the_inventory(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            retired = self.install_with_retired_file(target)
+            lock_path = target / ".agents/governance.lock.json"
+            prior = lock_path.read_bytes()
+            relocated = target / "local-history"
+            retired.rename(relocated)
+            kept = target / ".agents/README.md"
+            content = kept.read_bytes()
+            kept.unlink()
+            with self.assertRaisesRegex(ValueError, "missing previously vendored file: .agents/README.md"):
+                self.plan(target)
+            self.assertEqual(prior, lock_path.read_bytes())
+            kept.write_bytes(content)
+            for _ in range(2):
+                operations, lock = self.plan(target, source_commit="b" * 40)
+                self.assertNotIn(retired.relative_to(target).as_posix(), [f["path"] for f in lock["files"]])
+                vendor.apply_operations(target, operations)
+                self.assertFalse(retired.exists())
+                self.assertEqual(b"# previously distributed\n", relocated.read_bytes())
+                self.assertEqual([], verify_governance.verify(target))
+                self.assertEqual("proposed", lock["adoption"]["status"])
+            lock_path.write_bytes(prior)
+            relocated.rename(retired)
+            self.assertEqual([], verify_governance.verify(target, require_accepted=True))
+
+    def test_dirty_override_needs_a_readable_prior_inventory(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            (target / ".agents").mkdir()
+            lock = target / ".agents/governance.lock.json"
+            for raw in ("{", "{}", '{"files":[null]}', '{"files":[{}]}'):
+                with self.subTest(raw=raw):
+                    lock.write_text(raw, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "existing .*lock"):
+                        vendor.plan_vendor(
+                            ROOT, target, "b" * 40, "fixture", "2026-12-12T00:00:00Z",
+                            verify_source_revision=False, allow_dirty_vendored=True,
+                        )
+
     def test_vendor_does_not_overwrite_local_extensions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp)
