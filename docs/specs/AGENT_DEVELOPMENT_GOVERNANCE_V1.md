@@ -180,6 +180,16 @@ PR #4 = HOLD / OUT_OF_SCOPE_FOR_V1
 - Result: `TARGETED_RESIMULATION = PASS`, `CRITICAL_BOUNDARIES_CLOSED = 6 / 6`, `CRITICAL_BLOCKERS = 0`, `VERDICT = READY_FOR_FORMAL_AUTHORING`.
 - Provenance: the named report
 
+### OBS-GOV1-005 — A proposal has no exit except acceptance
+
+- Repository/source: this repository's `docs/specs/`, `.agents/protocol/SPEC_FORMAT_V0.md` and `.agents/tools/validate_spec_transition.py`
+- Commit/artifact: main `5dfe040`; `AGENT_WORKFLOW_CONFORMANCE_M4_V1`, proposed since `57840d8` (2026-12-09) with a validator, a schema, five fixtures and a test module; `AGENT_RELEASE_RECOVERY_ASSURANCE_V1`, proposed since `1136ab1` (2026-09-16)
+- Environment: read-only probes of the validator at that commit on synthetic frontmatter arrays
+- Observed at: 2026-12-31
+- Method: read the format's status set and transition table; attempt the three ways a proposal could end without acceptance — a `withdrawn` status, omission of the record, and staying `proposed`; trace where the M4 proposal's subject and its only conformance record live
+- Result: `STATUSES = {proposed, accepted, superseded}`; `proposed -> {proposed, accepted}`; a `withdrawn` status is reported "invalid" and an omitted record is "candidate omits base authority". The M4 proposal's subject (platform workflow definitions) and its only record moved to `mayf3/agent-control` in #51, so the proposal can be neither accepted here nor removed; its validator, schema, fixtures and test remain on `main` as live source state without accepted authority.
+- Provenance: the named files and the validator output at the bound commit
+
 ## 6. Claims and assumptions
 
 ### CLM-GOV1-001 — One mechanical/non-mechanical switch conflates three independent decisions
@@ -234,6 +244,16 @@ PR #4 = HOLD / OUT_OF_SCOPE_FOR_V1
 - Strength/sufficiency: sufficient to retain Goal/Gap, Observation/Guess, Evidence Needed, Done When, Expansion Trigger, and Next Real Action as decision aids
 - Limitations: does not justify a full mandatory form or fixed Agent roles
 - Provenance: the synthesis and targeted report
+
+### EVD-GOV1-004 — The missing exit supports an explicit terminal state for proposals
+
+- Source observations: `OBS-GOV1-005`
+- Target: `DEC-GOV1-009`
+- Relation: SUPPORTS
+- Bound coordinates: the validator output on the three synthetic attempts at main `5dfe040`
+- Strength/sufficiency: sufficient to make `DEC-GOV1-009` and `CTR-GOV1-013` operationally complete for a proposal that is not accepted, through a terminal `withdrawn` status and the removal of the proposal's implementation in the same change
+- Limitations: one repository, two proposals and one validator; says nothing about accepted or superseded authority, and does not measure how often consumer repositories withdraw proposals
+- Provenance: the probes recorded in the pull request that adds this Evidence
 
 ## 8. Decisions
 
@@ -548,6 +568,19 @@ workflow-admin disabled identity = REUSE + BRIEF + CONTROLLED
 auth-service workflow.execute = AMEND or NEW + BRIEF + CONTROLLED
 ```
 
+### CTR-GOV1-021 — Proposal withdrawal is explicit, lossless, and implementation-free
+
+A `proposed` Spec that will not be accepted MUST be marked `withdrawn`. It MUST NOT be deleted, left `proposed` indefinitely, or accepted only to make it removable.
+
+```text
+WITHDRAWAL_TRANSITION = proposed -> withdrawn
+WITHDRAWN_IS_TERMINAL = YES
+RECORD_CHANGE = status only; every authority field, the ID and the body stay as proposed
+INDEX_ROW = kept, with the reason and the date of the withdrawal
+```
+
+A withdrawn Spec creates no obligation and no implementation. Any validator, schema, fixture, test, CI step or mode text that exists only because of the proposal MUST leave the repository, or stop being wired, in the same change that withdraws it; a proposal re-filed in the repository that owns its subject carries its implementation there, under that repository's own rules. A candidate MUST NOT create a record that is born `withdrawn`, MUST NOT omit a withdrawn record, and MUST NOT withdraw an `accepted` or `superseded` record (their exit is supersession under `CTR-GOV1-004`). A withdrawn ID MUST NOT be reused: a renewed proposal uses a new strict ID and does not list the withdrawn record in `supersedes`. No record MAY name a withdrawn Spec in `governed_by`. This Contract makes `DEC-GOV1-009` and `CTR-GOV1-013` operationally complete for a proposal that is not accepted; it changes no lifecycle rule of accepted or superseded authority.
+
 ## 10. Acceptance
 
 ### ACC-GOV1-001 — Authority and mandate separation
@@ -640,6 +673,15 @@ auth-service workflow.execute = AMEND or NEW + BRIEF + CONTROLLED
 - Expected result: four targeted failures pass; canaries produce their distinct routes; no fixed Agent count or new platform is required
 - Failure condition: any prior critical ambiguity returns, permission gap is hidden as REUSE, or rollout requires a platform not authorized here
 
+### ACC-GOV1-011 — Proposal withdrawal
+
+- Contracts: `CTR-GOV1-021`
+- Method: run the transition validator on synthetic frontmatter arrays: a proposal withdrawn with only `status` changed; the same with an authority field or `supersedes` changed; `accepted` and `superseded` records marked `withdrawn`; a withdrawn record revived to `proposed` or `accepted`; a withdrawn record left unchanged and one edited after withdrawal; a record created as `withdrawn`; a withdrawn record omitted; a withdrawn successor whose `supersedes` target stays accepted and one whose target is retired; a record governed by a withdrawn Spec; then review a real withdrawal change for the implementation that leaves
+- Environment: the distributed validator at the exact candidate Head, standard library only
+- Required evidence: the validator output for each case; the diff of the withdrawal change showing `status` as the only record change and an index row with reason and date; the list of implementation files that left
+- Expected result: only the status-only withdrawal and the unchanged withdrawn record pass; every other case exits 1 with a named error; the withdrawal change leaves no validator, schema, fixture, test, CI step or mode text that existed only for the proposal
+- Failure condition: an omission or an `accepted`→`withdrawn` transition passes, a withdrawn record is revived or edited, or a withdrawn proposal still has wired implementation in the same repository
+
 ### Contract coverage
 
 | Contract | Acceptance |
@@ -664,6 +706,7 @@ auth-service workflow.execute = AMEND or NEW + BRIEF + CONTROLLED
 | `CTR-GOV1-018` | `ACC-GOV1-005`, `ACC-GOV1-009` |
 | `CTR-GOV1-019` | `ACC-GOV1-007` |
 | `CTR-GOV1-020` | `ACC-GOV1-008`, `ACC-GOV1-010` |
+| `CTR-GOV1-021` | `ACC-GOV1-011` |
 
 ## 11. Alternatives and disposition
 

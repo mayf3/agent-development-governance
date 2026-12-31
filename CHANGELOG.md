@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — 2.0.0-rc.16
+
+- Add a terminal `withdrawn` status for proposed Specs (`CTR-GOV1-021`, a strictly
+  additive amendment of `AGENT_DEVELOPMENT_GOVERNANCE_V1` with `OBS-GOV1-005`,
+  `EVD-GOV1-004` and `ACC-GOV1-011`). A proposal that will not be accepted keeps its
+  record and index row, changes `status` alone, and carries no implementation: the
+  validator, schema, fixtures and tests that existed only for it leave in the same
+  change. The transition validator accepts `proposed -> withdrawn`, rejects every
+  other transition into or out of `withdrawn`, a record created as withdrawn, a
+  record governed by a withdrawn Spec and a withdrawn successor that retires what it
+  named. The Spec format page moves to `FORMAT_VERSION 1.1.0`; the frontmatter schema
+  and the PREFLIGHT and REVIEW modes follow. Consumers pinned to an earlier checker
+  keep the three-status rule until they re-pin.
+
 ## Unreleased — 2.0.0-rc.15
 
 - Accept `AGENT_REPOSITORY_SCOPE_V1` and distribute the repository scope

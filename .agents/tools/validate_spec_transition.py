@@ -8,10 +8,13 @@ existence, lifecycle closure, and atomic backlinks that a single-record schema c
 Chains of any legal depth are supported: a superseded record may backlink a
 successor that is itself superseded, as long as following ``superseded_by`` links
 terminates at exactly one accepted authority per chain (cycles and premature
-terminations are rejected). Records are accepted raw and unnormalized: historical
-superseded records that predate the current frontmatter schema may omit the
-``governed_by``/``supersedes`` array fields, which are then treated as empty;
-active (proposed/accepted) records must still carry well-formed metadata.
+terminations are rejected). A proposed record may be withdrawn (``withdrawn``),
+which is terminal: reached only from ``proposed``, changing ``status`` alone,
+never deleted, never revived, and never created in a candidate. Records are
+accepted raw and unnormalized: historical superseded records that predate the
+current frontmatter schema may omit the ``governed_by``/``supersedes`` array
+fields, which are then treated as empty; active (proposed/accepted) records must
+still carry well-formed metadata.
 """
 
 from __future__ import annotations
@@ -27,7 +30,16 @@ STRICT_SPEC_ID_RE = re.compile(r"^[A-Z][A-Z0-9_]*_V[0-9]+$")
 LEGACY_SPEC_ID_RE = re.compile(
     r"^[A-Z][A-Z0-9_]*_V[0-9]+_[A-Z][A-Z0-9_]*$"
 )
-STATUSES = {"proposed", "accepted", "superseded"}
+STATUSES = {"proposed", "accepted", "superseded", "withdrawn"}
+LIFECYCLE_TRANSITIONS = {
+    "proposed": {"proposed", "accepted", "withdrawn"},
+    "accepted": {"accepted", "superseded"},
+    "superseded": {"superseded"},
+    "withdrawn": {"withdrawn"},
+}
+# Records whose authority fields may not change: accepted, superseded, and a
+# proposal in the very transition that withdraws it.
+FROZEN_STATUSES = {"accepted", "superseded", "withdrawn"}
 IMMUTABLE_AUTHORITY_FIELDS = (
     "spec_kind",
     "authority_level",
@@ -144,7 +156,8 @@ def validate_metadata(
         if not is_strict_spec_id(superseded_by):
             errors.append(f"{label}.superseded_by must name a strict successor")
     elif superseded_by is not None:
-        errors.append(f"{label}.superseded_by must be null while active")
+        where = "when withdrawn" if status == "withdrawn" else "while active"
+        errors.append(f"{label}.superseded_by must be null {where}")
 
     return errors
 
@@ -179,19 +192,23 @@ def validate_transition(
             continue
         old_status = base_record.get("status")
         new_status = candidate_record.get("status")
-        if old_status in {"accepted", "superseded"}:
+        is_withdrawal = old_status == "proposed" and new_status == "withdrawn"
+        if old_status in FROZEN_STATUSES:
             for field in IMMUTABLE_AUTHORITY_FIELDS:
                 if candidate_record.get(field) != base_record.get(field):
                     errors.append(f"{spec_id} mutates accepted authority field: {field}")
-        allowed_statuses = {
-            "proposed": {"proposed", "accepted"},
-            "accepted": {"accepted", "superseded"},
-            "superseded": {"superseded"},
-        }.get(old_status, set())
+        elif is_withdrawal:
+            # A withdrawal changes ``status`` alone; the record stays as proposed.
+            for field in IMMUTABLE_AUTHORITY_FIELDS:
+                if candidate_record.get(field) != base_record.get(field):
+                    errors.append(f"{spec_id} mutates authority field while withdrawing: {field}")
+            if candidate_record.get("supersedes") != base_record.get("supersedes"):
+                errors.append(f"{spec_id} mutates supersedes while withdrawing")
+        allowed_statuses = LIFECYCLE_TRANSITIONS.get(old_status, set())
         if new_status not in allowed_statuses:
             errors.append(f"{spec_id} has forbidden lifecycle transition: {old_status} -> {new_status}")
 
-        if old_status in {"accepted", "superseded"}:
+        if old_status in FROZEN_STATUSES:
             old_supersedes = base_record.get("supersedes")
             new_supersedes = candidate_record.get("supersedes")
             if new_supersedes != old_supersedes:
@@ -238,6 +255,19 @@ def validate_transition(
             errors.append(f"candidate invents legacy authority: {spec_id}")
         if record.get("status") == "superseded" and spec_id not in base:
             errors.append(f"candidate creates already-superseded authority: {spec_id}")
+        if record.get("status") == "withdrawn" and spec_id not in base:
+            errors.append(f"candidate creates already-withdrawn authority: {spec_id}")
+
+    withdrawn_ids = {
+        spec_id for spec_id, record in candidate.items() if record.get("status") == "withdrawn"
+    }
+    for spec_id, record in sorted(candidate.items()):
+        governed_by = record.get("governed_by")
+        if not isinstance(governed_by, list):
+            continue
+        for authority_id in governed_by:
+            if authority_id in withdrawn_ids:
+                errors.append(f"{spec_id} is governed by a withdrawn Spec: {authority_id}")
 
     referenced_old: dict[str, list[str]] = {}
     for successor_id, successor in candidate.items():
@@ -299,6 +329,19 @@ def validate_transition(
                     errors.append(f"{old_id} was not accepted or superseded in base")
                 continue
 
+            if successor_status == "withdrawn":
+                # A withdrawn successor keeps the supersedes it was proposed
+                # with, but carries no active edge: what it named must still be
+                # accepted and unretired.
+                if old_base.get("status") != "accepted":
+                    errors.append(
+                        f"withdrawn successor {successor_id} names non-accepted "
+                        f"base authority: {old_id}"
+                    )
+                elif old_candidate.get("status") != "accepted" or old_candidate.get("superseded_by") is not None:
+                    errors.append(f"withdrawn successor {successor_id} must not retire {old_id}")
+                continue
+
             if successor_status == "superseded":
                 # Historical middle generation: this edge was activated while the
                 # successor was accepted and stays valid after its own retirement.
@@ -326,7 +369,7 @@ def validate_transition(
         if successor is None:
             errors.append(f"{old_id} backlinks nonexistent successor: {successor_id}")
             continue
-        if successor.get("status") == "proposed":
+        if successor.get("status") in {"proposed", "withdrawn"}:
             errors.append(f"{old_id} backlinks non-accepted successor: {successor_id}")
         supersedes = successor.get("supersedes")
         if not isinstance(supersedes, list) or old_id not in supersedes:
@@ -358,6 +401,12 @@ def validate_transition(
             if status == "proposed":
                 errors.append(
                     f"supersession chain from {start_id} terminates at a proposed "
+                    f"successor: {current}"
+                )
+                break
+            if status == "withdrawn":
+                errors.append(
+                    f"supersession chain from {start_id} terminates at a withdrawn "
                     f"successor: {current}"
                 )
                 break

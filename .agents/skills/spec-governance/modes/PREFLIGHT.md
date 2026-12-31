@@ -71,6 +71,7 @@ Named proposal:
 ```text
 scope/ownership/bounded Decision identity unchanged -> AMEND
 any changed -> NEW
+withdrawn -> terminal; a renewed proposal is NEW under a new strict ID
 ```
 
 Accepted authority:

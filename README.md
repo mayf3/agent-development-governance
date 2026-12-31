@@ -58,7 +58,7 @@ For local ownership rules and the read-only merge check see
 ## Current status
 
 ```text
-DISTRIBUTION_VERSION = 2.0.0-rc.15
+DISTRIBUTION_VERSION = 2.0.0-rc.16
 GOVERNANCE_V1_SPEC_STATUS = accepted
 GOVERNANCE_V1_ACTIVE_ON_MAIN = yes
 MODEL_CONVERGENCE_SPEC_STATUS = accepted
@@ -82,7 +82,7 @@ SPEC_TRANSITION_VALIDATOR = implemented
 HISTORICAL_PREDECESSOR_CHECK = opt-in only, requires separate Core adoption
 ROUTE_CONSISTENCY_VALIDATOR = implemented
 STABLE_RELEASE = v1.1.0
-WORKING_CANDIDATE = 2.0.0-rc.15
+WORKING_CANDIDATE = 2.0.0-rc.16
 WORKING_CANDIDATE_STABLE_PUBLICATION = NO
 ```
 
@@ -187,7 +187,7 @@ The distribution identifier remains stable for compatibility; exact source commi
 
 This candidate adds an optional [rule comparison](.agents/protocol/MODEL_CODE_CONFORMANCE_V1.md#15-comparing-revisions-of-a-decision-rule) with independently pinned evidence. The [executable example](examples/rule-evolution/README.md) checks a frozen JSONL reader against a Lean model.
 
-The published stable release is `v1.1.0`. The working candidate is `2.0.0-rc.15`; it is not a stable publication or consumer adoption. `rc.14` is the boundary protocol as of commit `e7663b4`; `rc.15` adds the repository scope protocol at `AGENT_REPOSITORY_SCOPE_V2` and adopts both declarations in this repository. This candidate retains proportional review, concrete stopping-gap diagnosis, scoped blockers, and one current delivery record. It also distributes the accepted `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` practice through the self-contained grammar and existing change/review/conformance records. The major prerelease communicates the existing tightened structured-route input contract, not a rewrite of accepted Product Authority; the model-guidance addition introduces no new route schema or validator. Unchanged legacy routes still work; movement records and load-bearing-gap records need the additional diagnosis fields when resumed with this version. Historical records are not migrated. Consumers still pin an exact reviewed commit and complete their own local acceptance. `v1.0.0`, `v1.0.1`, `v1.0.2`, and `v1.0.3` remain immutable. `v1.0.1` contains the transition-validator preparation-state fix, `v1.0.2` closed the v1.0.1 publication-record gap, `v1.0.3` extends the transition validator to raw multi-generation successor chains and legacy historical records, and `v1.1.0` distributes the accepted `AGENT_MODEL_CONVERGENCE_V1` development obligation into the vendored grammar. `AGENT_OPERATIONAL_LAYER_V1` remains accepted but is not implemented by this release.
+The published stable release is `v1.1.0`. The working candidate is `2.0.0-rc.16`; it is not a stable publication or consumer adoption. `rc.14` is the boundary protocol as of commit `e7663b4`; `rc.15` adds the repository scope protocol at `AGENT_REPOSITORY_SCOPE_V2` and adopts both declarations in this repository; `rc.16` adds the terminal `withdrawn` status for proposed Specs to the Spec format and the transition validator. This candidate retains proportional review, concrete stopping-gap diagnosis, scoped blockers, and one current delivery record. It also distributes the accepted `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` practice through the self-contained grammar and existing change/review/conformance records. The major prerelease communicates the existing tightened structured-route input contract, not a rewrite of accepted Product Authority; the model-guidance addition introduces no new route schema or validator. Unchanged legacy routes still work; movement records and load-bearing-gap records need the additional diagnosis fields when resumed with this version. Historical records are not migrated. Consumers still pin an exact reviewed commit and complete their own local acceptance. `v1.0.0`, `v1.0.1`, `v1.0.2`, and `v1.0.3` remain immutable. `v1.0.1` contains the transition-validator preparation-state fix, `v1.0.2` closed the v1.0.1 publication-record gap, `v1.0.3` extends the transition validator to raw multi-generation successor chains and legacy historical records, and `v1.1.0` distributes the accepted `AGENT_MODEL_CONVERGENCE_V1` development obligation into the vendored grammar. `AGENT_OPERATIONAL_LAYER_V1` remains accepted but is not implemented by this release.
 
 ## Model-guided development
 

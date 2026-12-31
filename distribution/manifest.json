@@ -2,11 +2,11 @@
   "$schema": "urn:mayf3:agent-development-governance:distribution-manifest:v0",
   "schema_version": 1,
   "distribution": "development-governance-v0",
-  "version": "2.0.0-rc.15",
+  "version": "2.0.0-rc.16",
   "files": [
     {
       "path": ".agents/README.md",
-      "sha256": "d645ffe1d533df762bb6482a10eabb0d9d3219388b9a148e32b19da71687a28f",
+      "sha256": "2a5fc67285d758f20c86f8a24b90236d37151166eddb20e050de0ba9a7c24ad5",
       "size": 32800
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": ".agents/protocol/SPEC_FORMAT_V0.md",
-      "sha256": "0c20e14c253d939920cbeb358480680d67d4ab8e9fe6b4d1c28e64aed8dc6de6",
-      "size": 15246
+      "sha256": "cc31f19b95a28f1a29895a2efdfe93da2f4e889993ab460b0c1d50694e5522ba",
+      "size": 15872
     },
     {
       "path": ".agents/skills/spec-governance/SKILL.md",
@@ -51,8 +51,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/PREFLIGHT.md",
-      "sha256": "622fe206f2f5cb859a7c514c02083fd8131523818985aa075d98bdbc74db2fa9",
-      "size": 9401
+      "sha256": "9e9d2799612c279dc732fcbc0d7ee0a4df146b26179369aac1b715b601e745c4",
+      "size": 9472
     },
     {
       "path": ".agents/skills/spec-governance/modes/AUTHOR.md",
@@ -61,8 +61,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/REVIEW.md",
-      "sha256": "f9901ba5e0d49fb04a31239bd937cc9c0436190f1ceb5757cd4d2b240fc41aea",
-      "size": 10656
+      "sha256": "244e4f1795da28fd6a7f201b5e26b0cdf74dbd85cc79a843c17b117d5f8f2377",
+      "size": 11038
     },
     {
       "path": ".agents/skills/spec-governance/modes/COMPLIANCE.md",
@@ -96,8 +96,8 @@
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",
-      "sha256": "5be5fae2ab02b87d1fc138e5da21f91f973b512e2198bcf5149a4ae03331b53e",
-      "size": 18577
+      "sha256": "2d5de9a78d0bb788a20bdfb33223ff570bcb578990b74a7fdf58bc846ffdb328",
+      "size": 21281
     },
     {
       "path": ".agents/tools/check_core_predecessor.py",
@@ -141,8 +141,8 @@
     },
     {
       "path": ".agents/schemas/spec-frontmatter.schema.json",
-      "sha256": "ba481245cb9a636423f6e6386807f408f81f546553e63fd248c75a3093ece74a",
-      "size": 3945
+      "sha256": "935a6cba1648e2ff2d9fcc3319695cf774af2c5bdab06f8fd524fce106dad1af",
+      "size": 3966
     },
     {
       "path": ".agents/schemas/governance-lock.schema.json",
