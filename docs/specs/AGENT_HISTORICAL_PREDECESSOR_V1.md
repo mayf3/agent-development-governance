@@ -1,6 +1,6 @@
 ---
 spec_id: AGENT_HISTORICAL_PREDECESSOR_V1
-status: accepted
+status: superseded
 spec_kind: implementation
 authority_level: governing_spec
 implementation_authority: contracts
@@ -10,7 +10,7 @@ governed_by:
   - AGENT_DEVELOPMENT_GOVERNANCE_V1
 external_authorities: []
 supersedes: []
-superseded_by: null
+superseded_by: AGENT_HISTORICAL_PREDECESSOR_V2
 owners:
   - mayf3
 ---

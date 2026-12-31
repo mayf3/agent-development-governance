@@ -112,13 +112,14 @@ own authority. Distribution and exact local adoption are separate steps.
 
 | Spec ID | Status | Kind | Implementation authority | Purpose |
 |---|---|---|---|---|
-| [`AGENT_HISTORICAL_PREDECESSOR_V1`](AGENT_HISTORICAL_PREDECESSOR_V1.md) | accepted | implementation | contracts | Check one historical whole-Spec transition against the original Git files |
-| [`AGENT_HISTORICAL_PREDECESSOR_V2`](AGENT_HISTORICAL_PREDECESSOR_V2.md) | proposed | implementation | contracts | Retire consumer-specific registrations from new distributions and require local disposition of formerly managed files |
+| [`AGENT_HISTORICAL_PREDECESSOR_V1`](AGENT_HISTORICAL_PREDECESSOR_V1.md) | superseded | implementation | contracts | Check one historical whole-Spec transition against the original Git files |
+| [`AGENT_HISTORICAL_PREDECESSOR_V2`](AGENT_HISTORICAL_PREDECESSOR_V2.md) | accepted | implementation | contracts | Retire consumer-specific registrations from new distributions and require local disposition of formerly managed files |
 
 [PR #44](https://github.com/mayf3/agent-development-governance/pull/44)
 integrated V1. [PR #45](https://github.com/mayf3/agent-development-governance/pull/45)
-added its separately adopted check. The V2 proposal leaves V1 active until
-whole-authority acceptance. Distribution changes and consumer decisions are separate.
+added its separately adopted check. V2 supersedes V1 on integration of
+[PR #56](https://github.com/mayf3/agent-development-governance/pull/56).
+Distribution changes and consumer decisions are separate.
 
 ## Repository scope
 
