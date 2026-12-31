@@ -4,7 +4,7 @@ This file belongs only to `mayf3/agent-development-governance`. It is not part o
 
 ## Repository purpose
 
-Publish immutable, versioned governance distributions that consuming repositories may explicitly adopt at an exact commit.
+Publish immutable, versioned governance distributions that consuming repositories may explicitly adopt at an exact commit. The repository carries the distribution and the formal models of its own rules, and nothing else.
 
 ## Repository scope
 
@@ -28,6 +28,21 @@ models of its own rules. Everything else it had accumulated has left:
 
 Every loose `docs/` file is in a home; the root holds entrypoints only; no tracked file
 carries a personal home path (sanitized records keep `~` or a `<user>` placeholder).
+
+## Repository boundary
+
+`.agents/local/repository-boundary.json` declares this repository at layer 0 under the
+[boundary protocol](../protocol/REPOSITORY_BOUNDARY_V1.md). Run
+`python3 -B .agents/tools/check_repository_boundary.py . --require-boundary` before merging;
+CI repeats it against the base with the base's checker. The forbidden patterns are the
+binding forms this repository must never carry: a personal home path (macOS, Linux or
+Windows form), a bound address,
+an instance identity, and the business artifact directories that left. The ratchet holds
+two entries: the `OBS-RS-004` lines of the scope Specs (V1, now superseded, and V2) name the business
+template directory they probed. Accepted authority is immutable, so those lines stay; any
+other occurrence is a `BOUNDARY_VIOLATION`. The declaration was first written on a trusted
+copy of `main` with an empty ledger, inventoried, reviewed item by item, and only then
+registered.
 
 ## Current authority state
 

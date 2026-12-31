@@ -1,11 +1,7 @@
 # Changelog
 
-## Unreleased — 2.0.0-rc.14
+## Unreleased — 2.0.0-rc.15
 
-- Distribute the repository boundary protocol, declaration schema and
-  standard-library checker. Locally adopted rules gate preflight and review.
-  Compare the candidate with a trusted snapshot before merge. Consumers
-  own their policies and review exceptions individually.
 - Accept `AGENT_REPOSITORY_SCOPE_V1` and distribute the repository scope
   protocol, schema and read-only checker: a closed-world charter that assigns
   every direct child of a scope root to a declared responsibility, keeps root
@@ -32,6 +28,24 @@
   and still refuses to drop a root whose directory exists or to retype one. The
   protocol text says so; Module 27 (`formal/ScopeRootRetirement.lean`) proves the
   census identity behind it in core Lean 4.
+- Adopt the boundary protocol in this repository: `.agents/local/repository-boundary.json`
+  declares layer 0 and forbids personal home paths, bound addresses, instance
+  identities and the business artifact directories that left; CI runs the checker with
+  a trusted-base ratchet. Two frozen Spec lines are registered.
+- Bump the working candidate to `2.0.0-rc.15`. The scope protocol changed normative
+  meaning while the candidate still said `rc.14`, which this repository's release
+  constraint does not allow; `rc.14` is the boundary protocol as of commit `e7663b4`,
+  and every later state is identified by its exact commit. The README states what
+  belongs in this repository and links the documentation and Spec indexes. The owner's
+  original format-correction brief joins its records under `docs/changes/`.
+
+
+## Unreleased — 2.0.0-rc.14
+
+- Distribute the repository boundary protocol, declaration schema and
+  standard-library checker. Locally adopted rules gate preflight and review.
+  Compare the candidate with a trusted snapshot before merge. Consumers
+  own their policies and review exceptions individually.
 
 ## Unreleased — 2.0.0-rc.13
 
