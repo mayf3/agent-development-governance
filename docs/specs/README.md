@@ -124,7 +124,9 @@ The [scope protocol](../../.agents/protocol/REPOSITORY_SCOPE_V1.md),
 [schema](../../.agents/schemas/repository-scope.schema.json) and
 [checker](../../.agents/tools/check_repository_scope.py) distribute the rule;
 [Module 26](../../formal/RepositoryScopeAndPlacement.lean) proves its scope,
-transfer, denylist, layering, placement and ratchet properties in core Lean 4.
+transfer, denylist, layering, placement and ratchet properties in core Lean 4, and
+[Module 27](../../formal/ScopeRootRetirement.lean) proves that retiring a scope root
+without children leaves the census unchanged.
 V2 is accepted and replaces V1; it was a docs-first change, and the checker,
 protocol text and tests follow under `REUSE`.
 The checker blocks positions; the semantic review is recorded as `SCOPE_REVIEW`.

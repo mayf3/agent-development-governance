@@ -215,14 +215,44 @@ class RepositoryScopeTests(unittest.TestCase):
         shutil.rmtree(self.repo / "packages")
         slim = charter()["units"][:4]  # children of the repository root only
         for changes, message in (
-                (dict(scope_roots=[dict(path=".", kind="units")], units=slim), "cannot narrow or retype"),
+                (dict(scope_roots=[dict(path=".", kind="units")], units=slim), "cannot retire scope root docs"),
                 (dict(scope_roots=[dict(path=".", kind="units"), dict(path="docs", kind="units")],
-                      units=slim + owned("dispatch", "docs/specs", "docs/changes")), "cannot narrow or retype"),
+                      units=slim + owned("dispatch", "docs/specs", "docs/changes")), "cannot retype scope root docs"),
                 (dict(ignore=[".DS_Store"]), "cannot expand ignore")):
             with self.subTest(message=message):
                 self.save(charter(**changes))
                 self.assertIn(message, self.check(2, "--base", base))
         self.assertIn("--base must be a separate", self.check(2, "--base", self.repo))
+
+    def test_base_lets_an_emptied_scope_root_retire(self):
+        base = self.clone("base")
+        # Once the directory is gone, retiring the root removes nothing from the census.
+        shutil.rmtree(self.repo / "docs")
+        retired = dict(scope_roots=[dict(path=".", kind="units")],
+                       units=[u for u in charter()["units"] if not u["path"].startswith("docs")])
+        self.save(charter(**retired))
+        output = self.check(0, "--require-scope", "--base", base)
+        self.assertIn("docs: ROOT RETIRED, its directory is gone", output)
+        self.assertIn("OK roots=1 units=4 legacy=0 new=0 stale=0 resolved=0", output)
+        # A unit declared under the retired root is no longer a direct child of any scope root.
+        self.save(charter(**{**retired, "units": retired["units"] + [dict(path="docs/specs", owner="authority")]}))
+        self.assertIn("each unit must be a unique direct child of a scope root", self.check(2, "--require-scope", "--base", base))
+        # A file where the directory was is an ordinary root file: owned by the entrypoint responsibility.
+        self.touch("docs")
+        self.save(charter(**retired))
+        self.assertIn("docs: NEW UNASSIGNED", self.check(1, "--require-scope", "--base", base))
+        self.save(charter(**{**retired, "units": retired["units"] + [dict(path="docs", owner="entrypoints")]}))
+        self.assertIn("OK roots=1 units=5 legacy=0 new=0 stale=0 resolved=0", self.check(0, "--require-scope", "--base", base))
+        # With the directory still present, dropping the root would let its children escape.
+        (self.repo / "docs").unlink()
+        shutil.copytree(base / "docs", self.repo / "docs")
+        self.assertIn("cannot retire scope root docs in a ratchet check: its directory still exists",
+                      self.check(2, "--base", base))
+        # An empty directory that exists on disk is still present.
+        shutil.rmtree(self.repo / "docs/specs")
+        shutil.rmtree(self.repo / "docs/changes")
+        (self.repo / "docs/README.md").unlink()
+        self.assertIn("cannot retire scope root docs", self.check(2, "--base", base))
 
     def test_base_reports_tightening(self):
         base = self.clone("base")

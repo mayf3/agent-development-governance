@@ -82,7 +82,9 @@ misplaced document. Name the binding local rule, location, impact and
 owning responsibility in the four required fields below. Block even on a
 clean scan when a unit does not serve its declared responsibility, a
 responsibility statement is vague enough to admit anything, a root file is
-not an entrypoint or a document's home does not match its kind. Record that
+not an entrypoint or a document's home does not match its kind. When the
+candidate retires a scope root, confirm its directory is gone from the
+candidate tree and the units under it have left the charter. Record that
 semantic result as `SCOPE_REVIEW`. Do not approve while the blocker is open.
 
 ### Repository quality when affected

@@ -69,6 +69,10 @@ owners:
 
 2026-12-31 用 Python 3.15.2 运行一段 17 行的穷举脚本（sha256 `219b0f815272433793c9e9a6b3c505a2cc90121fb18ebd90d06a1bd8abc5efc6`）：4 个受检位置，每个的直接子项取自 3 个名字的全部子集，清点结果为（受检位置，子项）对的集合；对每一种分配与每一个被退役的位置，断言"退役前后清点结果相等"当且仅当"被退役的位置没有子项"。16384 个用例全部成立，输出 `cases=16384 universe_roots=4 universe_children=3`。
 
+### OBS-RS-007 — Module 27 的机器证明
+
+2026-12-31 用 Lean 4.19.0 与 4.36.0 以 `-DwarningAsError=true` 编译 `formal/ScopeRootRetirement.lean`：3 条定理（`mem_census_cons`、`census_retire_empty`、`census_retire_loses_child`），0 个 `sorry`，0 个自定义公理；`#print axioms` 对每条定理只列出 `propext` 与 `Quot.sound`。`#eval` 用例显示根 `b` 没有子项时退役前后清点相同，根 `b` 有子项 `y` 时退役后 `("b", "y")` 不在清点内。复现命令见 `ACC-RS-006`。
+
 ## 6. Claims and assumptions
 
 ### CLM-RS-001 — 黑名单只能拦已枚举的形态
@@ -133,7 +137,14 @@ owners:
 - Source observations / target / relation: `OBS-RS-006`、`OBS-RS-005` / `CLM-RS-005` / SUPPORTS。
 - Bound coordinates: 穷举脚本 sha256 `219b0f815272433793c9e9a6b3c505a2cc90121fb18ebd90d06a1bd8abc5efc6`，Python 3.15.2，2026-12-31，输出 `cases=16384 universe_roots=4 universe_children=3`；`OBS-RS-005` 的三次运行在源仓主干 `80c6c96` 的检出副本上。
 - Strength/sufficiency: 等式"退役前后清点结果相等于被退役位置无子项"在 4 个受检位置、3 个子项名字的全部分配上穷举成立；一般陈述是集合恒等式：被退役的位置没有子项时，其余位置的子项对的并集与原来相同。`OBS-RS-005` 证明 V1 的两种声明都退出 2，即这一情形在 V1 下没有出路。
-- Limitations / provenance: 有限穷举不是证明；Module 26 目前不刻画受检位置的清点。检查器对退役的行为由 `ACC-RS-003` 在实现变更中验证，定理陈述随实现以新增 ID 追加绑定时再记录。
+- Limitations / provenance: 有限穷举不是证明；Module 26 不刻画受检位置的清点。检查器对退役的行为由 `ACC-RS-003` 验证；机器证明见 `EVD-RS-007`。
+
+### EVD-RS-007 — 退役不改变清点结果的机器证明
+
+- Source observations / target / relation: `OBS-RS-007` / `CLM-RS-005` / SUPPORTS。
+- Bound coordinates: 源仓 `formal/ScopeRootRetirement.lean`，blob `da7451cec297070e2ce077edc1a98c9146ae1df0`；`tests/test_scope_root_retirement_model.py`，blob `ed5a1774143a40d01b4664599c87ff1a8638d4bd`；检查器 `.agents/tools/check_repository_scope.py`，blob `c4ed9c3404c5083c32314b2ea97698707f74817e`。
+- Strength/sufficiency: `census_retire_empty` 对任意子项函数、任意根与根列表成立；`census_retire_loses_child` 给出根有子项且不在列表其余部分时，退役必使该子项对离开清点。
+- Limitations / provenance: 模型不刻画目录是否存在、忽略规则与单元归属；这些由检查器读候选树决定，`ACC-RS-003` 验证。
 
 ## 8. Decisions
 
@@ -239,6 +250,15 @@ owners:
 - Required evidence: 检查器输出、CI 步骤结果、评审记录中的 `SCOPE_REVIEW`。
 - Expected result: `OK` 且 `new=0 stale=0 resolved=0`；基线已有声明时带基线的检查通过；`SCOPE_REVIEW = PASS`。
 - Failure condition: 任一未归属子项，CI 未执行带基线的检查，评审发现某条职责表述能装下任何东西、某个根目录文件不是入口、某个家的种类与内容不符，或某个被移除的受检位置目录仍在。
+
+### ACC-RS-006 — 退役的模型性质可复现
+
+- Contracts: `CTR-RS-005`。
+- Method: 在装有 Lean 的环境运行 `python3 -m unittest tests.test_scope_root_retirement_model -v`；或直接以 `-DwarningAsError=true` 编译 `formal/ScopeRootRetirement.lean` 并对命名定理执行 `#print axioms`。
+- Environment: Lean 4.19.0 或 4.36.0，核心库，无 Mathlib。
+- Required evidence: 编译退出码、公理列表、具体用例的 `#eval` 输出。
+- Expected result: 零 `sorry`、零自定义公理，3 条命名定理的公理仅限 `propext`、`Quot.sound`、`Classical.choice`；`#eval` 用例显示无子项的根退役前后清点相同，有子项的根退役后其子项对离开清点。
+- Failure condition: 任一命名定理依赖其他公理、编译失败，或具体用例与期望不符。
 
 ## 11. Alternatives and disposition
 

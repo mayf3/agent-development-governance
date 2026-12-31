@@ -1,6 +1,6 @@
 # 仓库职权与文档归位 V1
 
-本页随治理分发包提供，落实 `AGENT_REPOSITORY_SCOPE_V1` 的 `CTR-RS-001` 至 `CTR-RS-006`。已有本地规则、实际授权和准确采用版本决定适用范围。只收到工具或提案，不会改变项目规则。
+本页随治理分发包提供，落实 `AGENT_REPOSITORY_SCOPE_V2` 的 `CTR-RS-001` 至 `CTR-RS-006`（V1 的整部后继，只多了受检位置的退役）。已有本地规则、实际授权和准确采用版本决定适用范围。只收到工具或提案，不会改变项目规则。
 
 ## 为什么是闭世界
 
@@ -11,6 +11,7 @@
 没有归属即越界；要放新东西，先改章程，而改章程是一次显式、独立评审的决定。
 形式化依据是源仓的 Module 26（`formal/RepositoryScopeAndPlacement.lean`，不随分发包提供）：黑名单可靠性当且仅当覆盖补集（`denylist_sound_iff_covers_complement`），
 无章程修订的内容永远留在初始章程之内（`content_within_initial_charter`）。
+退役一个没有子项的受检位置不改变清点结果（Module 27 的 `census_retire_empty`）；目录仍在时移除声明会丢掉它的子项（`census_retire_loses_child`）。
 
 ## 本地声明
 
@@ -129,11 +130,12 @@ python3 -B .agents/tools/check_repository_scope.py . --require-scope --base "$BA
 - 带基线，以下是收紧或章程修订，工具标出供评审核对，本身不是失败：
   - 降级：基线中在范围内的单元，或其内部内容，改记为存量：`DEMOTED`。这是更严的判断，不是新增债务。
   - 删除职责：`REMOVED RESPONSIBILITY`。职责不是覆盖面，删掉只会让章程更严；覆盖面由 `scope_roots` 守住。
+  - 退役受检位置：基线中的受检位置，其目录在候选树中已不存在，移除它：`ROOT RETIRED`。没有子项逃出清点；目录仍在时移除仍是缩减。评审核对该目录确已不存在。
   - 新增职责：`ADDED RESPONSIBILITY`。存量项随新增职责一起被认领时另标 `RECLASSIFIED under the added responsibility`。
   - 更换 `entrypoint_owner`：根目录的存量文件随新入口职责被认领时标 `RECLASSIFIED under the amended entry-point owner`；只限根目录的文件。
   - 打开基线中不是受检位置的单元：其内部既有内容声明为单元时标 `OPENED from inside`；存量目录逐项登记时标 `SPLIT from legacy`。
   - 单元改主：`OWNER CHANGED`。`project`、`responsibilities`、`non_goals` 或 `entrypoint_owner` 变化：`CHARTER TEXT CHANGED`。
-- 带基线，以下是声明错误（退出 2）：缩减或改型 `scope_roots`、扩大 `ignore`、基线未采用声明、`--base` 指向同一检出。
+- 带基线，以下是声明错误（退出 2）：目录仍在时移除受检位置、改型 `scope_roots`、扩大 `ignore`、基线未采用声明、`--base` 指向同一检出。
 - `UNASSIGNED_RESPONSIBILITY`（职责下没有单元）和 `IGNORED`（忽略名单实际命中的条目）始终只是提醒。
 - 退出 0 表示无新增或明确跳过，1 表示越界，2 表示声明、基线或扫描错误。工具只读，不输出源码行（`CTR-RS-006`）。
 - 消费仓须实际执行门禁才能阻断合并。[REVIEW](../skills/spec-governance/modes/REVIEW.md) 复核归属与种类是否名副其实，即使扫描为零也要做语义审查。
@@ -150,7 +152,7 @@ python3 -B .agents/tools/check_repository_scope.py . --require-scope --base "$BA
 
 ## 模型与证据
 
-Module 26（`formal/RepositoryScopeAndPlacement.lean`）用 Lean 4 核心库证明，无 `sorry`、无自定义公理。
+Module 26（`formal/RepositoryScopeAndPlacement.lean`）与 Module 27（`formal/ScopeRootRetirement.lean`，受检位置的清点与退役）用 Lean 4 核心库证明，无 `sorry`、无自定义公理。
 模型是抽象的：职责、单元、章程都是类型上的函数，文档与债务是列表。它证明的是闭世界规则本身的性质，
 不是任何仓库的实际布局。检查器把这些规则落到文件系统上，下表给出确切的对应：
 
@@ -163,6 +165,7 @@ Module 26（`formal/RepositoryScopeAndPlacement.lean`）用 Lean 4 核心库证�
 | `debt_never_grows`、`no_new_debt` | 没有降级时存量只减不增；基线范围之外的路径永远进不了登记 |
 | `Placed`、`RootDocs`、`root_docs_are_entrypoints` | `MISPLACED_DOC`、`MISPLACED_HOME`、`MISPLACED_ROOT_FILE` |
 | `denylist_sound_iff_covers_complement` | 无对应实现；它说明为什么本协议不用黑名单 |
+| Module 27 的 `census_retire_empty`、`census_retire_loses_child` | 目录已不存在的受检位置移除时标 `ROOT RETIRED` 并通过；目录仍在时移除退出 2 |
 
 模型不覆盖的部分，是检查器与评审的实现选择，由 `tests/test_repository_scope.py` 和评审核对，不由定理背书：
 存量在范围不变式中的位置、单元的内容、`ignore`、文档索引与种类、`entrypoint_owner`、入口名单、
