@@ -15,6 +15,11 @@
   free to be superseded later. The Spec format page moves to `FORMAT_VERSION 1.1.0`; the frontmatter schema
   and the PREFLIGHT and REVIEW modes follow. Consumers pinned to an earlier checker
   keep the three-status rule until they re-pin.
+- Withdraw `AGENT_WORKFLOW_CONFORMANCE_M4_V1`, the first use of that status: its
+  subject and only record had moved to `mayf3/agent-control` (#51), which re-filed
+  the proposal with its schema, validator, fixtures and tests (#1404 there). The
+  record stays, `status` alone changes, and the four implementation paths leave.
+  The distribution is unchanged.
 
 ## Unreleased — 2.0.0-rc.15
 

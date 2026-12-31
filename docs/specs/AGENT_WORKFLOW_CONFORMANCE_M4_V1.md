@@ -1,6 +1,6 @@
 ---
 spec_id: AGENT_WORKFLOW_CONFORMANCE_M4_V1
-status: proposed
+status: withdrawn
 spec_kind: implementation
 authority_level: governing_spec
 implementation_authority: contracts
