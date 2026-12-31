@@ -16,8 +16,8 @@
     },
     {
       "path": ".agents/protocol/SPEC_GOVERNANCE_V1.md",
-      "sha256": "b4828f8a0bd1f399f495d28aa6828e02d26fb192f5918e49f890fd844970f2a6",
-      "size": 16498
+      "sha256": "db997bf2a9066641ff1824197ce2da5cc4862f66cfe52a3e1196cc3e7c36ad5a",
+      "size": 16510
     },
     {
       "path": ".agents/protocol/MODEL_CODE_CONFORMANCE_V1.md",
@@ -96,8 +96,8 @@
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",
-      "sha256": "5f608d02525db9385cb0eee0d8c0158a5a88fe8d28dfa2eb4c23ad5b17d2e507",
-      "size": 22868
+      "sha256": "fd101344b5a0f7fedd4a99b75c730fcd6205f6e865e1dda72efbdcb2753cbf5b",
+      "size": 23027
     },
     {
       "path": ".agents/tools/validate_verification_evidence.py",

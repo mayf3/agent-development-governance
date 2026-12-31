@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -457,7 +458,8 @@ def validate_transition(
 
 
 def load_records(path: Path) -> object:
-    return json.loads(path.read_text(encoding="utf-8"))
+    # Binary floats can round distinct numbers to the same value before comparison.
+    return json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -485,7 +487,7 @@ def main(argv: list[str] | None = None) -> int:
             format_correction_specs=frozenset(correction_specs),
             corrections=corrections,
         )
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, InvalidOperation) as exc:
         print(f"cannot read transition input: {exc}", file=sys.stderr)
         return 2
 

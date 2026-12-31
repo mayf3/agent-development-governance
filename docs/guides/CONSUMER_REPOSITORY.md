@@ -204,6 +204,8 @@ checkout at the previous accepted consumer commit.
 1. Pin the exact new source commit and read its version notes. Compare
    the old lock inventory with the incoming distribution manifest. Keep
    a recoverable copy of the entire prior committed tree and lock.
+   Back up local permission settings separately. Git tracks the executable
+   bit of regular files, but does not preserve their full POSIX modes.
 2. Run the preparation command without `--apply`. A path managed by the
    old lock that leaves the inventory must be absent before the installer
    will write. This includes a changed file, directory or dangling link.
@@ -235,7 +237,8 @@ checkout at the previous accepted consumer commit.
 
 Revert the complete adoption change under local authority, including any
 separate retirement or relocation changes. Check the restored tree and lock
-against the prior accepted commit. Do not revive superseded authority.
+against the prior accepted commit. Restore and verify the saved local
+permissions before use. Do not revive superseded authority.
 
 Do not edit vendored files manually to approximate an older version. Restore the previous lock and exact imported bytes together.
 

@@ -195,8 +195,8 @@ Evidence for acceptance/conformance is accessible to the independent Reviewer, r
 - fabrication/material distortion/false execution claim -> `FALSE_EVIDENCE`.
 
 On a current route, required evidence cannot be marked NOT_APPLICABLE.
-A recorded failure or fabrication is incompatible with PASS. State the
-actual reviewability and keep the dependent readiness closed on failure.
+For required evidence, a recorded failure or fabrication rules out PASS.
+State the actual reviewability and keep the dependent readiness closed on failure.
 Do not expose Secrets.
 
 ## Live authority gap

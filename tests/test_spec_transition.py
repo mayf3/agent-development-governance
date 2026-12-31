@@ -4,6 +4,9 @@ import copy
 import importlib.util
 import json
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -578,6 +581,32 @@ class ProposalWithdrawalTest(unittest.TestCase):
         base = [self.record("SOME_PROPOSAL_V1", "proposed")]
         candidate = [self.record("SOME_PROPOSAL_V1", "withdrawn")]
         self.assertEqual(self.errors(base, candidate), [])
+
+    def test_withdrawal_compares_exact_json_numbers_from_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base, candidate = Path(tmp) / "base.json", Path(tmp) / "candidate.json"
+
+            def write_record(path, status, number):
+                record = self.record("EXAMPLE_V1", status, weight="NUMBER")
+                path.write_text(json.dumps([record]).replace('"NUMBER"', number), encoding="utf-8")
+
+            for status in ("proposed", "withdrawn"):
+                for before, after, expected in (
+                    ("0.1", "0.10000000000000001", 1),
+                    ("1e-400", "0", 1),
+                    ("1.0", "1", 0),
+                ):
+                    with self.subTest(status=status, before=before, after=after):
+                        write_record(base, status, before)
+                        write_record(candidate, "withdrawn", after)
+                        result = subprocess.run(
+                            [sys.executable, "-B", str(ROOT / ".agents/tools/validate_spec_transition.py"),
+                             "--base", str(base), "--candidate", str(candidate)],
+                            capture_output=True, text=True, timeout=10,
+                        )
+                        self.assertEqual(result.returncode, expected, result.stderr)
+                        if expected:
+                            self.assertIn("mutates weight", result.stderr)
 
     def test_withdrawal_preserves_json_booleans_at_every_depth(self) -> None:
         # JSON false and 0 (likewise true and 1) are different values, even
