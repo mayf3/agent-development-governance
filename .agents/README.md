@@ -1,7 +1,7 @@
 # Development Grammar V1
 
 ```text
-GRAMMAR_VERSION = 2.0.0-rc.16
+GRAMMAR_VERSION = 2.0.0-rc.17
 GOVERNING_AUTHORITY = AGENT_DEVELOPMENT_GOVERNANCE_V1
 STATUS = accepted
 ENFORCEMENT_LEVEL = manual_policy_plus_deterministic_integrity
@@ -153,6 +153,11 @@ AUTHORITY_ACCEPTED_IN_BASE = YES | NO | NOT_APPLICABLE
 ```
 
 `AMEND/NEW + CONTROLLED` remains in `AUTHORITY_AUTHORING` with implementation and operation forbidden until the new authority is accepted in the relevant base. Every `SUPERSEDE` route is docs-first and cannot share a same-stage implementation or operation. After the authority is accepted, the actual implementation or operation is a new task routed as `REUSE`.
+
+The base field refers to the requested rule. An accepted parent alone cannot
+supply YES for AMEND, NEW or SUPERSEDE. A detected live authority gap requires
+Owner disposition before merge and docs-first closure before implementation.
+Required evidence on a current route cannot be marked NOT_APPLICABLE.
 
 `AMEND/NEW + ROUTINE/DURABLE` MAY combine Spec delta and implementation only when local authority explicitly permits that atomic route. This exception never applies to `CONTROLLED` or `SUPERSEDE`.
 

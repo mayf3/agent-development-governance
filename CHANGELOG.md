@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — 2.0.0-rc.17
+
+- Remove the dedicated historical predecessor adapter and its registration
+  from new distributions after the docs-only succession in #56. The general
+  replacement checks still require governing identity. Prior pins are unchanged.
+- Refuse upgrades before writing when a retired managed path remains, even
+  with the dirty-file override. Existing users retain control of removal.
+- Compare withdrawn records recursively, keeping JSON booleans distinct
+  from numbers. Reject contradictory required-evidence states and same-stage
+  implementation of a detected live authority gap. Preserve v1 inspection.
+- Clarify current route schema v2, retained local indexes and rollback.
+  The format guide moves to 1.2.0. No new route schema or stable tag.
+- Source only. #55 and #57 separate candidate tests and trusted comparisons.
+  The owner enabled strict PR checks on main. See the
+  [source review](docs/changes/SOURCE_SELF_REVIEW.md).
+
 ## Unreleased — 2.0.0-rc.16
 
 - Add a terminal `withdrawn` status for proposed Specs (`CTR-GOV1-021`, a strictly

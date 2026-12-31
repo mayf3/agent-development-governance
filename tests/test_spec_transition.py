@@ -4,6 +4,9 @@ import copy
 import importlib.util
 import json
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -58,6 +61,21 @@ class LegacyAuthorityRetirementTest(unittest.TestCase):
     def test_proposed_successor_can_declare_intent_without_retiring_predecessor(self) -> None:
         base, candidate = self.proposed_successor_records()
         self.assertEqual([], transition.validate_transition(base, candidate))
+
+    def test_historical_registration_cannot_replace_governing_identity(self):
+        for status in ("proposed", "accepted"):
+            with self.subTest(status=status):
+                base, candidate = self.proposed_successor_records()
+                if status == "accepted":
+                    candidate[1]["status"] = status
+                    candidate[0]["status"] = "superseded"
+                    candidate[0]["superseded_by"] = candidate[1]["spec_id"]
+                self.assertEqual([], self.errors(base, candidate))
+                for record in (base[0], candidate[0]):
+                    del record["authority_level"]
+                    record["original_sha256"] = "a" * 64
+                errors = self.errors(base, candidate)
+                self.assertTrue(any("not a governing authority" in e for e in errors), errors)
 
     def test_proposed_successor_cannot_retire_predecessor_early(self) -> None:
         base, candidate = self.proposed_successor_records()
@@ -563,6 +581,56 @@ class ProposalWithdrawalTest(unittest.TestCase):
         base = [self.record("SOME_PROPOSAL_V1", "proposed")]
         candidate = [self.record("SOME_PROPOSAL_V1", "withdrawn")]
         self.assertEqual(self.errors(base, candidate), [])
+
+    def test_withdrawal_compares_exact_json_numbers_from_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base, candidate = Path(tmp) / "base.json", Path(tmp) / "candidate.json"
+
+            def write_record(path, status, number):
+                record = self.record("EXAMPLE_V1", status, weight="NUMBER")
+                path.write_text(json.dumps([record]).replace('"NUMBER"', number), encoding="utf-8")
+
+            for status in ("proposed", "withdrawn"):
+                for before, after, expected in (
+                    ("0.1", "0.10000000000000001", 1),
+                    ("1e-400", "0", 1),
+                    ("1.0", "1", 0),
+                ):
+                    with self.subTest(status=status, before=before, after=after):
+                        write_record(base, status, before)
+                        write_record(candidate, "withdrawn", after)
+                        result = subprocess.run(
+                            [sys.executable, "-B", str(ROOT / ".agents/tools/validate_spec_transition.py"),
+                             "--base", str(base), "--candidate", str(candidate)],
+                            capture_output=True, text=True, timeout=10,
+                        )
+                        self.assertEqual(result.returncode, expected, result.stderr)
+                        if expected:
+                            self.assertIn("mutates weight", result.stderr)
+
+    def test_withdrawal_preserves_json_booleans_at_every_depth(self) -> None:
+        # JSON false and 0 (likewise true and 1) are different values, even
+        # when Python container equality considers the two records equal.
+        for status in ("proposed", "withdrawn"):
+            for before, after in (
+                (True, 1), (1, True), (False, 0.0), (0, False),
+                ({"items": [None, {"flag": False}]}, {"items": [None, {"flag": 0}]}),
+                ([{"value": 1.0}], [{"value": True}]),
+            ):
+                with self.subTest(status=status, before=before, after=after):
+                    base = self.record("EXAMPLE_V1", status, extra=before)
+                    candidate = dict(copy.deepcopy(base), status="withdrawn")
+                    self.assertEqual([], self.errors([base], [candidate]))
+                    candidate["extra"] = after
+                    errors = self.errors([base], [candidate])
+                    self.assertTrue(any("mutates extra" in e for e in errors), errors)
+
+    def test_withdrawal_preserves_json_object_semantics(self) -> None:
+        base = self.record("EXAMPLE_V1", "proposed", extra={"a": 1, "b": [True, None]})
+        candidate = dict(base, status="withdrawn", extra={"b": [True, None], "a": 1.0})
+        self.assertEqual([], self.errors([base], [candidate]))
+        candidate["extra"]["b"].reverse()
+        self.assertTrue(self.errors([base], [candidate]))
 
     def test_withdrawal_rejects_any_other_record_change(self) -> None:
         base = [self.record("SOME_PROPOSAL_V1", "proposed")]

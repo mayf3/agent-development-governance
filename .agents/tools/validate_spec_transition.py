@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +66,21 @@ def is_legacy_spec_id(value: object) -> bool:
 
 def is_reference_id(value: object) -> bool:
     return is_strict_spec_id(value) or is_legacy_spec_id(value)
+
+
+def same_json_value(left: Any, right: Any) -> bool:
+    """Compare JSON values without Python's implicit boolean/number equality."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left is right
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(
+            same_json_value(value, right[key]) for key, value in left.items()
+        )
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            same_json_value(a, b) for a, b in zip(left, right)
+        )
+    return left == right
 
 
 def is_format_correction_candidate(value: object) -> bool:
@@ -210,7 +226,7 @@ def validate_transition(
                     errors.append(f"{spec_id} adds {subject}")
                 elif key not in candidate_record:
                     errors.append(f"{spec_id} drops {subject}")
-                elif candidate_record.get(key) != base_record.get(key):
+                elif not same_json_value(candidate_record[key], base_record[key]):
                     errors.append(f"{spec_id} mutates {subject}")
         allowed_statuses = LIFECYCLE_TRANSITIONS.get(old_status, set())
         if new_status not in allowed_statuses:
@@ -442,7 +458,8 @@ def validate_transition(
 
 
 def load_records(path: Path) -> object:
-    return json.loads(path.read_text(encoding="utf-8"))
+    # Binary floats can round distinct numbers to the same value before comparison.
+    return json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -470,7 +487,7 @@ def main(argv: list[str] | None = None) -> int:
             format_correction_specs=frozenset(correction_specs),
             corrections=corrections,
         )
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, InvalidOperation) as exc:
         print(f"cannot read transition input: {exc}", file=sys.stderr)
         return 2
 
