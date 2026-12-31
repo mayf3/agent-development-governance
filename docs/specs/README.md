@@ -113,13 +113,12 @@ own authority. Distribution and exact local adoption are separate steps.
 | Spec ID | Status | Kind | Implementation authority | Purpose |
 |---|---|---|---|---|
 | [`AGENT_HISTORICAL_PREDECESSOR_V1`](AGENT_HISTORICAL_PREDECESSOR_V1.md) | accepted | implementation | contracts | Check one historical whole-Spec transition against the original Git files |
+| [`AGENT_HISTORICAL_PREDECESSOR_V2`](AGENT_HISTORICAL_PREDECESSOR_V2.md) | proposed | implementation | contracts | Retire consumer-specific registrations from new distributions and require local disposition of formerly managed files |
 
-The Owner-delegated maintainer accepted the independently reviewed proposal
-`9ecb7f2c4d018bd0559553f254ea2536f2979e8b` against
-`83844d16a6250351b0f15bb68a8c82f5402b0453` on 2026-12-29.
-Only the index layout changed before acceptance. Activation requires final
-delta review and main integration through PR #44. Acceptance covers the
-source rule only. Distribution and consumer adoption remain separate.
+[PR #44](https://github.com/mayf3/agent-development-governance/pull/44)
+integrated V1. [PR #45](https://github.com/mayf3/agent-development-governance/pull/45)
+added its separately adopted check. The V2 proposal leaves V1 active until
+whole-authority acceptance. Distribution changes and consumer decisions are separate.
 
 ## Repository scope
 
@@ -135,11 +134,8 @@ The [scope protocol](../../.agents/protocol/REPOSITORY_SCOPE_V1.md),
 transfer, denylist, layering, placement and ratchet properties in core Lean 4, and
 [Module 27](../../formal/ScopeRootRetirement.lean) proves that retiring a scope root
 without children leaves the census unchanged.
-V2 is accepted and replaces V1; it was a docs-first change, and the checker,
-protocol text and tests follow under `REUSE`.
-The checker blocks positions; the semantic review is recorded as `SCOPE_REVIEW`.
-This repository declares its own charter in `.agents/local/repository-scope.json`
-and registers its pre-existing violations as reviewed legacy debt. The
-charter becomes active on merge of the reviewed content into `main`. Legacy
-migration in each repository, consumer adoption and the removal of business
-content from this repository are separate steps.
+V2 replaces V1. Its implementation landed in #50. This repository adopted
+the charter on main and retired five empty scope roots in #51. The scope
+ledger is empty. The two historical references recorded in the separate
+boundary declaration remain. A successful position check still requires
+a semantic `SCOPE_REVIEW`.
