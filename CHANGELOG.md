@@ -16,6 +16,10 @@
   placement and ratchet properties in core Lean 4. This repository declares
   its own charter, moves its loose root and `docs/` documents into their
   homes and registers its remaining violations as reviewed legacy debt.
+- Propose `AGENT_REPOSITORY_SCOPE_V2`, the whole-authority successor of the
+  scope spec with one change: a scope root whose directory no longer exists
+  in the candidate tree may be retired (`ROOT RETIRED`). Docs-only; the
+  checker, protocol text and tests follow under `REUSE` once it is accepted.
 
 ## Unreleased — 2.0.0-rc.13
 

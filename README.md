@@ -58,6 +58,7 @@ REPOSITORY_QUALITY_DISTRIBUTED = yes (working candidate)
 REPOSITORY_SCOPE_SPEC_STATUS = accepted
 REPOSITORY_SCOPE_DISTRIBUTED = yes (working candidate)
 REPOSITORY_SCOPE_ADOPTED_HERE = yes (own charter declared; legacy ratcheting down)
+REPOSITORY_SCOPE_V2_SPEC_STATUS = proposed (whole-authority successor; a scope root whose directory is gone may be retired)
 MODEL_GUIDED_DEVELOPMENT_SPEC_STATUS = accepted
 MODEL_GUIDED_DEVELOPMENT_DISTRIBUTED = yes (working candidate)
 BOOTSTRAP_V0_STATUS = superseded
