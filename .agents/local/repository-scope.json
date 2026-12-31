@@ -202,6 +202,10 @@
       "owner": "models"
     },
     {
+      "path": "formal/ScopeRootRetirement.lean",
+      "owner": "models"
+    },
+    {
       "path": "tests",
       "owner": "verification"
     },

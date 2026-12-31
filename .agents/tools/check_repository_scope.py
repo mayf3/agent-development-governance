@@ -258,6 +258,7 @@ def check(repo, base, require):
     unused = sorted(identifiers - {o for p, o in owners.items() if roots[parent(p)] == "units"})
     base_failed = []
     added_ids = set()
+    retired = []
     if base is not None:
         if repo.samefile(base):
             raise Invalid("--base must be a separate trusted checkout")
@@ -265,8 +266,15 @@ def check(repo, base, require):
         if previous is None:
             raise Invalid(f"expected an adopted scope in --base: {CONFIG}")
         old_roots, old_owners, old_debt, old_ignored, old_ids = previous[1:6]
-        if not old_roots.items() <= roots.items():
-            raise Invalid("cannot narrow or retype scope_roots in a ratchet check")
+        # A scope root leaves the charter only once its directory is gone: then nothing escapes the census.
+        for path in sorted(old_roots):
+            if roots.get(path) == old_roots[path]:
+                continue
+            if path in roots:
+                raise Invalid(f"cannot retype scope root {path} in a ratchet check")
+            if in_tree(repo, path, stat.S_ISDIR):
+                raise Invalid(f"cannot retire scope root {path} in a ratchet check: its directory still exists")
+            retired.append(path)
         if not ignored <= old_ignored:
             raise Invalid("cannot expand ignore in a ratchet check")
         added_ids = identifiers - old_ids
@@ -274,6 +282,8 @@ def check(repo, base, require):
             print(f"{identifier}: ADDED RESPONSIBILITY")
         for identifier in sorted(old_ids - identifiers):
             print(f"{identifier}: REMOVED RESPONSIBILITY")
+        for path in retired:
+            print(f"{path}: ROOT RETIRED, its directory is gone")
         skipped = SKIP | old_ignored | ignored
 
         def in_base(path, kind):

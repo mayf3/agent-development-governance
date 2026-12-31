@@ -20,6 +20,11 @@
   scope spec with one change: a scope root whose directory no longer exists
   in the candidate tree may be retired (`ROOT RETIRED`). Docs-only; the
   checker, protocol text and tests follow under `REUSE` once it is accepted.
+- Implement `AGENT_REPOSITORY_SCOPE_V2`: against a base, the checker reports
+  `ROOT RETIRED` when a scope root's directory is gone from the candidate tree
+  and still refuses to drop a root whose directory exists or to retype one. The
+  protocol text says so; Module 27 (`formal/ScopeRootRetirement.lean`) proves the
+  census identity behind it in core Lean 4.
 
 ## Unreleased — 2.0.0-rc.13
 
