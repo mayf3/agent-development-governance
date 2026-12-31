@@ -35,9 +35,10 @@ carries a personal home path (sanitized records keep `~` or a `<user>` placehold
 [boundary protocol](../protocol/REPOSITORY_BOUNDARY_V1.md). Run
 `python3 -B .agents/tools/check_repository_boundary.py . --require-boundary` before merging;
 CI repeats it against the base with the base's checker. The forbidden patterns are the
-binding forms this repository must never carry: a personal home path, a bound address,
+binding forms this repository must never carry: a personal home path (macOS, Linux or
+Windows form), a bound address,
 an instance identity, and the business artifact directories that left. The ratchet holds
-two entries: the `OBS-RS-004` lines of the accepted scope Specs name the business
+two entries: the `OBS-RS-004` lines of the scope Specs (V1, now superseded, and V2) name the business
 template directory they probed. Accepted authority is immutable, so those lines stay; any
 other occurrence is a `BOUNDARY_VIOLATION`. The declaration was first written on a trusted
 copy of `main` with an empty ledger, inventoried, reviewed item by item, and only then

@@ -141,7 +141,7 @@ Complex work gets enough planning. Dangerous work gets stronger authorization, c
     ├── REVIEW_RECORD_TEMPLATE.md
     └── CONFORMANCE_RECORD_TEMPLATE.md
 
-.agents/local/{repository-scope.json,repository-boundary.json}   # this repository's own declarations
+.agents/local/{README.md,repository-scope.json,repository-boundary.json}   # this repository's own declarations
 
 docs/                                  # documentation index: docs/README.md
 ├── specs/                             # accepted and proposed governing Specs
@@ -149,6 +149,7 @@ docs/                                  # documentation index: docs/README.md
 formal/{RepositoryScopeAndPlacement,ScopeRootRetirement}.lean   # Modules 26 and 27
 examples/{decision_review,rule-evolution}/
 tests/                                 # tests of the distributed tools, checkers and models
+│   └── fixtures/                       # their fixed inputs
 distribution/manifest.json
 tools/{build_manifest.py,vendor.py,verify_vendor.py}
 ```
