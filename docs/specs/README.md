@@ -117,17 +117,16 @@ source rule only. Distribution and consumer adoption remain separate.
 
 | Spec ID | Status | Kind | Implementation authority | Purpose |
 |---|---|---|---|---|
-| [`AGENT_REPOSITORY_SCOPE_V1`](AGENT_REPOSITORY_SCOPE_V1.md) | accepted | implementation | contracts | Give every repository a closed-world charter: a project statement, declared responsibilities, an owner for every unit at a scope root, one home per document kind, entrypoint-only root files, and a legacy ratchet that also decides re-declared, stale and resolved entries |
-| [`AGENT_REPOSITORY_SCOPE_V2`](AGENT_REPOSITORY_SCOPE_V2.md) | proposed | implementation | contracts | Whole-authority successor of V1 with one change: a scope root whose directory no longer exists in the candidate tree may be retired (`ROOT RETIRED`), so a repository that empties a scope root still has a valid charter; everything else is restated unchanged |
+| [`AGENT_REPOSITORY_SCOPE_V1`](AGENT_REPOSITORY_SCOPE_V1.md) | superseded | implementation | contracts | Give every repository a closed-world charter: a project statement, declared responsibilities, an owner for every unit at a scope root, one home per document kind, entrypoint-only root files, and a legacy ratchet that also decides re-declared, stale and resolved entries |
+| [`AGENT_REPOSITORY_SCOPE_V2`](AGENT_REPOSITORY_SCOPE_V2.md) | accepted | implementation | contracts | Whole-authority successor of V1 with one change: a scope root whose directory no longer exists in the candidate tree may be retired (`ROOT RETIRED`), so a repository that empties a scope root still has a valid charter; everything else is restated unchanged |
 
 The [scope protocol](../../.agents/protocol/REPOSITORY_SCOPE_V1.md),
 [schema](../../.agents/schemas/repository-scope.schema.json) and
 [checker](../../.agents/tools/check_repository_scope.py) distribute the rule;
 [Module 26](../../formal/RepositoryScopeAndPlacement.lean) proves its scope,
 transfer, denylist, layering, placement and ratchet properties in core Lean 4.
-V2 is proposed and replaces V1 only on acceptance; it is a docs-first change,
-and the checker, protocol text and tests follow under `REUSE` once it is on
-`main`.
+V2 is accepted and replaces V1; it was a docs-first change, and the checker,
+protocol text and tests follow under `REUSE`.
 The checker blocks positions; the semantic review is recorded as `SCOPE_REVIEW`.
 This repository declares its own charter in `.agents/local/repository-scope.json`
 and registers its pre-existing violations as reviewed legacy debt. The

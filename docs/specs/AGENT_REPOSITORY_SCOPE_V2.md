@@ -1,6 +1,6 @@
 ---
 spec_id: AGENT_REPOSITORY_SCOPE_V2
-status: proposed
+status: accepted
 spec_kind: implementation
 authority_level: governing_spec
 implementation_authority: contracts
@@ -19,7 +19,7 @@ owners:
 
 # AGENT_REPOSITORY_SCOPE_V2
 
-仓库职权与文档归位。**proposed**，整部取代 `AGENT_REPOSITORY_SCOPE_V1`；独立评审接受后生效。本变更只改文档：检查器、协议、模型与测试在 V2 接受入主线之后以 `REUSE` 单独实现（docs-first），再之后本仓才能退役已经清空的受检位置。
+仓库职权与文档归位。**accepted**，整部取代 `AGENT_REPOSITORY_SCOPE_V1`，本次接受的完整内容合入主线时生效。本变更只改文档：检查器、协议、模型与测试在 V2 接受入主线之后以 `REUSE` 单独实现（docs-first），再之后本仓才能退役已经清空的受检位置。
 
 ## 1. Goal
 
@@ -89,7 +89,7 @@ owners:
 
 ### CLM-RS-005 — 退役没有子项的受检位置不缩小覆盖面
 
-支持状态为 SUPPORTED，未发现相反证据。依据 `EVD-RS-006`。受检位置只通过它的直接子项进入清点；目录在候选树中已不存在的受检位置没有子项，从 `scope_roots` 移除它不改变任何被清点的子项。因此这样的移除是收紧，不是 `DEC-RS-004` 所拦的缩减：没有任何内容逃出检查。目录仍在而移除声明仍然让该目录的子项逃出清点，仍 MUST 被拒绝。结论假设候选树就是将提交的树；检查器读到的目录树若与提交的树不同，结论不成立。
+支持状态为 SUPPORTED，未发现相反证据。依据 `EVD-RS-006`。受检位置只通过它的直接子项进入清点；目录在候选树中已不存在的受检位置没有子项，从 `scope_roots` 移除它不改变任何被清点的子项。因此这样的移除是收紧，不是 `DEC-RS-004` 所拦的缩减：没有任何内容逃出检查。目录仍在（即使已空）而移除声明仍然让该目录的子项逃出清点，仍 MUST 被拒绝。结论假设候选树就是将提交的树；检查器读到的目录树若与提交的树不同，结论不成立。
 
 ## 7. Evidence relations
 
@@ -158,7 +158,7 @@ owners:
 ### DEC-RS-004 — 存量登记加棘轮，不自动吸收，不洗白；退役不是缩减
 
 - Decision owner: repository owner。
-- Decision: 首次采用时空表扫描基线，逐条复核后登记并写明原因。相对基线，不得把基线范围之外的路径登记为存量、把存量改记到已有职责、保留已消失的单元或登记、缩减或改型受检位置、扩大忽略。棘轮拦的是扩张，不拦收紧：基线中在范围内的内容可以降级为存量，职责可以删除，受检位置的目录在候选树中已不存在时可以移除它，三者都随变更一起评审，后者标 `ROOT RETIRED`。目录仍在时移除声明仍是缩减，哪怕目录已经空了：空目录可以再长出子项，那会让它们逃出清点。存量转为正式单元只有一条路：随一条新增职责，或随更换后的入口职责认领根目录的存量文件，一起被认领；这是一次章程修订。
+- Decision: 首次采用时空表扫描基线，逐条复核后登记并写明原因。相对基线，不得把基线范围之外的路径登记为存量、把存量改记到已有职责、保留已消失的单元或登记、缩减或改型受检位置、扩大忽略。棘轮拦的是扩张，不拦收紧：基线中在范围内的内容可以降级为存量，职责可以删除，受检位置的目录在候选树中已不存在时可以移除它，三者都随变更一起评审，后者标 `ROOT RETIRED`。目录仍在时移除声明仍是缩减，哪怕目录已经空了：目录在不在是提交的树的事实，空目录只是工作区的状态，随时可以再长出子项而让它们逃出清点；被删除的目录若再出现，它是一个普通的未归属子项，要重新进入章程。存量转为正式单元只有一条路：随一条新增职责，或随更换后的入口职责认领根目录的存量文件，一起被认领；这是一次章程修订。
 - Rejected alternative / reason: 首次采用即硬失败，或自动把现状吸收为基线。前者让已有仓库无法采用，后者把待审改动当成基线。允许改记到已有职责同样不接受：职责没变，判断却被改写，等于把存量洗白。拦下一切新增登记同样不接受：它会把诚实收紧当作扩张，逼人保留一份名不副实的章程。把退役也拦下同样不接受（V1 的做法）：一个清空了受检位置的仓库既不能保留该声明，也不能移除它，没有任何合法章程（`OBS-RS-005`）；而退役并没有让任何内容逃出检查（`CLM-RS-005`）。改为允许目录仍在时也移除声明则不接受：那才是缩减覆盖面。
 
 ### DEC-RS-005 — 机器阻断位置，评审判断语义
@@ -255,7 +255,14 @@ OPEN_OWNER_DECISIONS = NONE
 NORMATIVE_TBD = NONE
 UNRESOLVED_AUTHORITY_CONFLICT = NONE
 PARTIAL_SUPERSESSION = NONE
-INDEPENDENT_REVIEW = PENDING
+INDEPENDENT_REVIEW = ACCEPT
+REVIEWER_ID = scope-v2-review-4d8c
+REVIEWED_SPEC_COMMIT = 3cc415a
+REVIEWED_BASE_COMMIT = 80c6c96fcdfebbbd249f5aad9690726cc2279182
+ACCEPTANCE_ACTOR = coordinator (ZCode agent session) executing mayf3's instruction of 2026-12-31 to continue the migration until this repository conforms to its own rules, after the independent review ACCEPT; merge is mayf3's own action
+ACCEPTED_AT = 2026-12-31
 ACCEPTANCE_EFFECT = active on merge of the final reviewed content into main
+FINAL_HEAD_RECORD = PR #49, including the independent final delta check
 IMPLEMENTATION_AT_ACCEPTANCE = NOT_STARTED (docs-first; a separate change under REUSE implements the checker, protocol text, REVIEW mode wording, model statement and tests)
+REPOSITORY_CONFORMANCE_AT_ACCEPTANCE = PASS on this repository's own charter under V1, 89 legacy entries registered; the five emptied roots retire in the implementation's follow-up
 ```
