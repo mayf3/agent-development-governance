@@ -121,7 +121,7 @@ def validate_metadata(
         if not is_reference_id(spec_id):
             errors.append(f"{label}.spec_id is not a strict or legacy historical ID")
     elif not is_strict_spec_id(spec_id):
-        errors.append(f"{label}.spec_id must be a strict _V<number> ID while active")
+        errors.append(f"{label}.spec_id must be a strict _V<number> ID while active or withdrawn")
 
     governed_by = record.get("governed_by")
     if not isinstance(governed_by, list):
@@ -198,12 +198,18 @@ def validate_transition(
                 if candidate_record.get(field) != base_record.get(field):
                     errors.append(f"{spec_id} mutates accepted authority field: {field}")
         elif is_withdrawal:
-            # A withdrawal changes ``status`` alone; the record stays as proposed.
-            for field in IMMUTABLE_AUTHORITY_FIELDS:
-                if candidate_record.get(field) != base_record.get(field):
-                    errors.append(f"{spec_id} mutates authority field while withdrawing: {field}")
-            if candidate_record.get("supersedes") != base_record.get("supersedes"):
-                errors.append(f"{spec_id} mutates supersedes while withdrawing")
+            # A withdrawal changes ``status`` alone: every other key of the
+            # record, known or not, keeps the value it had as proposed.
+            for key in sorted(set(base_record) | set(candidate_record)):
+                if key == "status":
+                    continue
+                subject = f"authority field while withdrawing: {key}" if key in IMMUTABLE_AUTHORITY_FIELDS else f"{key} while withdrawing"
+                if key not in base_record:
+                    errors.append(f"{spec_id} adds {subject}")
+                elif key not in candidate_record:
+                    errors.append(f"{spec_id} drops {subject}")
+                elif candidate_record.get(key) != base_record.get(key):
+                    errors.append(f"{spec_id} mutates {subject}")
         allowed_statuses = LIFECYCLE_TRANSITIONS.get(old_status, set())
         if new_status not in allowed_statuses:
             errors.append(f"{spec_id} has forbidden lifecycle transition: {old_status} -> {new_status}")
@@ -278,7 +284,10 @@ def validate_transition(
         for old_id in supersedes:
             if not isinstance(old_id, str) or not is_reference_id(old_id):
                 continue
-            referenced_old.setdefault(old_id, []).append(successor_id)
+            # A withdrawn successor carries no active edge, so it does not
+            # count towards "superseded by multiple successors".
+            if successor_status != "withdrawn":
+                referenced_old.setdefault(old_id, []).append(successor_id)
             old_base = base.get(old_id)
             old_candidate = candidate.get(old_id)
             if old_base is None:
@@ -356,7 +365,7 @@ def validate_transition(
                     )
                 continue
 
-            errors.append(f"successor must be proposed, accepted, or superseded: {successor_id}")
+            errors.append(f"successor must be proposed, accepted, superseded, or withdrawn: {successor_id}")
 
     for old_id, old_candidate in candidate.items():
         if old_candidate.get("status") != "superseded":

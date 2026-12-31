@@ -213,6 +213,13 @@ PR #4 = HOLD / OUT_OF_SCOPE_FOR_V1
 - Contradicted by evidence: none known
 - Uncertainty: mechanical tasks may omit optional fields.
 
+### CLM-GOV1-004 — A proposal that will not be accepted is an open gap until it has a legal exit
+
+- Support state: SUPPORTED
+- Supported by evidence: `EVD-GOV1-004`
+- Contradicted by evidence: none known
+- Uncertainty: one repository and two proposals; a consumer that never withdraws a proposal is unaffected.
+
 ## 7. Evidence relations
 
 ### EVD-GOV1-001 — Pilot failures support separating Authority, Plan, and Assurance
@@ -248,7 +255,7 @@ PR #4 = HOLD / OUT_OF_SCOPE_FOR_V1
 ### EVD-GOV1-004 — The missing exit supports an explicit terminal state for proposals
 
 - Source observations: `OBS-GOV1-005`
-- Target: `DEC-GOV1-009`
+- Target: `CLM-GOV1-004`
 - Relation: SUPPORTS
 - Bound coordinates: the validator output on the three synthetic attempts at main `5dfe040`
 - Strength/sufficiency: sufficient to make `DEC-GOV1-009` and `CTR-GOV1-013` operationally complete for a proposal that is not accepted, through a terminal `withdrawn` status and the removal of the proposal's implementation in the same change
@@ -676,10 +683,10 @@ A withdrawn Spec creates no obligation and no implementation. Any validator, sch
 ### ACC-GOV1-011 — Proposal withdrawal
 
 - Contracts: `CTR-GOV1-021`
-- Method: run the transition validator on synthetic frontmatter arrays: a proposal withdrawn with only `status` changed; the same with an authority field or `supersedes` changed; `accepted` and `superseded` records marked `withdrawn`; a withdrawn record revived to `proposed` or `accepted`; a withdrawn record left unchanged and one edited after withdrawal; a record created as `withdrawn`; a withdrawn record omitted; a withdrawn successor whose `supersedes` target stays accepted and one whose target is retired; a record governed by a withdrawn Spec; then review a real withdrawal change for the implementation that leaves
+- Method: run the transition validator on synthetic frontmatter arrays: a proposal withdrawn with only `status` changed; the same with an authority field or `supersedes` changed; `accepted` and `superseded` records marked `withdrawn`; a withdrawn record revived to `proposed` or `accepted`; a withdrawn record left unchanged and one edited after withdrawal; a record created as `withdrawn`; a withdrawn record omitted; a withdrawn successor whose `supersedes` target stays accepted and one whose target is retired; a record governed by a withdrawn Spec; a later successor of an authority that a withdrawn successor had named; a withdrawal that adds or drops a key; then review a real withdrawal change for the implementation that leaves
 - Environment: the distributed validator at the exact candidate Head, standard library only
 - Required evidence: the validator output for each case; the diff of the withdrawal change showing `status` as the only record change and an index row with reason and date; the list of implementation files that left
-- Expected result: only the status-only withdrawal and the unchanged withdrawn record pass; every other case exits 1 with a named error; the withdrawal change leaves no validator, schema, fixture, test, CI step or mode text that existed only for the proposal
+- Expected result: only the status-only withdrawal, the unchanged withdrawn record and the later successor pass; every other case exits 1 with a named error; the withdrawal change leaves no validator, schema, fixture, test, CI step or mode text that existed only for the proposal
 - Failure condition: an omission or an `accepted`→`withdrawn` transition passes, a withdrawn record is revived or edited, or a withdrawn proposal still has wired implementation in the same repository
 
 ### Contract coverage

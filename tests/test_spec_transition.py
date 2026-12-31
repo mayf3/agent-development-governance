@@ -624,6 +624,26 @@ class ProposalWithdrawalTest(unittest.TestCase):
         errors = transition.validate_metadata(self.record("SOME_PROPOSAL_V1", "retired"))
         self.assertEqual(errors, ["record.status is invalid"])
 
+    def test_a_withdrawn_successor_leaves_its_target_supersedable(self) -> None:
+        # Review finding: a withdrawn successor carries no active edge, so a later
+        # successor of the same authority must not count as a second successor.
+        authority = self.record("SOME_AUTHORITY_V1", "accepted")
+        withdrawn = self.record("SOME_PROPOSAL_V1", "withdrawn", supersedes=["SOME_AUTHORITY_V1"])
+        base = [authority, withdrawn]
+        renewed = self.record("SOME_AUTHORITY_V2", "proposed", supersedes=["SOME_AUTHORITY_V1"])
+        self.assertEqual(self.errors(base, [authority, withdrawn, renewed]), [])
+        errors = self.errors(base, [authority, withdrawn, renewed, self.record("SOME_AUTHORITY_V3", "proposed", supersedes=["SOME_AUTHORITY_V1"])])
+        self.assertIn("SOME_AUTHORITY_V1 is superseded by multiple successors: SOME_AUTHORITY_V2, SOME_AUTHORITY_V3", errors)
+
+    def test_withdrawal_adds_or_drops_no_key(self) -> None:
+        base = [self.record("SOME_PROPOSAL_V1", "proposed")]
+        errors = self.errors(base, [self.record("SOME_PROPOSAL_V1", "withdrawn", withdrawal_reason="moved")])
+        self.assertIn("SOME_PROPOSAL_V1 adds withdrawal_reason while withdrawing", errors)
+        trimmed = self.record("SOME_PROPOSAL_V1", "withdrawn")
+        del trimmed["owners"]
+        errors = self.errors(base, [trimmed])
+        self.assertIn("SOME_PROPOSAL_V1 drops authority field while withdrawing: owners", errors)
+
     def test_frontmatter_schema_admits_withdrawn(self) -> None:
         try:
             import jsonschema

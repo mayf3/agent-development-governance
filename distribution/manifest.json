@@ -61,8 +61,8 @@
     },
     {
       "path": ".agents/skills/spec-governance/modes/REVIEW.md",
-      "sha256": "244e4f1795da28fd6a7f201b5e26b0cdf74dbd85cc79a843c17b117d5f8f2377",
-      "size": 11038
+      "sha256": "8b7a53063b715d0896d7f9e8cebbfd4be6218966808459f18ad6c064adcbaf1d",
+      "size": 11087
     },
     {
       "path": ".agents/skills/spec-governance/modes/COMPLIANCE.md",
@@ -96,8 +96,8 @@
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",
-      "sha256": "2d5de9a78d0bb788a20bdfb33223ff570bcb578990b74a7fdf58bc846ffdb328",
-      "size": 21281
+      "sha256": "1ba546759c598578d64bc742b4a41aa9b6aba0ee150d3b081cd7ba2ce1bf42d7",
+      "size": 21806
     },
     {
       "path": ".agents/tools/check_core_predecessor.py",
