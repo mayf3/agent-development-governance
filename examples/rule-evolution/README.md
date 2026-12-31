@@ -20,7 +20,7 @@ reward an unusable checker. The independent positive obligation prevents that.
 
 [The implementation replay](replay.py) writes only temporary synthetic
 files using the alphabet `{}\n` and `!\n`. It checks 511 files of lengths
-0 through 8 against both functions in their actual Git snapshots and the
+0 through 8 against the baseline function in its Git snapshot, the frozen reader and the
 executable Lean definitions. The corpus includes 8 valid files, 120 files
 with a hidden interior error, and one empty input. It checks unchanged file
 bytes, exact failure location and evidence scope. It does not observe other
@@ -33,8 +33,11 @@ files anew. Do not infer atomic snapshots from metadata.
 Use a full governance history including `8decdd6ff53693d69bfc84b23f9dfb632eea9c28`.
 Set `P` to a clean primitives checkout at the model commit below. The Lean
 version for these two examples is 4.19.0. Work in a fresh directory `OUT`.
-Review both revisions before executing code. The replay runs committed
-checker functions, never service entry points.
+Review both revisions before executing code. The replay runs the baseline
+checker as committed at that revision and the frozen reader
+[jsonl_reader.py](jsonl_reader.py), extracted from this repository's platform
+checker at `80c6c96fcdfebbbd249f5aad9690726cc2279182` before the platform body moved to `mayf3/agent-control`.
+It never runs service entry points.
 
 ```sh
 G=$(git rev-parse HEAD)
@@ -92,10 +95,11 @@ python3 -IB tools/check_rule_evolution.py \
 
 ## Progress and limits
 
-The separate [progress model](../../formal/RuleEvolutionProgress.lean) uses
-the governance lifecycle and Lean 4.37.1. Run
-`python3 -IB tests/test_rule_evolution_progress.py -v` with that toolchain
-installed. A skip supplies no proof. A takeover can undo a progress step
+The separate progress model (`RuleEvolutionProgress.lean`, with its test) moved to
+`mayf3/agent-control` under `formal/` together with the platform lifecycle model it
+imports; this repository keeps the model of its own scope protocol only. It uses
+Lean 4.37.1. Run `python3 -IB tests/test_rule_evolution_progress.py -v` there with
+that toolchain installed. A skip supplies no proof. A takeover can undo a progress step
 forever. Given complete ticks, an enforced service window W, initial rank r,
 persistent takeover budget B and authentic handoff acknowledgements, remaining
 work decreases. Exit or acknowledged transfer occurs within (2B + r)W ticks.

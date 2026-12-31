@@ -162,7 +162,7 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(sha((here/"Jsonl.lean").read_bytes()),
                          "9890530df0076c2dfddf7a181df494ee5d1243c4d2ad1f5ac51c1064fccd485f")
         replay = runpy.run_path(str(here/"replay.py"))
-        check = runpy.run_path(str(ROOT/replay["CHECKER"]))["check_jsonl_no_banner_corruption"]
+        check = runpy.run_path(str(here/"jsonl_reader.py"))["check_jsonl_no_banner_corruption"]
         rows = []
         with tempfile.TemporaryDirectory() as name:
             path = Path(name)/"events.jsonl"

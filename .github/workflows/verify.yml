@@ -42,8 +42,6 @@ jobs:
           test -f "$base/.agents/local/repository-scope.json" || exit 0
           # The ratchet is read from the trusted base, not from the candidate.
           python3 -B "$base/.agents/tools/check_repository_scope.py" . --require-scope --base "$base"
-      - name: Verify 11 public source observations at the tested commit
-        run: python3 -ISB tools/governance/verify_all_platform_invariants.py --public --governance-head "$GITHUB_SHA"
       - name: Install parser dependencies for the historical predecessor tests
         run: python3 -m pip install PyYAML==6.0.3 jsonschema==4.26.0
       - name: Run distribution tool tests

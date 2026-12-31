@@ -16,6 +16,13 @@
   placement and ratchet properties in core Lean 4. This repository declares
   its own charter, moves its loose root and `docs/` documents into their
   homes and registers its remaining violations as reviewed legacy debt.
+- Empty this repository's legacy ledger. The platform implementation (gate
+  and operations scripts, mechanism models, their design specs, the shared
+  workbench bridge, the archived workflow definitions and the M4 conformance
+  record) and the remaining business packets move to `mayf3/agent-control`
+  with the tests that read them; a job there keeps them running. The
+  rule-evolution example compares a frozen copy of its JSONL reader. The
+  distribution is unchanged.
 - Accept `AGENT_REPOSITORY_SCOPE_V2`, the whole-authority successor of the
   scope spec with one change: a scope root whose directory no longer exists
   in the candidate tree may be retired (`ROOT RETIRED`). Docs-only; the
