@@ -197,13 +197,15 @@ def validate_transition(
             for field in IMMUTABLE_AUTHORITY_FIELDS:
                 if candidate_record.get(field) != base_record.get(field):
                     errors.append(f"{spec_id} mutates accepted authority field: {field}")
-        elif is_withdrawal:
-            # A withdrawal changes ``status`` alone: every other key of the
-            # record, known or not, keeps the value it had as proposed.
+        if is_withdrawal or old_status == "withdrawn":
+            # A withdrawal changes ``status`` alone, and a withdrawn record then
+            # stays exactly as withdrawn: every other key of the record, known or
+            # not, keeps the value it had.
+            when = "while withdrawing" if is_withdrawal else "after withdrawal"
             for key in sorted(set(base_record) | set(candidate_record)):
                 if key == "status":
                     continue
-                subject = f"authority field while withdrawing: {key}" if key in IMMUTABLE_AUTHORITY_FIELDS else f"{key} while withdrawing"
+                subject = f"authority field {when}: {key}" if key in IMMUTABLE_AUTHORITY_FIELDS else f"{key} {when}"
                 if key not in base_record:
                     errors.append(f"{spec_id} adds {subject}")
                 elif key not in candidate_record:
@@ -339,16 +341,19 @@ def validate_transition(
                 continue
 
             if successor_status == "withdrawn":
-                # A withdrawn successor keeps the supersedes it was proposed
-                # with, but carries no active edge: what it named must still be
-                # accepted and unretired.
-                if old_base.get("status") != "accepted":
-                    errors.append(
-                        f"withdrawn successor {successor_id} names non-accepted "
-                        f"base authority: {old_id}"
-                    )
-                elif old_candidate.get("status") != "accepted" or old_candidate.get("superseded_by") is not None:
-                    errors.append(f"withdrawn successor {successor_id} must not retire {old_id}")
+                # A withdrawn successor keeps the supersedes it was proposed with
+                # but carries no active edge, so it imposes nothing on later
+                # candidates. Only the change that withdraws it is checked: it
+                # must not retire what the proposal named.
+                successor_base = base.get(successor_id)
+                if isinstance(successor_base, dict) and successor_base.get("status") == "proposed":
+                    if old_base.get("status") != "accepted":
+                        errors.append(
+                            f"withdrawn successor {successor_id} names non-accepted "
+                            f"base authority: {old_id}"
+                        )
+                    elif old_candidate.get("status") != "accepted" or old_candidate.get("superseded_by") is not None:
+                        errors.append(f"withdrawn successor {successor_id} must not retire {old_id}")
                 continue
 
             if successor_status == "superseded":

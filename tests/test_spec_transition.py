@@ -625,8 +625,9 @@ class ProposalWithdrawalTest(unittest.TestCase):
         self.assertEqual(errors, ["record.status is invalid"])
 
     def test_a_withdrawn_successor_leaves_its_target_supersedable(self) -> None:
-        # Review finding: a withdrawn successor carries no active edge, so a later
-        # successor of the same authority must not count as a second successor.
+        # Review finding: a withdrawn successor carries no active edge and imposes
+        # nothing on later candidates, so a later successor of the same authority
+        # can be proposed and then accepted.
         authority = self.record("SOME_AUTHORITY_V1", "accepted")
         withdrawn = self.record("SOME_PROPOSAL_V1", "withdrawn", supersedes=["SOME_AUTHORITY_V1"])
         base = [authority, withdrawn]
@@ -634,6 +635,21 @@ class ProposalWithdrawalTest(unittest.TestCase):
         self.assertEqual(self.errors(base, [authority, withdrawn, renewed]), [])
         errors = self.errors(base, [authority, withdrawn, renewed, self.record("SOME_AUTHORITY_V3", "proposed", supersedes=["SOME_AUTHORITY_V1"])])
         self.assertIn("SOME_AUTHORITY_V1 is superseded by multiple successors: SOME_AUTHORITY_V2, SOME_AUTHORITY_V3", errors)
+        # Acceptance of the later successor retires the authority the withdrawn
+        # proposal had named; the withdrawn record is unchanged and imposes nothing.
+        retired = self.record("SOME_AUTHORITY_V1", "superseded", superseded_by="SOME_AUTHORITY_V2")
+        accepted_renewed = self.record("SOME_AUTHORITY_V2", "accepted", supersedes=["SOME_AUTHORITY_V1"])
+        self.assertEqual(self.errors([authority, withdrawn, renewed], [retired, withdrawn, accepted_renewed]), [])
+        # The same acceptance one candidate later, with the withdrawn record already
+        # in the base, passes too: every later candidate is free to retire it.
+        self.assertEqual(self.errors([retired, withdrawn, accepted_renewed], [retired, withdrawn, accepted_renewed]), [])
+
+    def test_a_withdrawn_record_is_frozen_key_by_key(self) -> None:
+        withdrawn = self.record("SOME_PROPOSAL_V1", "withdrawn", note="as proposed")
+        errors = self.errors([withdrawn], [self.record("SOME_PROPOSAL_V1", "withdrawn", note="edited")])
+        self.assertIn("SOME_PROPOSAL_V1 mutates note after withdrawal", errors)
+        errors = self.errors([withdrawn], [self.record("SOME_PROPOSAL_V1", "withdrawn", note="as proposed", extra=1)])
+        self.assertIn("SOME_PROPOSAL_V1 adds extra after withdrawal", errors)
 
     def test_withdrawal_adds_or_drops_no_key(self) -> None:
         base = [self.record("SOME_PROPOSAL_V1", "proposed")]

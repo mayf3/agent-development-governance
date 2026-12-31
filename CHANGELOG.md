@@ -10,8 +10,9 @@
   change. The transition validator accepts `proposed -> withdrawn`, rejects every
   other transition into or out of `withdrawn`, a record created as withdrawn, a
   record governed by a withdrawn Spec, a withdrawn successor that retires what it
-  named, and a withdrawal that adds or drops any key; a withdrawn successor leaves
-  the authority it named free to be superseded later. The Spec format page moves to `FORMAT_VERSION 1.1.0`; the frontmatter schema
+  named, a withdrawal that adds or drops any key, and any change to a withdrawn
+  record; a withdrawn successor carries no edge, so the authority it named stays
+  free to be superseded later. The Spec format page moves to `FORMAT_VERSION 1.1.0`; the frontmatter schema
   and the PREFLIGHT and REVIEW modes follow. Consumers pinned to an earlier checker
   keep the three-status rule until they re-pin.
 

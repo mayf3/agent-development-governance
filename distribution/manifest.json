@@ -96,8 +96,8 @@
     },
     {
       "path": ".agents/tools/validate_spec_transition.py",
-      "sha256": "1ba546759c598578d64bc742b4a41aa9b6aba0ee150d3b081cd7ba2ce1bf42d7",
-      "size": 21806
+      "sha256": "79233da8d45de665b42c59f2ac554b070e8fb4f5d260e6e0533b18f1dc10d2a8",
+      "size": 22231
     },
     {
       "path": ".agents/tools/check_core_predecessor.py",
