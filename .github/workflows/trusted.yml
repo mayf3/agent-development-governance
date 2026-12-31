@@ -1,49 +1,55 @@
 name: Trusted repository comparison
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [verify]
+    types: [completed]
 
 permissions: {}
 
-# Use the workflow from the default branch. No candidate commands, actions,
-# caches or artifacts. Only the publisher can write a commit status.
+# The default branch owns this check. Read no artifacts, code, actions or
+# caches from the triggering run. Use only its event type and head identity.
 jobs:
   compare:
+    if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0
-      - name: Verify the exact GitHub merge snapshot as data
+      - name: Resolve the open PR with this exact head against main
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-          PR: ${{ github.event.number }}
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_SHA" == "$BASE" && "$PR" =~ ^[0-9]+$ ]]
-          # GitHub may still be preparing the synthetic merge ref.
-          for attempt in 1 2 3 4 5; do
-            if git fetch --no-tags origin "refs/pull/$PR/merge" &&
-                [[ $(git show -s --format=%P FETCH_HEAD) == "$BASE $HEAD" ]]; then
-              break
-            fi
-            sleep 3
-          done
+          [[ "$GITHUB_REF" == refs/heads/main && "$HEAD" =~ ^[0-9a-f]{40}$ ]]
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD/pulls" |
+            jq -er --arg head "$HEAD" --arg base "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              [.[] | select(.state == "open" and .base.repo.full_name == $repo
+                and .base.ref == "main" and .base.sha == $base and .head.sha == $head)]
+              | if length == 1 then .[0].number else error("No unique current PR") end')
+          [[ "$pr" =~ ^[0-9]+$ ]]
+          echo "PR=$pr" >> "$GITHUB_ENV"
+      - name: Verify the exact GitHub merge snapshot as data
+        env:
+          HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "refs/pull/$PR/merge"
           merge=$(git rev-parse FETCH_HEAD)
-          bash .github/trusted-check.sh "$BASE" "$HEAD" "$merge"
+          bash .github/trusted-check.sh "$GITHUB_SHA" "$HEAD" "$merge"
           refs=$(git ls-remote --exit-code origin refs/heads/main "refs/pull/$PR/head" "refs/pull/$PR/merge")
-          grep -Fxq "$BASE"$'\t'refs/heads/main <<< "$refs"
+          grep -Fxq "$GITHUB_SHA"$'\t'refs/heads/main <<< "$refs"
           grep -Fxq "$HEAD"$'\t'"refs/pull/$PR/head" <<< "$refs"
           grep -Fxq "$merge"$'\t'"refs/pull/$PR/merge" <<< "$refs"
   publish:
-    if: always()
+    if: always() && github.event.workflow_run.event == 'pull_request'
     needs: compare
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -53,7 +59,7 @@ jobs:
       - name: Bind the result to the actual PR head
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          HEAD: ${{ github.event.workflow_run.head_sha }}
           RESULT: ${{ needs.compare.result }}
         run: |
           set -euo pipefail
