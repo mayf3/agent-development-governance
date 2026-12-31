@@ -75,8 +75,9 @@ proposed it here with a schema, validator, fixtures and tests that the
 [distribution manifest](../../distribution/manifest.json) never carried. Its
 subject — platform workflow definitions — and its only conformance record moved to
 `mayf3/agent-control` (#51), so it could be neither accepted here nor justified here.
-The record stays as proposed except for its status; the schema, validator, fixtures
-and tests left this repository in the same change and were re-filed in
+The record stays as proposed except for its status — its frontmatter still lacks the
+`owners` and `superseded_by` keys the schema requires, and a withdrawn record may not
+be edited; the schema, validator, fixtures and tests left this repository in the same change and were re-filed in
 `mayf3/agent-control` with the proposal ([mayf3/agent-control#1404](https://github.com/mayf3/agent-control/pull/1404)),
 where acceptance is that repository's decision. The ID is not reused.
 
