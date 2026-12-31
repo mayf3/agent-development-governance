@@ -9,30 +9,25 @@ Publish immutable, versioned governance distributions that consuming repositorie
 ## Repository scope
 
 The closed-world charter of this repository is `.agents/local/repository-scope.json` under the
-[scope protocol](../protocol/REPOSITORY_SCOPE_V1.md): six responsibilities, ten scope roots,
-and 89 reviewed legacy entries. Run
-`python3 -B .agents/tools/check_repository_scope.py . --require-scope` before merging. It is
-debt, not permission: nothing may be added under a registered path or inside a legacy
-directory, and each entry leaves when its content moves to the owning repository. New material
-needs a declared responsibility first.
+[scope protocol](../protocol/REPOSITORY_SCOPE_V1.md): six responsibilities, five scope roots
+and no legacy entries. Run `python3 -B .agents/tools/check_repository_scope.py . --require-scope`
+before merging. New material needs a declared responsibility first; a later change that
+cannot assign one may register a legacy entry, and the ratchet against the base reports it.
 
 The charter names what this repository is for — the governance distribution and the formal
-models of its own rules — and registers everything else it accumulated as legacy with the
-place it belongs:
+models of its own rules. Everything else it had accumulated has left:
 
-- **Platform implementation** (74 entries): gate and operations scripts under
-  `tools/governance/`, formal models of platform mechanisms under `formal/`, their design
-  specs under `docs/rationale/`, the shared workbench bridge under `packages/`, and the
-  archived platform workflow definitions. This is the agent platform's governance
-  implementation, not the distribution. Next step: move the whole body to the platform
-  repository that runs it, together with `SPEC_GAP_LEDGER.json` and the tests that read it.
-- **Business packets still bound to platform tests or CI** (15 entries): the remaining
-  workflow templates, CTO workbench orders and HR change requests, plus the instance-bound
-  files. They leave with the platform tests that read them.
+- **Platform implementation** (74 entries): gate and operations scripts, mechanism models,
+  their design specs, the shared workbench bridge, the archived workflow definitions and the
+  M4 conformance record, with `SPEC_GAP_LEDGER.json`, the 19 test modules that read them and
+  the progress model that imports a platform model. They live in `mayf3/agent-control`
+  (`tools/governance/README.md` there; mayf3/agent-control#1403).
+- **Business packets** (15 entries): the remaining workflow templates, CTO workbench orders,
+  HR change requests and the instance-bound files, under that repository's `docs/factory/`.
+- The 34 business artifacts of the first placement went to their owning repositories (#48).
 
-Already placed: every loose `docs/` file is in a home; the root holds entrypoints only; 34
-business artifacts moved to their owning repositories; no tracked file carries a personal
-home path (sanitized copies keep `~` or a `<user>` placeholder).
+Every loose `docs/` file is in a home; the root holds entrypoints only; no tracked file
+carries a personal home path (sanitized records keep `~` or a `<user>` placeholder).
 
 ## Current authority state
 

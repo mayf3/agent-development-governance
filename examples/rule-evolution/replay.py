@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two committed local checker functions with the Lean JSONL example.
+"""Compare the baseline checker snapshot and the frozen reader with the Lean JSONL example.
 
 Run only on reviewed commits. No live service, real log, or CLI defaults are used.
 """
@@ -18,7 +18,8 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OLD = "8decdd6ff53693d69bfc84b23f9dfb632eea9c28"
-CHECKER = "tools/governance/check_formal_invariants_binding.py"
+BASELINE = "tools/governance/check_formal_invariants_binding.py"  # read from history at OLD
+READER = "examples/rule-evolution/jsonl_reader.py"
 COMPARATOR = ".agents/tools/compare_rule_evolution.py"
 
 
@@ -101,7 +102,7 @@ def main():
     model = committed("examples/rule-evolution/Jsonl.lean")
     profile = json.loads(committed("examples/rule-evolution/profile.json"))
     comparator = committed(COMPARATOR)
-    snapshots = {"baseline": git(ROOT, "show", OLD+":"+CHECKER), "candidate": committed(CHECKER)}
+    snapshots = {"baseline": git(ROOT, "show", OLD+":"+BASELINE), "candidate": committed(READER)}
     inputs = list(corpus())
     plan = {"schema": "rule-comparison/v1", "subject": "jsonl-admission",
             "authority": "experiment/nonempty-and-all-valid/v1", "baseline": OLD,
