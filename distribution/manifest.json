@@ -2,11 +2,11 @@
   "$schema": "urn:mayf3:agent-development-governance:distribution-manifest:v0",
   "schema_version": 1,
   "distribution": "development-governance-v0",
-  "version": "2.0.0-rc.14",
+  "version": "2.0.0-rc.15",
   "files": [
     {
       "path": ".agents/README.md",
-      "sha256": "df4942681ef4253b514f9683ec6a0ac1f70b20ed6ee869dbcbcf8ae9f0f818f2",
+      "sha256": "d645ffe1d533df762bb6482a10eabb0d9d3219388b9a148e32b19da71687a28f",
       "size": 32800
     },
     {

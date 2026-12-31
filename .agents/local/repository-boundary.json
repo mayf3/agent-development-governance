@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "layer": 0,
+  "owns": [
+    "治理语法、协议、schema、模板与只读检查工具的分发",
+    "本仓治理规则的形式化模型与配套示例"
+  ],
+  "non_goals": [
+    "承载任何具体业务的流程、术语、工单或模板",
+    "实现 agent 平台的门禁、运维脚本或共享 SDK",
+    "绑定部署端点、端口或实例身份",
+    "携带个人主目录路径"
+  ],
+  "forbidden_patterns": [
+    "/Users/[A-Za-z0-9_.-]+",
+    "\\b(?:\\d{1,3}\\.){3}\\d{1,3}:\\d{2,5}\\b",
+    "\\bagt_[A-Za-z0-9-]{4,}\\b",
+    "\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b",
+    "(?:^|[^A-Za-z0-9_-])(?:cto-workbench-requests|hr-change-requests|workflow-templates|workbench-bridge)/"
+  ],
+  "scan_paths": [
+    ".agents/README.md",
+    ".agents/protocol/",
+    ".agents/schemas/",
+    ".agents/skills/",
+    ".agents/templates/",
+    ".agents/tools/",
+    ".agents/local/README.md",
+    "tools/",
+    "formal/",
+    "examples/",
+    "tests/",
+    "distribution/",
+    "docs/",
+    ".github/",
+    "README.md",
+    "CONTRIBUTING.md",
+    "AGENTS.md",
+    "CHANGELOG.md"
+  ],
+  "ignore_dirs": [
+    "__pycache__"
+  ],
+  "legacy_ratchet": [
+    {
+      "path": "docs/specs/AGENT_REPOSITORY_SCOPE_V1.md",
+      "pattern": "(?:^|[^A-Za-z0-9_-])(?:cto-workbench-requests|hr-change-requests|workflow-templates|workbench-bridge)/",
+      "line_sha256": "d806f13e655d071c31e62d0bf40ffb5fe039335db149b1ced569703e5528e9f1",
+      "count": 1
+    },
+    {
+      "path": "docs/specs/AGENT_REPOSITORY_SCOPE_V2.md",
+      "pattern": "(?:^|[^A-Za-z0-9_-])(?:cto-workbench-requests|hr-change-requests|workflow-templates|workbench-bridge)/",
+      "line_sha256": "bbea3ec9412237c6dea2b3fff9693095aa5eb133713c52950217151516c56e2e",
+      "count": 1
+    }
+  ]
+}

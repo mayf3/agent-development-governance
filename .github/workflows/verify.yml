@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
       - name: Check deterministic distribution manifest
         run: python3 tools/build_manifest.py --check
-      - name: Check the repository's own scope charter, ratcheted against the base
+      - name: Check the repository's own scope charter and boundary declaration, ratcheted against the base
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
@@ -29,6 +29,7 @@ jobs:
         # The first adoption has no base declaration to ratchet against.
         run: |
           python3 -B .agents/tools/check_repository_scope.py . --require-scope
+          python3 -B .agents/tools/check_repository_boundary.py . --require-boundary
           case "$EVENT_NAME" in
             pull_request) git fetch --no-tags --depth=1 origin "$BASE_REF" ;;
             push)
@@ -42,6 +43,9 @@ jobs:
           test -f "$base/.agents/local/repository-scope.json" || exit 0
           # The ratchet is read from the trusted base, not from the candidate.
           python3 -B "$base/.agents/tools/check_repository_scope.py" . --require-scope --base "$base"
+          if test -f "$base/.agents/local/repository-boundary.json"; then
+            python3 -B "$base/.agents/tools/check_repository_boundary.py" . --require-boundary --base "$base"
+          fi
       - name: Install parser dependencies for the historical predecessor tests
         run: python3 -m pip install PyYAML==6.0.3 jsonschema==4.26.0
       - name: Run distribution tool tests

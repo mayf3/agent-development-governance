@@ -13,6 +13,17 @@ what we observed
 
 It is not a central product authority. A consumer adopts an exact immutable source revision and remains owner of its Product Direction, Architecture, Specs, acceptance actors, code, runtime, and operations.
 
+## What belongs here
+
+This repository is the distribution source of Agent development governance and
+nothing else. Its [charter](.agents/local/repository-scope.json) states the project,
+six responsibilities, five scope roots and no legacy entries; its
+[boundary declaration](.agents/local/repository-boundary.json) places it at layer 0
+and names the binding forms it must never carry. It holds no business workflow,
+order or template, no platform gate, operations script or shared SDK, no deployment
+endpoint or instance identity, and no personal home path.
+[Repository-local governance](.agents/local/README.md) records both declarations.
+
 ## Try a repository review
 
 Maintainers and Agents can start with a local Git checkout, Python 3.10+
@@ -47,7 +58,7 @@ For local ownership rules and the read-only merge check see
 ## Current status
 
 ```text
-DISTRIBUTION_VERSION = 2.0.0-rc.14
+DISTRIBUTION_VERSION = 2.0.0-rc.15
 GOVERNANCE_V1_SPEC_STATUS = accepted
 GOVERNANCE_V1_ACTIVE_ON_MAIN = yes
 MODEL_CONVERGENCE_SPEC_STATUS = accepted
@@ -57,8 +68,9 @@ REPOSITORY_QUALITY_SPEC_STATUS = accepted
 REPOSITORY_QUALITY_DISTRIBUTED = yes (working candidate)
 REPOSITORY_SCOPE_SPEC_STATUS = superseded (by AGENT_REPOSITORY_SCOPE_V2)
 REPOSITORY_SCOPE_DISTRIBUTED = yes (working candidate)
-REPOSITORY_SCOPE_ADOPTED_HERE = yes (own charter declared; legacy ratcheting down)
+REPOSITORY_SCOPE_ADOPTED_HERE = yes (own charter declared; no legacy entries)
 REPOSITORY_SCOPE_V2_SPEC_STATUS = accepted (whole-authority successor; a scope root whose directory is gone may be retired)
+REPOSITORY_BOUNDARY_ADOPTED_HERE = yes (own declaration; layer 0)
 MODEL_GUIDED_DEVELOPMENT_SPEC_STATUS = accepted
 MODEL_GUIDED_DEVELOPMENT_DISTRIBUTED = yes (working candidate)
 BOOTSTRAP_V0_STATUS = superseded
@@ -70,7 +82,7 @@ SPEC_TRANSITION_VALIDATOR = implemented
 HISTORICAL_PREDECESSOR_CHECK = opt-in only, requires separate Core adoption
 ROUTE_CONSISTENCY_VALIDATOR = implemented
 STABLE_RELEASE = v1.1.0
-WORKING_CANDIDATE = 2.0.0-rc.14
+WORKING_CANDIDATE = 2.0.0-rc.15
 WORKING_CANDIDATE_STABLE_PUBLICATION = NO
 ```
 
@@ -129,10 +141,21 @@ Complex work gets enough planning. Dangerous work gets stronger authorization, c
     ├── REVIEW_RECORD_TEMPLATE.md
     └── CONFORMANCE_RECORD_TEMPLATE.md
 
-docs/changes/
+.agents/local/{repository-scope.json,repository-boundary.json}   # this repository's own declarations
+
+docs/                                  # documentation index: docs/README.md
+├── specs/                             # accepted and proposed governing Specs
+├── changes/ evidence/ rationale/ guides/ releases/ bootstrap/
+formal/{RepositoryScopeAndPlacement,ScopeRootRetirement}.lean   # Modules 26 and 27
+examples/{decision_review,rule-evolution}/
+tests/                                 # tests of the distributed tools, checkers and models
 distribution/manifest.json
 tools/{build_manifest.py,vendor.py,verify_vendor.py}
 ```
+
+The [documentation index](docs/README.md) lists every document home, the
+[Spec index](docs/specs/README.md) every accepted and proposed governing Spec with its
+status, and the [release notes](docs/releases/VERSIONING.md) the versioning policy.
 
 ## Deterministic tool boundary
 
@@ -163,7 +186,7 @@ The distribution identifier remains stable for compatibility; exact source commi
 
 This candidate adds an optional [rule comparison](.agents/protocol/MODEL_CODE_CONFORMANCE_V1.md#15-comparing-revisions-of-a-decision-rule) with independently pinned evidence. The [executable example](examples/rule-evolution/README.md) checks a frozen JSONL reader against a Lean model.
 
-The published stable release is `v1.1.0`. The working candidate is `2.0.0-rc.14`; it is not a stable publication or consumer adoption. This candidate retains proportional review, concrete stopping-gap diagnosis, scoped blockers, and one current delivery record. It also distributes the accepted `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` practice through the self-contained grammar and existing change/review/conformance records. The major prerelease communicates the existing tightened structured-route input contract, not a rewrite of accepted Product Authority; the model-guidance addition introduces no new route schema or validator. Unchanged legacy routes still work; movement records and load-bearing-gap records need the additional diagnosis fields when resumed with this version. Historical records are not migrated. Consumers still pin an exact reviewed commit and complete their own local acceptance. `v1.0.0`, `v1.0.1`, `v1.0.2`, and `v1.0.3` remain immutable. `v1.0.1` contains the transition-validator preparation-state fix, `v1.0.2` closed the v1.0.1 publication-record gap, `v1.0.3` extends the transition validator to raw multi-generation successor chains and legacy historical records, and `v1.1.0` distributes the accepted `AGENT_MODEL_CONVERGENCE_V1` development obligation into the vendored grammar. `AGENT_OPERATIONAL_LAYER_V1` remains accepted but is not implemented by this release.
+The published stable release is `v1.1.0`. The working candidate is `2.0.0-rc.15`; it is not a stable publication or consumer adoption. `rc.14` is the boundary protocol as of commit `e7663b4`; `rc.15` adds the repository scope protocol at `AGENT_REPOSITORY_SCOPE_V2` and adopts both declarations in this repository. This candidate retains proportional review, concrete stopping-gap diagnosis, scoped blockers, and one current delivery record. It also distributes the accepted `AGENT_MODEL_GUIDED_DEVELOPMENT_V1` practice through the self-contained grammar and existing change/review/conformance records. The major prerelease communicates the existing tightened structured-route input contract, not a rewrite of accepted Product Authority; the model-guidance addition introduces no new route schema or validator. Unchanged legacy routes still work; movement records and load-bearing-gap records need the additional diagnosis fields when resumed with this version. Historical records are not migrated. Consumers still pin an exact reviewed commit and complete their own local acceptance. `v1.0.0`, `v1.0.1`, `v1.0.2`, and `v1.0.3` remain immutable. `v1.0.1` contains the transition-validator preparation-state fix, `v1.0.2` closed the v1.0.1 publication-record gap, `v1.0.3` extends the transition validator to raw multi-generation successor chains and legacy historical records, and `v1.1.0` distributes the accepted `AGENT_MODEL_CONVERGENCE_V1` development obligation into the vendored grammar. `AGENT_OPERATIONAL_LAYER_V1` remains accepted but is not implemented by this release.
 
 ## Model-guided development
 
