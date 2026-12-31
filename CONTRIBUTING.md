@@ -57,3 +57,21 @@ artifacts out of Git history, attachments and reports. A public issue or pull
 request is unsuitable for confidential reports. No private reporting channel
 or response deadline is promised here. Use only a channel confirmed by the
 maintainer for the material in question.
+
+## Checking a pull request
+
+The [trusted comparison](.github/workflows/trusted.yml) runs the base workflow
+for PRs to main. It reads the merge tree as data and checks its ordered
+parents against the event and the live refs. A separate job reports
+`trusted-repository` on the PR head. Candidate tests run as
+`distribution-integrity` with read-only permissions. Check both results and
+the actual branch settings. A skipped, missing or stale comparison cannot
+supply merge evidence. Refresh a stale branch against main and recheck
+affected changes. Do not substitute a green push job for a PR comparison.
+
+To reproduce in a clean full clone, check out the exact base with the
+candidate and GitHub integration objects already fetched. Run
+`bash .github/trusted-check.sh "$BASE" "$HEAD_SHA" "$MERGE_SHA"`.
+The local check verifies both parents, scope and boundary. The PR workflow
+also checks live refs. A policy or workflow change still needs independent
+review of its effect on the next merge.

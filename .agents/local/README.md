@@ -33,8 +33,10 @@ carries a personal home path (sanitized records keep `~` or a `<user>` placehold
 
 `.agents/local/repository-boundary.json` declares this repository at layer 0 under the
 [boundary protocol](../protocol/REPOSITORY_BOUNDARY_V1.md). Run
-`python3 -B .agents/tools/check_repository_boundary.py . --require-boundary` before merging;
-CI repeats it against the base with the base's checker. The forbidden patterns are the
+`python3 -B .agents/tools/check_repository_boundary.py . --require-boundary` before merging.
+The trusted PR workflow compares the two-parent integration against the exact
+base using its checkers. Candidate tests run separately. The push job repeats
+both comparisons after integration. The forbidden patterns are the
 binding forms this repository must never carry: a personal home path (macOS, Linux or
 Windows form), a bound address,
 an instance identity, and the business artifact directories that left. The ratchet holds

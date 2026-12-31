@@ -1,0 +1,65 @@
+name: Trusted repository comparison
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+# Use the workflow from the default branch. No candidate commands, actions,
+# caches or artifacts. Only the publisher can write a commit status.
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the exact GitHub merge snapshot as data
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.number }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" == "$BASE" && "$PR" =~ ^[0-9]+$ ]]
+          # GitHub may still be preparing the synthetic merge ref.
+          for attempt in 1 2 3 4 5; do
+            if git fetch --no-tags origin "refs/pull/$PR/merge" &&
+                [[ $(git show -s --format=%P FETCH_HEAD) == "$BASE $HEAD" ]]; then
+              break
+            fi
+            sleep 3
+          done
+          merge=$(git rev-parse FETCH_HEAD)
+          bash .github/trusted-check.sh "$BASE" "$HEAD" "$merge"
+          refs=$(git ls-remote --exit-code origin refs/heads/main "refs/pull/$PR/head" "refs/pull/$PR/merge")
+          grep -Fxq "$BASE"$'\t'refs/heads/main <<< "$refs"
+          grep -Fxq "$HEAD"$'\t'"refs/pull/$PR/head" <<< "$refs"
+          grep -Fxq "$merge"$'\t'"refs/pull/$PR/merge" <<< "$refs"
+  publish:
+    if: always()
+    needs: compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      statuses: write
+    steps:
+      - name: Bind the result to the actual PR head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          RESULT: ${{ needs.compare.result }}
+        run: |
+          set -euo pipefail
+          state=failure
+          if [[ "$RESULT" == success ]]; then state=success; fi
+          gh api --silent --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" \
+            -f context=trusted-repository -f state="$state" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            -f description="Base-owned scope and boundary comparison"
