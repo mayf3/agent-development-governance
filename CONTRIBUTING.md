@@ -60,9 +60,10 @@ maintainer for the material in question.
 
 ## Checking a pull request
 
-The [trusted comparison](.github/workflows/trusted.yml) runs the base workflow
-for PRs to main. It reads the merge tree as data and checks its ordered
-parents against the event and the live refs. A separate job reports
+The [trusted comparison](.github/workflows/trusted.yml) starts from main
+after the PR's verify workflow completes. It resolves the exact head to an
+open PR against main, reads the merge tree as data and checks its ordered
+parents against both the pinned commits and the live refs. A separate job reports
 `trusted-repository` on the PR head. Candidate tests run as
 `distribution-integrity` with read-only permissions. Check both results and
 the actual branch settings. A skipped, missing or stale comparison cannot
