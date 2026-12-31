@@ -35,7 +35,7 @@ owners:
 
 父规范均按源仓 `f35681572c52622450429f7f6a310be3e84541eb` 审查。遵守 `CTR-GOV1-001`、`CTR-GOV1-002`、`CTR-GOV1-005`、`CTR-GOV1-006`、`CTR-GOV1-012`、`CTR-GOV1-014` 和 `CTR-GOV1-018` 的本地采用、授权、证据、审查与止损边界。`CTR-RQ-002` 至 `CTR-RQ-005` 对说明、结构与导航的要求保持有效，本规范把它们变成可检查的归属。
 
-本规范是 `AGENT_REPOSITORY_SCOPE_V1` 的整部后继：V1 的决定、合同与验收在此全部重述，除受检位置退役这一条外含义不变。变更只在 `DEC-RS-004`、`CTR-RS-005` 与 `ACC-RS-003`：目录在候选树中已不存在的受检位置，移除它是退役，不是缩减。
+本规范是 `AGENT_REPOSITORY_SCOPE_V1` 的整部后继：V1 的决定、合同与验收在此全部重述，除受检位置退役这一条外含义不变。变更在 `DEC-RS-004`、`DEC-RS-005`、`CTR-RS-005`、`ACC-RS-003` 与 `ACC-RS-005`：目录在候选树中已不存在的受检位置，移除它是退役，不是缩减，评审核对它的目录确已不存在。`OBS-RS-001`、`OBS-RS-004`、`EVD-RS-001`、`EVD-RS-004` 与 `EVD-RS-005` 的文字只改了指代与绑定坐标（把"本变更"改为 V1、坐标改绑到主线、`ROOT RETIRED` 列入检查器的扩展），含义不变。
 
 ## 4. Current State
 
@@ -63,11 +63,11 @@ owners:
 
 ### OBS-RS-005 — V1 之下受检位置无法退役
 
-2026-12-31 在源仓主干 `80c6c96`（检查器 blob `4bfd26dee3e0361cca48e00e658b6a7b3bb78b69`）的检出副本上，删去平台实现与被绑定的业务包，使 `packages/`、`tools/governance/` 及其三个包目录不再存在，然后运行 `check_repository_scope.py . --require-scope`。保留 10 个受检位置时输出 `Cannot check .agents/local/repository-scope.json: scope root is missing: packages`，退出 2。改为 5 个受检位置（39 个单元、0 项存量）时单快照输出 `OK roots=5 units=39 legacy=0 new=0 stale=0 resolved=0`、退出 0；以主干 `80c6c96` 的检出为基线、用基线的检查器带 `--base` 执行时输出 `Cannot check .agents/local/repository-scope.json: cannot narrow or retype scope_roots in a ratchet check`，退出 2。保留与移除都退出 2；没有第三种声明。
+2026-12-31 在源仓主干 `80c6c96`（检查器 blob `4bfd26dee3e0361cca48e00e658b6a7b3bb78b69`）的检出副本上做迁出后的树：删去 89 项存量（平台实现与被绑定的业务包，使 `packages/`、`tools/governance/` 及其三个包目录不再存在）、读取它们的 19 个测试模块、随平台模型一起迁出的 `formal/RuleEvolutionProgress.lean` 及其测试、以及随归档一起迁出的 `docs/conformance/global-stall-governance-recovery-v9-m4.json`；`verification` 职责的表述去掉"平台工具的测试随工具迁出"一句。然后运行 `check_repository_scope.py . --require-scope`。保留 10 个受检位置时输出 `Cannot check .agents/local/repository-scope.json: scope root is missing: packages`，退出 2。改为 5 个受检位置（39 个单元、0 项存量）时单快照输出 `OK roots=5 units=39 legacy=0 new=0 stale=0 resolved=0`、退出 0；以主干 `80c6c96` 的检出为基线、用基线的检查器带 `--base` 执行时输出 `Cannot check .agents/local/repository-scope.json: cannot narrow or retype scope_roots in a ratchet check`，退出 2。只删 89 项存量而不动那两个单元时，同样的 5 个受检位置为 `units=41`，退出码与其余输出相同。保留与移除都退出 2；没有第三种声明。
 
 ### OBS-RS-006 — 退役无子项的受检位置不改变清点结果
 
-2026-12-31 用 Python 3.15.2 运行一段 23 行的穷举脚本（sha256 `219b0f815272433793c9e9a6b3c505a2cc90121fb18ebd90d06a1bd8abc5efc6`）：4 个受检位置，每个的直接子项取自 3 个名字的全部子集，清点结果为（受检位置，子项）对的集合；对每一种分配与每一个被退役的位置，断言"退役前后清点结果相等"当且仅当"被退役的位置没有子项"。16384 个用例全部成立，输出 `cases=16384 universe_roots=4 universe_children=3`。
+2026-12-31 用 Python 3.15.2 运行一段 17 行的穷举脚本（sha256 `219b0f815272433793c9e9a6b3c505a2cc90121fb18ebd90d06a1bd8abc5efc6`）：4 个受检位置，每个的直接子项取自 3 个名字的全部子集，清点结果为（受检位置，子项）对的集合；对每一种分配与每一个被退役的位置，断言"退役前后清点结果相等"当且仅当"被退役的位置没有子项"。16384 个用例全部成立，输出 `cases=16384 universe_roots=4 universe_children=3`。
 
 ## 6. Claims and assumptions
 
@@ -118,7 +118,7 @@ owners:
 
 - Source observations / target / relation: `OBS-RS-004` / `CLM-RS-004` / SUPPORTS。
 - Bound coordinates: 源仓主干 `80c6c96` 的 `.agents/tools/check_repository_scope.py`，blob `4bfd26dee3e0361cca48e00e658b6a7b3bb78b69`；`tests/test_repository_scope.py`，blob `ebe8622818bbccbb91a2d31649a17f376e6d01b4`。观测在 V1 候选树的 blob `29f139a61af04c589de1bc7288725e62a1dbf99b` 与 `ac002c24b828d7e27aac47846e839f2c6e494a0d` 上取得；#48 只补了存量目录的两种增长形态，并重跑了对照。
-- Strength/sufficiency: 真实仓库副本上的正负对照，与 `ACC-RS-002`、`ACC-RS-003` 的隔离树用例一致。
+- Strength/sufficiency: 真实仓库副本上的正负对照，与 `ACC-RS-002` 以及 `ACC-RS-003` 在 V1 用例上的隔离树一致；退役的用例不在其内，由 `EVD-RS-006` 说明。
 - Limitations / provenance: 只核对位置与归属，不核对内容；文档种类是否名副其实、单元是否服务其职责由评审负责。
 
 ### EVD-RS-005 — 棘轮等价
@@ -158,13 +158,13 @@ owners:
 ### DEC-RS-004 — 存量登记加棘轮，不自动吸收，不洗白；退役不是缩减
 
 - Decision owner: repository owner。
-- Decision: 首次采用时空表扫描基线，逐条复核后登记并写明原因。相对基线，不得把基线范围之外的路径登记为存量、把存量改记到已有职责、保留已消失的单元或登记、缩减或改型受检位置、扩大忽略。棘轮拦的是扩张，不拦收紧：基线中在范围内的内容可以降级为存量，职责可以删除，受检位置的目录在候选树中已不存在时可以移除它，三者都随变更一起评审，后者标 `ROOT RETIRED`。目录仍在时移除声明仍是缩减：那会让该目录的子项逃出清点。存量转为正式单元只有一条路：随一条新增职责，或随更换后的入口职责认领根目录的存量文件，一起被认领；这是一次章程修订。
+- Decision: 首次采用时空表扫描基线，逐条复核后登记并写明原因。相对基线，不得把基线范围之外的路径登记为存量、把存量改记到已有职责、保留已消失的单元或登记、缩减或改型受检位置、扩大忽略。棘轮拦的是扩张，不拦收紧：基线中在范围内的内容可以降级为存量，职责可以删除，受检位置的目录在候选树中已不存在时可以移除它，三者都随变更一起评审，后者标 `ROOT RETIRED`。目录仍在时移除声明仍是缩减，哪怕目录已经空了：空目录可以再长出子项，那会让它们逃出清点。存量转为正式单元只有一条路：随一条新增职责，或随更换后的入口职责认领根目录的存量文件，一起被认领；这是一次章程修订。
 - Rejected alternative / reason: 首次采用即硬失败，或自动把现状吸收为基线。前者让已有仓库无法采用，后者把待审改动当成基线。允许改记到已有职责同样不接受：职责没变，判断却被改写，等于把存量洗白。拦下一切新增登记同样不接受：它会把诚实收紧当作扩张，逼人保留一份名不副实的章程。把退役也拦下同样不接受（V1 的做法）：一个清空了受检位置的仓库既不能保留该声明，也不能移除它，没有任何合法章程（`OBS-RS-005`）；而退役并没有让任何内容逃出检查（`CLM-RS-005`）。改为允许目录仍在时也移除声明则不接受：那才是缩减覆盖面。
 
 ### DEC-RS-005 — 机器阻断位置，评审判断语义
 
 - Decision owner: repository owner。
-- Decision: 归属、位置与棘轮由检查器阻断合并；职责表述是否可判定、文档种类是否名副其实、移入是否服务其职责、退役的受检位置是否确实已空，由 PREFLIGHT 记录 `SCOPE_CHECK`、REVIEW 记录 `SCOPE_REVIEW` 并阻断。本仓自己在 CI 中执行同一检查器。
+- Decision: 归属、位置与棘轮由检查器阻断合并；职责表述是否可判定、文档种类是否名副其实、移入是否服务其职责、退役的受检位置的目录是否确已不存在及其原有内容去了哪里，由 PREFLIGHT 记录 `SCOPE_CHECK`、REVIEW 记录 `SCOPE_REVIEW` 并阻断。本仓自己在 CI 中执行同一检查器。
 - Rejected alternative / reason: 只靠评审或只靠工具。前者没有可对照的基线，会随时间漂移；后者判断不了语义。
 
 ## 9. Contracts
@@ -187,7 +187,7 @@ owners:
 
 ### CTR-RS-005 — 存量只减不增
 
-`legacy` MUST 只登记首次采用时逐条复核过的既有越界项，并写明原因。相对已采用的基线，MUST NOT 把基线范围之外的路径登记为 `legacy`、把存量改记到已有职责、保留已消失的单元或登记、改型受检位置、扩大 `ignore`。基线中的一个受检位置，若其目录在候选树中已不存在，移除它是退役：检查器 MUST 通过并标 `ROOT RETIRED` 供评审核对；若其目录仍在，移除它是缩减，MUST 被拒绝。基线树中在范围内的单元或其内部内容改记为存量是降级，删除职责是收紧；两者与退役 MUST 随变更一起评审。越界项消除后 MUST 同步删除其登记。存量转为正式单元 MUST 随一条新增职责，或随更换后的入口职责认领根目录的存量文件，一起进行；存量目录内部既有的内容被声明为单元时同样按此处理。存量目录 MUST NOT 增长。登记 MUST NOT 被解释为扩张授权，MUST NOT 用全局总数抵扣（`DEC-RS-004`、`CLM-RS-005`）。
+`legacy` MUST 只登记首次采用时逐条复核过的既有越界项，并写明原因。相对已采用的基线，MUST NOT 把基线范围之外的路径登记为 `legacy`、把存量改记到已有职责、保留已消失的单元或登记、改型受检位置、扩大 `ignore`。基线中的一个受检位置，若其目录在候选树中已不存在，移除它是退役：检查器 MUST NOT 把它判为缩减或越界，MUST 标 `ROOT RETIRED` 供评审核对，其余越界照常报出；若其目录仍在，即使已空，移除它是缩减，MUST 被拒绝。基线树中在范围内的单元或其内部内容改记为存量是降级，删除职责是收紧；两者与退役 MUST 随变更一起评审。越界项消除后 MUST 同步删除其登记。存量转为正式单元 MUST 随一条新增职责，或随更换后的入口职责认领根目录的存量文件，一起进行；存量目录内部既有的内容被声明为单元时同样按此处理。存量目录 MUST NOT 增长。登记 MUST NOT 被解释为扩张授权，MUST NOT 用全局总数抵扣（`DEC-RS-004`、`CLM-RS-005`）。
 
 ### CTR-RS-006 — 执行与证据分离
 
@@ -216,11 +216,11 @@ owners:
 ### ACC-RS-003 — 基线棘轮
 
 - Contracts: `CTR-RS-005`。
-- Method: 复制已通过的树作为基线，再分别：在受检位置新增 `legacy` 条目、把基线树中不存在的路径登记为存量、把基线的单元或其内部内容改记为存量、打开基线的存量目录并逐项登记、打开它并把子项挂到已有职责或新增职责下、在存量目录内新增文件、把存量改记到已有职责、随新增职责认领存量、更换入口职责并认领根目录存量文件与非根目录存量、保留已消失的单元或登记、删除职责、目录仍在时移除受检位置、改型受检位置、清空一个受检位置的目录后移除它、扩大 `ignore`、新增职责与单元、把检查器指向同一检出。
+- Method: 复制已通过的树作为基线，再分别：在受检位置新增 `legacy` 条目、把基线树中不存在的路径登记为存量、把基线的单元或其内部内容改记为存量、打开基线的存量目录并逐项登记、打开它并把子项挂到已有职责或新增职责下、在存量目录内新增文件、把存量改记到已有职责、随新增职责认领存量、更换入口职责并认领根目录存量文件与非根目录存量、保留已消失的单元或登记、删除职责、目录仍在且有子项时移除受检位置、目录仍在但已空时移除受检位置、改型受检位置、删除一个受检位置的目录使其不再存在后移除它、扩大 `ignore`、新增职责与单元、把检查器指向同一检出。
 - Environment: 两个临时检出。
 - Required evidence: 每种变更的退出码与输出行。
-- Expected result: 降级、逐项登记（`SPLIT from legacy`）、删除职责与退役通过并分别标出，退役标 `ROOT RETIRED`；两种认领路径通过并标出 `RECLASSIFIED` 与 `ADDED RESPONSIBILITY` 或 `CHARTER TEXT CHANGED`；新增职责与单元通过；存量目录的增长、基线树中不存在的登记、打开存量目录后挂到已有职责、非根目录存量随入口职责被认领、保留已消失的登记均退出 1；目录仍在时缩减受检位置、改型受检位置与扩大忽略退出 2；同一检出被拒绝。
-- Failure condition: 存量目录增长、基线树中不存在的路径被登记为存量、存量内容被挂到已有职责、保留已消失的登记或扩大忽略被放过，目录仍在时移除声明被放过，或一次收紧（含退役）被当作越界拦下。
+- Expected result: 降级、逐项登记（`SPLIT from legacy`）、删除职责与退役通过并分别标出，退役标 `ROOT RETIRED`；两种认领路径通过并标出 `RECLASSIFIED` 与 `ADDED RESPONSIBILITY` 或 `CHARTER TEXT CHANGED`；新增职责与单元通过；存量目录的增长、基线树中不存在的登记、打开存量目录后挂到已有职责、非根目录存量随入口职责被认领、保留已消失的登记均退出 1；目录仍在时（有子项或已空）移除受检位置、改型受检位置与扩大忽略退出 2；同一检出被拒绝。
+- Failure condition: 存量目录增长、基线树中不存在的路径被登记为存量、存量内容被挂到已有职责、保留已消失的登记或扩大忽略被放过，目录仍在时移除声明被放过（包括目录已空的情形），或一次收紧（含退役）被当作越界拦下。
 
 ### ACC-RS-004 — 分发自足
 
@@ -234,7 +234,7 @@ owners:
 ### ACC-RS-005 — 本仓自身的采用
 
 - Contracts: `CTR-RS-001`、`CTR-RS-002`、`CTR-RS-003`、`CTR-RS-004`、`CTR-RS-005`、`CTR-RS-006`。
-- Method: 在本仓运行 `python3 -B .agents/tools/check_repository_scope.py . --require-scope`，在 CI 中对基线重复执行；REVIEW 按 `SCOPE_REVIEW` 逐条核对每项存量、每条职责表述与每个文档家；移除受检位置时核对它的目录确已不存在。
+- Method: 在本仓运行 `python3 -B .agents/tools/check_repository_scope.py . --require-scope`，在 CI 中对基线重复执行；REVIEW 按 `SCOPE_REVIEW` 逐条核对每项存量、每条职责表述与每个文档家；移除受检位置时核对它的目录确已不存在、原有内容的去向。
 - Environment: 本仓的干净检出。
 - Required evidence: 检查器输出、CI 步骤结果、评审记录中的 `SCOPE_REVIEW`。
 - Expected result: `OK` 且 `new=0 stale=0 resolved=0`；基线已有声明时带基线的检查通过；`SCOPE_REVIEW = PASS`。
@@ -246,7 +246,7 @@ owners:
 
 ## 12. Migration, compatibility, and rollback
 
-V2 整部取代 V1，双向回链在同一文档变更中翻转。声明格式与 `repository-scope.schema.json` 不变。本变更只改文档；检查器、协议文本与测试在 V2 接受入主线之后单独实现，实现合入之前本仓的章程不变。按准确提交固定旧检查器的消费仓保留旧行为，直到它们各自选择新的提交；新检查器对旧候选只多放过一种情形——目录已不存在的受检位置的退役——其余退出码与输出不变。回退工具版本不撤回已登记的存量，也不授权新增；回退到 V1 的检查器之后，已退役受检位置的仓带旧基线执行会退出 2，须连同声明一起回退。实施、分发、消费仓采用与各仓的实际归位分别记录。
+V2 整部取代 V1，双向回链在同一文档变更中翻转。声明格式与 `repository-scope.schema.json` 不变。声明可选。没有声明的仓路线不变，检查器输出 `SKIP`。本变更只改文档；检查器、协议文本、REVIEW 模式的措辞、模型陈述与测试在 V2 接受入主线之后单独实现，实现合入之前本仓的章程与检查行为不变。按准确提交固定旧检查器的消费仓保留旧行为，直到它们各自选择新的提交；新检查器对旧候选只多放过一种情形——目录已不存在的受检位置的退役——其余退出码与输出不变。回退工具版本不撤回已登记的存量，也不授权新增。移除已采用的声明是一次治理决定，不是工具操作；退役一个受检位置随变更一起评审，不是这一规则的例外。回退到 V1 的检查器之后，已退役受检位置的仓没有合法的声明：保留新声明是缩减，恢复旧声明则目录缺失，带旧基线都退出 2；要留在新检查器上，或连同目录一起回退。实施、分发、消费仓采用与各仓的实际归位分别记录。
 
 ## 13. Open questions
 
@@ -257,5 +257,5 @@ UNRESOLVED_AUTHORITY_CONFLICT = NONE
 PARTIAL_SUPERSESSION = NONE
 INDEPENDENT_REVIEW = PENDING
 ACCEPTANCE_EFFECT = active on merge of the final reviewed content into main
-IMPLEMENTATION_AT_ACCEPTANCE = NOT_STARTED (docs-first; a separate change under REUSE implements the checker, protocol text, model statement and tests)
+IMPLEMENTATION_AT_ACCEPTANCE = NOT_STARTED (docs-first; a separate change under REUSE implements the checker, protocol text, REVIEW mode wording, model statement and tests)
 ```
